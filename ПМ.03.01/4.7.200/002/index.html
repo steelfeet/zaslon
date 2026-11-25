@@ -1,0 +1,181 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#07110f">
+  <title>Ночное видение и тепловидение — научная интерактивная модель</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header>
+    <h1>Приборы ночного видения и тепловизоры</h1>
+    <p class="subtitle">
+      Слева — модель ЭОП: усиление отражённого видимого и ближнего ИК-излучения.
+      Справа — модель тепловизора: регистрация собственного длинноволнового ИК-излучения
+      объектов в диапазоне 8–14 мкм. Переключайте сцены, усиление, ИК-подсветку,
+      палитру и температурный диапазон.
+    </p>
+  </header>
+
+  <main>
+    <section class="stage" aria-label="Сравнение ночного видения и тепловизора">
+      <article class="panel nv">
+        <div class="panel-head">
+          <div class="panel-title"><span class="dot"></span>ЭОП / ночное видение</div>
+          <div class="readout" id="nvReadout">—</div>
+        </div>
+        <canvas id="nvCanvas" width="720" height="405" aria-label="Изображение в приборе ночного видения"></canvas>
+        <div class="panel-foot" id="nvFoot">
+          Усиливается свет, отражённый объектами. В полной темноте без ИК-подсветки фотонов недостаточно.
+        </div>
+      </article>
+
+      <article class="panel thermal">
+        <div class="panel-head">
+          <div class="panel-title"><span class="dot"></span>Тепловизор 8–14 мкм</div>
+          <div class="readout" id="thermalReadout">—</div>
+        </div>
+        <canvas id="thermalCanvas" width="720" height="405" aria-label="Изображение в тепловизоре"></canvas>
+        <div class="panel-foot" id="thermalFoot">
+          Яркость/цвет зависят от радиационной температуры, коэффициента излучения ε и выбранного диапазона.
+        </div>
+      </article>
+    </section>
+
+    <section class="controls" aria-label="Настройки модели">
+      <fieldset>
+        <legend>Сцена</legend>
+        <div class="photo-upload-inline">
+          <label for="photoFile" class="upload-label">Загрузить фото для замены сцены (JPG, PNG, WebP)</label>
+          <input id="photoFile" type="file" accept="image/*">
+          <button type="button" id="photoReset" hidden>Вернуться к встроенной сцене</button>
+          <button type="button" id="detectPerson" hidden>Выделить силуэт и построить тепловую карту</button>
+          <span id="photoStatus" class="hint">Фото заменит текущую сцену в обоих окнах.</span>
+        </div>
+        <div class="thermal-selection-tools" id="thermalSelectionTools" hidden>
+          <strong>Тепловая карта одного человека</strong>
+          <p class="hint">Распознавание находит рамку человека. Рамка не перекрывает фотографию: внутри приблизительного силуэта наносится полупрозрачный градиент — края сине-зелёные, центр теплее, голова и область груди выделяются красно-оранжевыми и светлыми оттенками.</p>
+        </div>
+        <div class="scene-switch" id="sceneSwitch">
+          <button type="button" data-scene="forest" class="active">Лес</button>
+          <button type="button" data-scene="city">Город</button>
+          <button type="button" data-scene="lab">Лаборатория</button>
+        </div>
+        <p class="hint" id="sceneHint">
+          Ночной лес: слабая освещённость, тёплые биологические объекты и источник с высокой температурой.
+        </p>
+      </fieldset>
+
+      <fieldset>
+        <legend>ЭОП</legend>
+        <label>
+          <span>Усиление</span>
+          <input id="gain" type="range" min="0.2" max="3" step="0.05" value="1.4">
+          <output id="gainOut">1.40×</output>
+        </label>
+        <label>
+          <span>Освещённость, лк</span>
+          <input id="lux" type="range" min="0.0001" max="0.05" step="0.0001" value="0.002">
+          <output id="luxOut">0.0020 лк</output>
+        </label>
+        <label class="check">
+          <input id="ir" type="checkbox">
+          <span>ИК-подсветка 850 нм</span>
+        </label>
+        <p class="hint">
+          ЭОП не «видит тепло»: он усиливает фотоны видимого и ближнего ИК-диапазона.
+        </p>
+      </fieldset>
+
+      <fieldset>
+        <legend>Тепловизор</legend>
+        <label>
+          <span>Палитра</span>
+          <select id="palette">
+            <option value="whiteHot">White-hot</option>
+            <option value="blackHot">Black-hot</option>
+            <option value="ironbow">Ironbow</option>
+            <option value="rainbow">Rainbow</option>
+            <option value="lava">Lava</option>
+          </select>
+        </label>
+        <label>
+          <span>Диапазон отображения, K</span>
+          <input id="span" type="range" min="5" max="120" step="1" value="40">
+          <output id="spanOut">40 K</output>
+        </label>
+        <label>
+          <span>Температура фона, K</span>
+          <input id="ambient" type="range" min="250" max="310" step="1" value="283">
+          <output id="ambientOut">283 K</output>
+        </label>
+        <p class="hint">
+          Малый ΔT усиливает контраст. Температура фона задаёт опорный уровень: при её повышении цветовая карта человека смещается к холодным тонам, а контраст с окружением уменьшается.
+        </p>
+      </fieldset>
+    </section>
+
+
+    <section class="quiz" id="quiz">
+      <h2>Проверка знаний</h2>
+
+      <div class="question">
+        <p>1. Что регистрирует тепловизор в диапазоне 8–14 мкм?</p>
+        <label><input type="radio" name="q1" value="a"> Отражённый видимый свет</label>
+        <label><input type="radio" name="q1" value="b"> Собственное тепловое ИК-излучение объектов</label>
+        <label><input type="radio" name="q1" value="c"> Ультрафиолетовое излучение</label>
+        <label><input type="radio" name="q1" value="d"> Радиоволны</label>
+      </div>
+
+      <div class="question">
+        <p>2. Почему ЭОП не даёт изображения в абсолютной темноте без ИК-подсветки?</p>
+        <label><input type="radio" name="q2" value="a"> В поле зрения нет фотонов для усиления</label>
+        <label><input type="radio" name="q2" value="b"> Объекты слишком холодные</label>
+        <label><input type="radio" name="q2" value="c"> ЭОП регистрирует только ультрафиолет</label>
+        <label><input type="radio" name="q2" value="d"> ЭОП не имеет объектива</label>
+      </div>
+
+      <div class="question">
+        <p>3. Что произойдёт, если коэффициент излучения ε цели близок к 0, а фон имеет другую температуру?</p>
+        <label><input type="radio" name="q3" value="a"> Цель станет ярче на любом фоне</label>
+        <label><input type="radio" name="q3" value="b"> Цель будет сильнее маскироваться фоном за счёт отражения</label>
+        <label><input type="radio" name="q3" value="c"> Тепловизор перестанет работать</label>
+        <label><input type="radio" name="q3" value="d"> Появится только зелёный цвет</label>
+      </div>
+
+      <div class="quiz-actions">
+        <button type="button" id="checkQuiz">Проверить</button>
+        <button type="button" id="resetQuiz">Сбросить</button>
+      </div>
+      <div class="quiz-result" id="quizResult">Выберите ответы и нажмите «Проверить».</div>
+    </section>
+
+    <section class="notes">
+      <h2>Научная основа модели</h2>
+      <p>
+        Тепловизор принимает собственное инфракрасное излучение объектов в длинноволновом диапазоне
+        <code>8–14 мкм</code>. Для серого тела радиационная температура оценивается через закон
+        Стефана–Больцмана и коэффициент излучения <code>ε</code>:
+        <code>T_app = (ε·T_obj⁴ + (1−ε)·T_amb⁴)^(1/4)</code>.
+        Поэтому блестящие металлы с малым <code>ε</code> могут быть плохо видны тепловизором.
+      </p>
+      <p>
+        Прибор ночного видения с ЭОП усиливает фотоны видимого и ближнего ИК-диапазона.
+        Ему нужен хотя бы слабый свет звёзд, Луны или ИК-подсветка. Тепловое излучение
+        человеческого тела в диапазоне 8–14 мкм ЭОП напрямую не регистрирует.
+      </p>
+      <p>
+        Ссылки: <a href="https://ru.wikipedia.org/wiki/Закон_Планка" target="_blank" rel="noreferrer">закон Планка</a>,
+        <a href="https://ru.wikipedia.org/wiki/Тепловизор" target="_blank" rel="noreferrer">тепловизор</a>,
+        <a href="https://ru.wikipedia.org/wiki/Прибор_ночного_видения" target="_blank" rel="noreferrer">прибор ночного видения</a>,
+        <a href="https://ru.wikipedia.org/wiki/Стефана_—_Больцмана_закон" target="_blank" rel="noreferrer">закон Стефана–Больцмана</a>.
+      </p>
+    </section>
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@4.17.0/dist/tf.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@tensorflow-models/body-pix@2.0.5/dist/body-pix.min.js"></script>
+  <script src="app.js" defer></script>
+</body>
+</html>
