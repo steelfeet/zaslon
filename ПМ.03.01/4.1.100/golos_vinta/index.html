@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101a26">
+  <title>Голос винта — акустический пост обнаружения</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="masthead">
+  <div class="brandline"><span class="lamp"></span> АРКТИЧЕСКИЙ НАБЛЮДАТЕЛЬНЫЙ ПОСТ · УЧЕБНАЯ МОДЕЛЬ</div>
+  <h1>ГОЛОС ВИНТА</h1>
+  <p class="subtitle">Акустическое обнаружение беспилотника среди звуков окружающей среды</p>
+  <div class="meta"><span>ТЗИ · 4.1.100</span><span>Распознавание по лог-мел-спектрограмме</span><span>Модель: признаки → PCA → классификатор</span></div>
+</header>
+
+<main>
+  <section class="mission compact-mission">
+    <div><div class="eyebrow">ЗАДАЧА ПОСТА</div><h2>Акустическое наблюдение в Арктике</h2><p class="mission-copy">Определите появление БПЛА по звуку — до того, как он станет виден. Следите за спектрограммой и самостоятельно управляйте тревогой.</p></div>
+  </section>
+
+  <section class="workspace built-in-demo" id="builtInDemo">
+    <div class="section-head compact-head"><div><div class="eyebrow">01 / УЧЕБНОЕ ИСПЫТАНИЕ</div><h2>Дежурство на арктическом посту</h2></div><span class="section-note">Сценарий · 40 секунд</span></div>
+    <div class="demo-grid">
+      <div class="demo-visual" id="demoVisual">
+        <img id="demoScene" src="field_scene.png" alt="Арктический наблюдательный пост в стилистике советской фантастики" />
+        <div class="snow-layer" id="snowLayer" aria-hidden="true"></div>
+        <div class="drone-silhouette" id="droneSilhouette" aria-hidden="true"><svg viewBox="0 0 160 90"><g fill="#1c2527" stroke="#1c2527" stroke-width="4"><rect x="65" y="36" width="30" height="18" rx="5"/><path d="M80 43 L40 20 M80 43 L120 20 M80 43 L40 68 M80 43 L120 68" fill="none"/><ellipse cx="40" cy="20" rx="26" ry="5"/><ellipse cx="120" cy="20" rx="26" ry="5"/><ellipse cx="40" cy="68" rx="26" ry="5"/><ellipse cx="120" cy="68" rx="26" ry="5"/><circle cx="80" cy="60" r="6"/></g></svg></div>
+        <div class="film-overlay"><span>АРКТИКА · СЕКТОР 04</span><span id="demoClock">00:00</span></div>
+        <div class="demo-caption" id="demoCaption">ПОСТ ГОТОВ К НАБЛЮДЕНИЮ</div>
+      </div>
+      <div class="demo-controls retro-console">
+        <div class="console-heading">ПУЛЬТ АКУСТИЧЕСКОГО ПОСТА <span>АС-01</span></div>
+        <div class="demo-alert auto-alert" id="autoAlert"><span class="alert-light"></span><strong id="autoAlertText">АВТОМАТ · ФОН</strong><small id="autoAlertSub">Ожидание сигнала</small></div>
+        <div class="demo-alert" id="demoAlert"><span class="alert-light"></span><strong id="demoAlertText">НАБЛЮДЕНИЕ</strong><small id="demoAlertSub">Фоновая обстановка</small></div>
+        <div class="demo-buttons"><button id="demoStart" class="primary-btn">▶ ЗАПУСК</button><button id="demoReset" class="secondary-btn">↺ СБРОС</button></div>
+        <label class="manual-switch"><span>РУЧНАЯ ДЕТЕКЦИЯ</span><input id="manualToggle" type="checkbox"/><span class="switch-body"><i></i></span><small id="manualState">ТРЕВОГА ОТКЛЮЧЕНА</small></label>
+        <div class="scoreboard"><div><small>РУЧНАЯ ТРЕВОГА</small><strong id="manualScore">0</strong><span id="manualStats">TP 0 · FP 0 · FN 0</span></div><div><small>АВТОМАТ</small><strong id="autoScore">0</strong><span id="autoStats">TP 0 · FP 0 · FN 0</span></div></div>
+        <div class="scenario-status" id="scenarioStatus">СЦЕНАРИЙ ГОТОВ · ОЖИДАНИЕ</div>
+      </div>
+    </div>
+    <div class="spectrogram-panel demo-spectrum"><div class="panel-title"><span>ЛОГ-МЕЛ-СПЕКТРОГРАММА · ВРЕМЯ СВЕРХУ ВНИЗ</span><span id="specSource">—</span></div><canvas id="spectrogram" width="704" height="200"></canvas><canvas id="miniSpectrum" width="704" height="54" aria-label="Столбчатый спектр"></canvas></div>
+    <audio id="demoAudio" preload="auto" src="demo_audio.wav"></audio>
+    <p class="demo-explainer">Сначала слышен только ветер и ледяной фон. Затем винты проявляются на спектрограмме, хотя беспилотник ещё не виден. Ваша задача — включить ручную тревогу при отчётливом звуке и отключить её после затухания.</p>
+  </section>
+  <section class="workspace">
+    <div class="section-head">
+      <div><div class="eyebrow">01 / ИСТОЧНИК</div><h2>Выберите запись</h2></div>
+      <span class="section-note">Начните с готовых примеров или загрузите свой файл</span>
+    </div>
+    <div class="source-grid">
+      <div class="source-card">
+        <div class="card-label">НАБОР ЗАДАЧИ · train.npz</div>
+        <h3>Контрольные спектрограммы</h3>
+        <p>Примеры взяты из предоставленной обучающей выборки. Их исходные метки известны, поэтому на них можно проверить работу перенесённого классификатора.</p>
+        <div id="sampleButtons" class="sample-buttons"></div>
+        <div class="micro-note">Здесь воспроизводится классификация исходной спектрограммы. Аудиозаписи в архиве train.npz отсутствуют.</div>
+      </div>
+      <div class="source-card upload-card">
+        <div class="card-label">СОБСТВЕННАЯ ЗАПИСЬ</div>
+        <h3>Загрузить аудио или видео</h3>
+        <p>Подойдут WAV, MP3, OGG, M4A и поддерживаемые браузером видеофайлы со звуковой дорожкой. Программа разберёт запись на последовательные фрагменты примерно по одной секунде.</p>
+        <label class="file-button" for="mediaFile"><span>＋</span> Выбрать файл</label>
+        <input id="mediaFile" type="file" accept="audio/*,video/*">
+        <div id="fileName" class="file-name">Файл не выбран</div>
+        <video id="uploadedVideo" class="uploaded-video" controls hidden></video>
+        <div class="micro-note">Аудио обрабатывается в браузере и не отправляется на сервер. Преобразование в спектрограмму для произвольного файла приближённое: точные параметры исходного конкурсного STFT в условии не приведены.</div>
+      </div>
+    </div>
+  </section>
+
+  <section class="workspace file-analysis-output">
+    <div class="section-head"><div><div class="eyebrow">02 / АНАЛИЗ ФАЙЛА</div><h2>Результат обработки записи</h2></div><span id="analysisStatus" class="status-pill">ОЖИДАНИЕ ЗАПИСИ</span></div>
+    <div class="file-result-grid"><div class="file-result"><div id="decisionLabel" class="decision-label empty">НЕТ ДАННЫХ</div><div class="probability"><div class="prob-head"><span>Оценка класса «БПЛА»</span><strong id="probText">—</strong></div><div class="meter"><div id="probBar"></div></div></div><div class="probability"><div class="prob-head"><span>Оценка класса «Фон»</span><strong id="bgText">—</strong></div><div class="meter bg-meter"><div id="bgBar"></div></div></div><label class="threshold-control"><span>Порог решения</span><output id="thresholdOut">0.50</output><input id="threshold" type="range" min="0.05" max="0.95" step="0.01" value="0.50"></label><p id="decisionExplanation" class="decision-explain">Выберите контрольную спектрограмму или загрузите запись.</p><div id="truthBadge" class="truth-badge" hidden></div></div><div class="file-result"><div class="panel-title">16 КОМПОНЕНТ ПОСЛЕ PCA <span id="featuresSource">—</span></div><div id="componentBars" class="component-bars"><div class="empty-features">После выбора записи здесь появятся компоненты.</div></div></div></div>
+    <div id="timelineWrap" class="timeline-wrap" hidden><div class="panel-title"><span>ПОСЛЕДОВАТЕЛЬНОСТЬ ОБНАРУЖЕНИЙ</span><span id="timelineLabel"></span></div><canvas id="timeline" width="1000" height="150"></canvas></div>
+  </section>
+
+  <section class="workspace">
+    <div class="section-head">
+      <div><div class="eyebrow">03 / ПРИЗНАКИ</div><h2>Как запись превращается в решение</h2></div>
+      <span class="section-note">Архитектура второго решения из конкурсного файла</span>
+    </div>
+    <div class="pipeline">
+      <div class="pipeline-step"><span class="step-num">01</span><strong>Спектрограмма</strong><small>64 частотные полосы × 44 момента времени</small></div>
+      <div class="pipeline-arrow">→</div>
+      <div class="pipeline-step"><span class="step-num">02</span><strong>Извлечение признаков</strong><small>46 статистических и спектральных характеристик</small></div>
+      <div class="pipeline-arrow">→</div>
+      <div class="pipeline-step"><span class="step-num">03</span><strong>PCA</strong><small>Сжатие до 16 главных компонент</small></div>
+      <div class="pipeline-arrow">→</div>
+      <div class="pipeline-step"><span class="step-num">04</span><strong>LogisticRegression</strong><small>Оценка принадлежности к классу БПЛА</small></div>
+    </div>
+  </section>
+
+  <section class="workspace video-workspace">
+    <div class="section-head">
+      <div><div class="eyebrow">04 / ПОЛЕВЫЕ ЗАПИСИ</div><h2>Послушайте звук беспилотника</h2></div>
+      <span class="section-note">Видеопримеры со звуковой дорожкой</span>
+    </div>
+    <div class="video-grid">
+      <article class="video-card">
+        <video controls preload="metadata" poster="" src="https://upload.wikimedia.org/wikipedia/commons/6/60/Quadcopter_%28drone%29.webm"></video>
+        <div class="video-info"><h3>Квадрокоптер в полёте</h3><p>Запись на открытом воздухе; слышны винты, ветер и птицы. Хороший пример сигнала на фоне окружающей среды.</p><a href="https://commons.wikimedia.org/wiki/File:Quadcopter_(drone).webm" target="_blank" rel="noopener">Источник и лицензия CC BY 3.0 ↗</a><small>Автор записи: Mikael Maffei / Sounds of Changes.</small></div>
+      </article>
+      <article class="video-card">
+        <video controls preload="metadata" src="https://upload.wikimedia.org/wikipedia/commons/a/ac/Quadcopter_20200202.webm"></video>
+        <div class="video-info"><h3>Квадрокоптер в режиме зависания</h3><p>Короткая десятисекундная запись работающего квадрокоптера. Подходит для первичного прослушивания характерного шума винтов.</p><a href="https://commons.wikimedia.org/wiki/File:Quadcopter_20200202.webm" target="_blank" rel="noopener">Источник и лицензия CC BY-SA 4.0 ↗</a><small>Автор: Project Kei.</small></div>
+      </article>
+    </div>
+    <div class="audio-reference">
+      <div><strong>Дополнительная полевая аудиозапись · 1 мин 50 с</strong><p>Квадрокоптер на футбольном поле в ветреную погоду; кроме винтов слышно пение птиц.</p><small>Запись Mikael Maffei, Sounds of Changes; CC BY 3.0.</small></div>
+      <audio controls preload="none" src="https://www.soundsofchanges.eu/soundfiles/5b0/5b0d3f6b052cc.mp3"></audio>
+      <a href="https://www.soundsofchanges.eu/sound/quadcopter-drone/" target="_blank" rel="noopener">Открыть запись ↗</a>
+    </div>
+    <div class="external-video-note"><strong>Ещё один вариант:</strong> <a href="https://www.youtube.com/watch?v=bEv0Wx0__ZY" target="_blank" rel="noopener">RAW FPV Flight — Original Sound</a>. Видеозапись FPV-полёта без музыкального сопровождения; автор — Maik Falk. Использовать как внешний пример для прослушивания, а не как встроенный материал с разрешением на переработку.</div>
+    <div class="micro-note">Чтобы проверить видео через классификатор, скачайте файл с лицензированного источника и загрузите его в блок «Собственная запись». Встроенный видеоплеер предназначен для просмотра и прослушивания; браузерные ограничения не позволяют автоматически анализировать произвольную внешнюю звуковую дорожку.</div>
+  </section>
+
+  <section class="workspace notes">
+    <div class="section-head"><div><div class="eyebrow">05 / РАЗБОР</div><h2>Что важно понимать</h2></div></div>
+    <div class="note-grid">
+      <div><h3>Модель не «узнаёт звук» как человек</h3><p>Классификатор получает числовые признаки спектрограммы. Он ищет сочетания, которые встречались в обучающих примерах с меткой БПЛА.</p></div>
+      <div><h3>Порог — это компромисс</h3><p>Повышение порога уменьшает число ложных тревог, но может увеличить число пропусков. Снижение порога обычно повышает обнаружение ценой большего числа ложных тревог.</p></div>
+      <div><h3>Ограничение переноса на новый звук</h3><p>В конкурсном условии не приведены все параметры построения STFT и мел-фильтров. Поэтому обработка загруженных записей в браузере приближённая. На готовых спектрограммах из train.npz воспроизводится именно обученный конвейер.</p></div>
+    </div>
+    <details>
+      <summary>Сведения о модели и локальной проверке</summary>
+      <p>Использован именно второй вариант решения из файла «ML1. Голос винта»: 46 исходных признаков, стандартизация, SVD/PCA до 16 компонент, повторная стандартизация и LogisticRegression() из scikit-learn с параметрами по умолчанию.</p>
+      <p>Модель обучена на предоставленных 4000 спектрограммах. Локальная стратифицированная проверка на отложенных 20% данных (random_state=42) дала ROC-AUC <strong id="aucValue">—</strong>. Это не официальный результат хакатона и не гарантия качества на иных записях.</p>
+      <p>Восемь встроенных образцов взяты из предоставленного набора; для них известна исходная метка. Исходные аудиофайлы к этим образцам в архиве не приложены.</p>
+    </details>
+  </section>
+</main>
+
+<footer>
+  <span>АРТЕЛЬ «ЗАСЛОН»</span><span>Учебная модель · Голос винта</span><span>Локальная обработка файлов в браузере</span>
+</footer>
+
+<script src="model.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,17 @@
+{
+  "name": "Пожарная сигнализация",
+  "short_name": "Сигнализация",
+  "description": "Интерактивный образовательный курс по принципам работы пожарных извещателей и действиям при тревоге",
+  "lang": "ru",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#080c17",
+  "theme_color": "#080c17",
+  "icons": [
+    {"src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png"},
+    {"src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png"},
+    {"src": "icons/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable"}
+  ]
+}

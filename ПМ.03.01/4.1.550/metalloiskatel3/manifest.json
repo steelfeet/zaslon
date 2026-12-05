@@ -1,0 +1,20 @@
+{
+  "name": "Инструкция по применению металлоискателя",
+  "short_name": "Инструкция",
+  "description": "Учебная инструкция по применению металлоискателя с визуализацией сигнала",
+  "lang": "ru",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#7a6640",
+  "theme_color": "#b0161a",
+  "icons": [
+    {
+      "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='64' fill='%23ecdca4'/%3E%3Crect width='512' height='110' fill='%23b0161a'/%3E%3Ccircle cx='256' cy='320' r='110' fill='none' stroke='%232b2118' stroke-width='28'/%3E%3C/svg%3E",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}
