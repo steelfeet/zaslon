@@ -1,0 +1,1038 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Реестр моделей · МДК.01.04 Эксплуатация автоматизированных (информационных) систем в защищенном исполнении</title>
+<style>
+  :root{
+    --paper:#f4ecd8;
+    --paper-dark:#e8dcc0;
+    --ink:#1a2a44;
+    --ink-soft:#4a5a74;
+    --accent:#a41e22;
+    --rule:#c9bda0;
+    --ok:#2e6b3e;
+    --warn:#8a5a00;
+    --red:#b22222;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{
+    margin:0;
+    background:var(--paper);
+    color:var(--ink);
+    font-family:'PT Serif', Georgia, 'Times New Roman', serif;
+    font-size:17px;
+    line-height:1.6;
+  }
+  #progress{
+    position:fixed;top:0;left:0;height:3px;width:0;
+    background:var(--accent);z-index:100;transition:width .1s linear;
+  }
+  header.masthead{
+    border-bottom:2px solid var(--ink);
+    padding:24px 20px 16px;
+    background:var(--paper-dark);
+  }
+
+  /* хлебные крошки */
+  nav.breadcrumbs{
+    font-family:'Roboto Mono',Consolas,monospace;
+    font-size:12px;
+    letter-spacing:.02em;
+    color:var(--ink-soft);
+    margin-bottom:10px;
+    display:flex;
+    flex-wrap:wrap;
+    align-items:center;
+    gap:6px;
+  }
+  nav.breadcrumbs a{
+    color:var(--ink-soft);
+    text-decoration:none;
+    border-bottom:1px dotted transparent;
+    transition:color .15s, border-color .15s;
+  }
+  nav.breadcrumbs a:hover{
+    color:var(--accent);
+    border-bottom-color:var(--accent);
+  }
+  nav.breadcrumbs .sep{
+    opacity:.45;
+    user-select:none;
+  }
+  nav.breadcrumbs .current{
+    color:var(--accent);
+    font-weight:500;
+  }
+
+  header.masthead h1{
+    font-family:'Oswald','Arial Narrow',Impact,sans-serif;
+    font-size:clamp(20px,3.5vw,30px);
+    letter-spacing:.06em;
+    text-transform:uppercase;
+    margin:0 0 6px;
+  }
+  header.masthead .sub{
+    font-family:'Oswald','Arial Narrow',Impact,sans-serif;
+    color:var(--ink-soft);
+    letter-spacing:.12em;
+    font-size:13px;
+    text-transform:uppercase;
+  }
+  .badges{margin-top:10px;display:flex;gap:8px;flex-wrap:wrap}
+  .badge{
+    font-family:'Roboto Mono',Consolas,monospace;
+    font-size:12px;
+    border:1px solid var(--ink-soft);
+    padding:2px 8px;
+    color:var(--ink-soft);
+  }
+  .badge.accent{border-color:var(--accent);color:var(--accent)}
+  .badge.ok{border-color:var(--ok);color:var(--ok)}
+
+  .layout{display:grid;grid-template-columns:320px 1fr;gap:0;max-width:1300px;margin:0 auto}
+  nav.toc{
+    position:sticky;top:0;align-self:start;
+    max-height:100vh;overflow-y:auto;
+    padding:20px 12px 40px 8px;
+    border-right:1px solid var(--rule);
+    font-family:'Oswald','Arial Narrow',Impact,sans-serif;
+    font-size:13px;
+    letter-spacing:.03em;
+  }
+  nav.toc ul{
+    padding-left:0;
+    margin:0;
+    list-style:none;
+  }
+  nav.toc ul ul{
+    padding-left:8px;
+    border-left:1px solid var(--rule);
+    margin:4px 0 12px;
+  }
+  nav.toc strong{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    gap:8px;
+    padding:14px 0 4px;
+    font-size:11px;
+    letter-spacing:.1em;
+    color:var(--accent);
+    text-transform:uppercase;
+    border-bottom:1px dotted var(--rule);
+  }
+  nav.toc a{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    gap:8px;
+    padding:4px 0 4px 4px;
+    color:var(--ink-soft);
+    text-decoration:none;
+    border-bottom:1px dotted transparent;
+  }
+  nav.toc a:hover{color:var(--ink);border-bottom-color:var(--rule)}
+  nav.toc a.active{
+    color:var(--accent);
+    border-left:3px solid var(--accent);
+    padding-left:8px;
+    margin-left:-11px;
+  }
+  nav.toc .toc-title{font-size:12px;letter-spacing:.15em;color:var(--ink-soft);margin-bottom:8px;text-transform:uppercase}
+
+  .count{
+    flex-shrink:0;
+    display:inline-block;
+    font-family:'Roboto Mono',Consolas,monospace;
+    font-size:10px;
+    line-height:1;
+    padding:3px 6px;
+    min-width:22px;
+    text-align:center;
+    background:transparent;
+    color:var(--ink-soft);
+    opacity:.5;
+    border:1px solid transparent;
+    font-weight:normal;
+    letter-spacing:0;
+  }
+  .count.has{
+    background:var(--accent);
+    color:var(--paper);
+    opacity:1;
+    border-color:var(--accent);
+  }
+
+  main{padding:28px 28px 80px;min-width:0}
+  section{margin-bottom:32px;scroll-margin-top:80px}
+  h2{
+    font-family:'Oswald','Arial Narrow',Impact,sans-serif;
+    font-size:clamp(19px,2.6vw,25px);
+    letter-spacing:.05em;
+    text-transform:uppercase;
+    border-bottom:2px solid var(--ink);
+    padding-bottom:6px;margin:32px 0 16px;
+    scroll-margin-top:80px;
+  }
+  h2 .count{
+    font-size:12px;
+    padding:4px 8px;
+    min-width:28px;
+    margin-left:10px;
+    vertical-align:middle;
+  }
+  h3{
+    font-family:'Oswald','Arial Narrow',Impact,sans-serif;
+    font-size:15px;letter-spacing:.05em;
+    color:var(--ink);
+    margin:22px 0 10px;
+    padding-left:6px;
+    border-left:3px solid var(--accent);
+    scroll-margin-top:80px;
+  }
+  h3 .code{
+    font-family:'Roboto Mono',Consolas,monospace;
+    color:var(--accent);
+    font-weight:bold;
+    margin-right:8px;
+  }
+  h3.group{
+    border-left-color:var(--ink-soft);
+    font-size:14px;
+    color:var(--ink-soft);
+    margin:32px 0 4px;
+  }
+  h4.subgroup{
+    font-family:'Oswald','Arial Narrow',Impact,sans-serif;
+    font-size:13px;
+    letter-spacing:.08em;
+    text-transform:uppercase;
+    margin:20px 0 6px;
+    padding:5px 10px;
+    display:inline-block;
+    scroll-margin-top:80px;
+  }
+  h4.subgroup.red{
+    color:var(--red);
+    background:rgba(178,34,34,.10);
+    border-left:3px solid var(--red);
+  }
+  h4.subgroup.blue{
+    color:var(--ink-soft);
+    background:rgba(74,90,116,.10);
+    border-left:3px solid var(--ink-soft);
+  }
+  p{margin:0 0 12px}
+  .lead{font-size:18px;color:var(--ink-soft)}
+  code{
+    font-family:'Roboto Mono',Consolas,monospace;
+    font-size:.9em;background:rgba(26,42,68,.06);
+    padding:1px 4px;
+  }
+  a{color:var(--accent)}
+
+  .table-wrap{overflow-x:auto;margin:8px 0 0}
+  table.journal{
+    border-collapse:collapse;width:100%;min-width:640px;
+    font-size:14px;
+  }
+  table.journal th,table.journal td{
+    border:1px solid var(--rule);padding:7px 9px;
+    text-align:left;vertical-align:top;
+  }
+  table.journal th{
+    background:var(--paper-dark);
+    font-family:'Oswald','Arial Narrow',Impact,sans-serif;
+    font-size:12px;letter-spacing:.06em;text-transform:uppercase;
+  }
+  table.journal td.num{width:42px;text-align:center;font-family:'Roboto Mono',Consolas,monospace;color:var(--ink-soft)}
+  table.journal td.author{font-size:13px;color:var(--ink-soft);white-space:nowrap}
+  table.journal td.type{text-align:center;font-size:16px;white-space:nowrap}
+  table.journal td.empty{color:var(--ink-soft);font-style:italic;text-align:center}
+  table.journal code{font-size:12px}
+
+  .empty-block{
+    color:var(--ink-soft);
+    font-style:italic;
+    font-size:14px;
+    padding:6px 0 6px 14px;
+    border-left:2px dotted var(--rule);
+    margin-bottom:0;
+  }
+
+  .legend{
+    display:flex;gap:18px;flex-wrap:wrap;
+    font-family:'Roboto Mono',Consolas,monospace;
+    font-size:13px;color:var(--ink-soft);
+    padding:10px 14px;
+    background:var(--paper-dark);
+    border:1px solid var(--rule);
+    margin:16px 0 0;
+  }
+  .legend span strong{color:var(--ink)}
+
+  footer{
+    border-top:2px solid var(--ink);margin-top:40px;padding:16px 28px;
+    font-size:13px;color:var(--ink-soft);
+    font-family:'Roboto Mono',Consolas,monospace;
+  }
+  #tocToggle{display:none}
+
+  @media (max-width:900px){
+    .layout{grid-template-columns:1fr}
+    nav.breadcrumbs{font-size:11px;gap:4px;margin-bottom:8px}
+    nav.toc{
+      position:static;max-height:none;border-right:none;
+      border-bottom:1px solid var(--rule);padding:12px 20px;
+    }
+    nav.toc ul{display:none}
+    nav.toc.open ul{display:block}
+    #tocToggle{
+      display:block;width:100%;text-align:left;
+      background:var(--paper-dark);border:1px solid var(--rule);
+      font-family:'Oswald','Arial Narrow',Impact,sans-serif;
+      font-size:14px;letter-spacing:.1em;text-transform:uppercase;
+      padding:8px 10px;color:var(--ink);cursor:pointer;
+    }
+    main{padding:20px 18px 60px}
+  }
+</style>
+</head>
+<body>
+<div id="progress"></div>
+
+<header class="masthead">
+  <nav class="breadcrumbs" aria-label="Хлебные крошки">
+    <a href="/">Главная</a>
+    <span class="sep" aria-hidden="true">/</span>
+    <a href="/zaslon/">Заслон</a>
+    <span class="sep" aria-hidden="true">/</span>
+    <span class="current" aria-current="page">МДК.01.04</span>
+  </nav>
+  <h1>Реестр моделей · МДК.01.04</h1>
+  <div class="sub">Эксплуатация автоматизированных (информационных) систем в защищенном исполнении · Артель «Заслон»</div>
+  <div class="badges">
+    <span class="badge accent">реестр тем</span>
+    <span class="badge">Gogs: ypv/EASvZI</span>
+    <span class="badge ok">2 работы</span>
+  </div>
+</header>
+
+<div class="layout">
+
+<nav class="toc" id="toc">
+  <button id="tocToggle" aria-expanded="false">Оглавление ▾</button>
+  <div class="toc-title">Разделы · всего 2 работы</div>
+  <ul>
+    <li><a href="#legend-block">Легенда</a></li>
+    <strong>Раздел 1. Разработка защищённых АИС <span class="count has">2</span></strong>
+    <ul>
+      <li><a href="#t-1-1-100">1.1.100 Понятие АИС <span class="count has">1</span></a></li>
+      <li><a href="#t-1-1-200">1.1.200 Отличительные черты <span class="count">0</span></a></li>
+      <li><a href="#t-1-1-300">1.1.300 Области применения <span class="count">0</span></a></li>
+      <li><a href="#t-1-1-400">1.1.400 Процессы в АИС <span class="count">0</span></a></li>
+      <li><a href="#t-1-1-500">1.1.500 Требования к АИС <span class="count">0</span></a></li>
+      <li><a href="#t-1-2-100">1.2.100 Понятие ЖЦ АИС <span class="count">0</span></a></li>
+      <li><a href="#t-1-2-130">1.2.130 Модели ЖЦ проектирования <span class="count">0</span></a></li>
+      <li><a href="#t-1-2-160">1.2.160 ЖЦ готового продукта <span class="count">0</span></a></li>
+      <li><a href="#t-1-2-200">1.2.200 Процессы ЖЦ <span class="count">0</span></a></li>
+      <li><a href="#t-1-2-300">1.2.300 Стадии ЖЦ <span class="count">0</span></a></li>
+      <li><a href="#t-1-2-400">1.2.400 Модели ЖЦ <span class="count">0</span></a></li>
+      <li><a href="#t-1-3-50">1.3.50 Терминология <span class="count">0</span></a></li>
+      <li><a href="#t-1-3-100">1.3.100 Потенциальные угрозы <span class="count">0</span></a></li>
+      <li><a href="#t-1-3-101">1.3.101 Стеганография <span class="count has">1</span></a></li>
+      <li><a href="#t-1-3-105">1.3.105 Ущерб как категория <span class="count">0</span></a></li>
+      <li><a href="#t-1-3-110">1.3.110 Примеры угроз <span class="count">0</span></a></li>
+      <li><a href="#t-1-3-200">1.3.200 Источники и объекты <span class="count">0</span></a></li>
+      <li><a href="#t-1-3-300">1.3.300 Критерии классификации <span class="count">0</span></a></li>
+      <li><a href="#t-1-3-400">1.3.400 Методы оценки опасности <span class="count">0</span></a></li>
+      <li><a href="#t-1-3-500">1.3.500 Банк данных угроз <span class="count">0</span></a></li>
+      <li><a href="#t-1-4-100">1.4.100 Меры защиты <span class="count">0</span></a></li>
+      <li><a href="#t-1-4-120">1.4.120 Правовые меры <span class="count">0</span></a></li>
+      <li><a href="#t-1-5-100">1.5.100 Идентификация и аутентификация <span class="count has">1</span></a></li>
+      <li><a href="#t-1-5-200">1.5.200 Управление доступом <span class="count">0</span></a></li>
+      <li><a href="#t-1-5-201">1.5.201 ZTNA <span class="count">0</span></a></li>
+      <li><a href="#t-1-5-250">1.5.250 Авторизация в *nix <span class="count">0</span></a></li>
+      <li><a href="#t-1-5-254">1.5.254 Атрибуты файлов *nix <span class="count">0</span></a></li>
+      <li><a href="#t-1-5-255">1.5.255 Права доступа Linux <span class="count">0</span></a></li>
+      <li><a href="#t-1-6-100">1.6.100 Механизмы защиты в РАС <span class="count">0</span></a></li>
+      <li><a href="#t-1-6-200">1.6.200 Архитектура механизмов <span class="count">0</span></a></li>
+      <li><a href="#t-1-6-250">1.6.250 HTTPS и SSL <span class="count">0</span></a></li>
+      <li><a href="#t-1-6-260">1.6.260 Квантовое распределение <span class="count">0</span></a></li>
+      <li><a href="#t-1-6-300">1.6.300 Анализ и синтез схем <span class="count">0</span></a></li>
+      <li><a href="#t-1-7-100">1.7.100 Защита ПДн <span class="count">0</span></a></li>
+      <li><a href="#t-1-7-200">1.7.200 Меры по защите ИСПДн <span class="count">0</span></a></li>
+      <li><a href="#t-1-7-300">1.7.300 Выбор мер <span class="count">0</span></a></li>
+      <li><a href="#t-1-7-400">1.7.400 Требования по УЗ <span class="count">0</span></a></li>
+    </ul>
+    <strong>Раздел 2. Эксплуатация защищённых АС <span class="count">0</span></strong>
+    <ul>
+      <li><a href="#t-2-1-100">2.1.100 Модернизация АС <span class="count">0</span></a></li>
+      <li><a href="#t-2-2-50">2.2.50 PowerShell <span class="count">0</span></a></li>
+      <li><a href="#t-2-2-53">2.2.53 Автоматизация настроек <span class="count">0</span></a></li>
+      <li><a href="#t-2-2-100">2.2.100 Задачи администрирования <span class="count">0</span></a></li>
+      <li><a href="#t-2-2-200">2.2.200 Автоматизация сети <span class="count">0</span></a></li>
+      <li><a href="#t-2-2-300">2.2.300 Организация администрирования <span class="count">0</span></a></li>
+      <li><a href="#t-2-2-400">2.2.400 Персонал и пользователи <span class="count">0</span></a></li>
+      <li><a href="#t-2-2-500">2.2.500 Управление и тестирование <span class="count">0</span></a></li>
+      <li><a href="#t-2-2-600">2.2.600 Отказоустойчивость <span class="count">0</span></a></li>
+      <li><a href="#t-2-3-100">2.3.100 Деятельность персонала <span class="count">0</span></a></li>
+      <li><a href="#t-2-3-200">2.3.200 Обязанности админа ИБ <span class="count">0</span></a></li>
+      <li><a href="#t-2-4-200">2.4.200 Способы НСД <span class="count">0</span></a></li>
+      <li><a href="#t-2-4-210">2.4.210 Программные средства НСД <span class="count">0</span></a></li>
+      <li><a href="#t-2-4-211">2.4.211 Stealers <span class="count">0</span></a></li>
+      <li><a href="#t-2-4-250">2.4.250 HNDL <span class="count">0</span></a></li>
+      <li><a href="#t-2-4-260">2.4.260 Чистота ресурсов <span class="count">0</span></a></li>
+      <li><a href="#t-2-4-100">2.4.100 Принципы защиты от НСД <span class="count">0</span></a></li>
+      <li><a href="#t-2-4-300">2.4.300 Направления защиты <span class="count">0</span></a></li>
+      <li><a href="#t-2-4-310">2.4.310 Cleaners <span class="count">0</span></a></li>
+      <li><a href="#t-2-4-330">2.4.330 Bug Bounty <span class="count">0</span></a></li>
+      <li><a href="#t-2-4-350">2.4.350 OSINT <span class="count">0</span></a></li>
+      <li><a href="#t-2-4-400">2.4.400 ТСЗ от НСД <span class="count">0</span></a></li>
+      <li><a href="#t-2-4-500">2.4.500 Организация работ <span class="count">0</span></a></li>
+      <li><a href="#t-2-4-510">2.4.510 Hardening Linux <span class="count">0</span></a></li>
+      <li><a href="#t-2-4-520">2.4.520 Hardening Windows <span class="count">0</span></a></li>
+      <li><a href="#t-2-5-100">2.5.100 Возможности СЗИ от НСД <span class="count">0</span></a></li>
+      <li><a href="#t-2-5-110">2.5.110 InfoWatch ARMA <span class="count">0</span></a></li>
+      <li><a href="#t-2-5-200">2.5.200 Архитектура СЗИ <span class="count">0</span></a></li>
+      <li><a href="#t-2-5-300">2.5.300 Принципы управления <span class="count">0</span></a></li>
+      <li><a href="#t-2-5-400">2.5.400 Механизмы защиты <span class="count">0</span></a></li>
+      <li><a href="#t-2-5-500">2.5.500 Управление устройствами <span class="count">0</span></a></li>
+      <li><a href="#t-2-5-600">2.5.600 Контроль конфигурации <span class="count">0</span></a></li>
+      <li><a href="#t-2-5-650">2.5.650 Аудит конфигурации <span class="count">0</span></a></li>
+      <li><a href="#t-2-5-700">2.5.700 Разграничение доступа <span class="count">0</span></a></li>
+      <li><a href="#t-2-5-800">2.5.800 Контроль печати <span class="count">0</span></a></li>
+      <li><a href="#t-2-5-900">2.5.900 Правила работы <span class="count">0</span></a></li>
+      <li><a href="#t-2-5-1000">2.5.1000 Полномочное управление <span class="count">0</span></a></li>
+      <li><a href="#t-2-5-1100">2.5.1100 Регистрация событий <span class="count">0</span></a></li>
+      <li><a href="#t-2-5-1200">2.5.1200 Режим потоков <span class="count">0</span></a></li>
+      <li><a href="#t-2-5-1300">2.5.1300 Контроль печати документов <span class="count">0</span></a></li>
+      <li><a href="#t-2-5-1400">2.5.1400 Грифы конфиденциальности <span class="count">0</span></a></li>
+      <li><a href="#t-2-6-50">2.6.50 Аттестация объектов <span class="count">0</span></a></li>
+      <li><a href="#t-2-6-100">2.6.100 Ввод в эксплуатацию СЗИ <span class="count">0</span></a></li>
+      <li><a href="#t-2-6-200">2.6.200 Техобслуживание <span class="count">0</span></a></li>
+      <li><a href="#t-2-6-201">2.6.201 Сканирование периметра <span class="count">0</span></a></li>
+      <li><a href="#t-2-7-100">2.7.100 Эксплуатационные документы <span class="count">0</span></a></li>
+      <li><a href="#t-2-7-200">2.7.200 Разработка документации <span class="count">0</span></a></li>
+      <li><a href="#t-2-7-300">2.7.300 Акт ввода в эксплуатацию <span class="count">0</span></a></li>
+      <li><a href="#t-2-7-400">2.7.400 Технический паспорт <span class="count">0</span></a></li>
+    </ul>
+  </ul>
+</nav>
+
+<main>
+
+<section id="legend-block">
+  <h2>Легенда</h2>
+  <div class="legend">
+    <span><strong>🟢</strong> Оригинал (с нуля)</span>
+    <span><strong>🍴</strong> Форк (доработка готовой модели)</span>
+    <span><strong>📦</strong> Архив (старая работа)</span>
+  </div>
+  <p class="lead" style="margin-top:14px">Реестр тем по МДК.01.04. Структура и нумерация — по рабочей программе. Темы с работами содержат таблицу; темы без работ — пометку «нет работ».</p>
+</section>
+
+<!-- ============================================================ -->
+<!-- РАЗДЕЛ 1 -->
+<!-- ============================================================ -->
+<h2 id="r-1">Раздел 1. Разработка защищённых автоматизированных (информационных) систем <span class="count has">2</span></h2>
+
+<h3 class="group" id="r-1-1">Тема 1.1. Основы информационных систем как объекта защиты</h3>
+
+<section id="t-1-1-100">
+  <h3><span class="code">1.1.100</span> Понятие автоматизированной (информационной) системы</h3>
+  <div class="table-wrap">
+    <table class="journal">
+      <thead><tr><th>№</th><th>Название интерактива</th><th>Автор</th><th>Демо</th><th>Тип</th></tr></thead>
+      <tbody>
+        <tr>
+          <td class="num">01</td>
+          <td>Название модели</td>
+          <td class="author">Иванов И. (36)</td>
+          <td><a href="https://steelfeet.ru/zaslon/">Демо</a></td>
+          <td class="type">🟢</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section id="t-1-1-200">
+  <h3><span class="code">1.1.200</span> Отличительные черты АИС наиболее часто используемых классификаций</h3>
+  <p class="empty-block">нет работ</p>
+</section>
+
+<section id="t-1-1-300">
+  <h3><span class="code">1.1.300</span> Примеры областей применения АИС</h3>
+  <p class="empty-block">нет работ</p>
+</section>
+
+<section id="t-1-1-400">
+  <h3><span class="code">1.1.400</span> Процессы в АИС: ввод, обработка, вывод, обратная связь</h3>
+  <p class="empty-block">нет работ</p>
+</section>
+
+<section id="t-1-1-500">
+  <h3><span class="code">1.1.500</span> Требования к АИС: гибкость, надёжность, эффективность, безопасность</h3>
+  <p class="empty-block">нет работ</p>
+</section>
+
+<h3 class="group" id="r-1-2">Тема 1.2. Жизненный цикл автоматизированных систем</h3>
+
+<section id="t-1-2-100">
+  <h3><span class="code">1.2.100</span> Понятие жизненного цикла АИС</h3>
+  <p class="empty-block">нет работ</p>
+</section>
+
+<section id="t-1-2-130">
+  <h3><span class="code">1.2.130</span> Понятие и модели жизненного цикла проектирования и разработки АИС</h3>
+  <p class="empty-block">нет работ</p>
+</section>
+
+<section id="t-1-2-160">
+  <h3><span class="code">1.2.160</span> Понятие жизненного цикла готового продукта АИС</h3>
+  <p class="empty-block">нет работ</p>
+</section>
+
+<section id="t-1-2-200">
+  <h3><span class="code">1.2.200</span> Процессы жизненного цикла АИС: основные, вспомогательные, организационные</h3>
+  <p class="empty-block">нет работ</p>
+</section>
+
+<section id="t-1-2-300">
+  <h3><span class="code">1.2.300</span> Стадии жизненного цикла автоматизированных информационных систем (АИС)</h3>
+  <p class="empty-block">нет работ</p>
+</section>
+
+<section id="t-1-2-400">
+  <h3><span class="code">1.2.400</span> Модели жизненного цикла автоматизированных информационных систем (АИС)</h3>
+  <p class="empty-block">нет работ</p>
+</section>
+
+<h3 class="group" id="r-1-3">Тема 1.3. Угрозы безопасности информации в автоматизированных системах</h3>
+
+<section id="t-1-3-50">
+  <h3><span class="code">1.3.50</span> Терминология</h3>
+  <p class="empty-block">нет работ</p>
+</section>
+
+<section id="t-1-3-100">
+  <h3><span class="code">1.3.100</span> Потенциальные угрозы безопасности в автоматизированных системах</h3>
+  <p class="empty-block">нет работ</p>
+</section>
+
+<section id="t-1-3-101">
+  <h3><span class="code">1.3.101</span> Что такое стеганография?</h3>
+  <div class="table-wrap">
+    <table class="journal">
+      <thead><tr><th>№</th><th>Название интерактива</th><th>Автор</th><th>Демо</th><th>Тип</th></tr></thead>
+      <tbody>
+        <tr>
+          <td class="num">01</td>
+          <td>Стеганография: как скрывают информацию</td>
+          <td class="author">Матвей Т. 36 гр. 2026-27 уч.г</td>
+          <td><a href="МДК.01.04/1.3.101/001/index.html">Демо</a></td>
+          <td class="type">🟢</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section id="t-1-3-105">
+  <h3><span class="code">1.3.105</span> Ущерб, как категория классификации угроз</h3>
+  <p class="empty-block">нет работ</p>
+</section>
+
+<section id="t-1-3-110">
+  <h3><span class="code">1.3.110</span> Примеры реализации угроз безопасности</h3>
+  <p class="empty-block">нет работ</p>
+</section>
+
+<section id="t-1-3-200">
+  <h3><span class="code">1.3.200</span> Источники и объекты воздействия угроз безопасности информации</h3>
+  <p class="empty-block">нет работ</p>
+</section>
+
+<section id="t-1-3-300">
+  <h3><span class="code">1.3.300</span> Критерии классификации угроз</h3>
+  <p class="empty-block">нет работ</p>
+</section>
+
+<section id="t-1-3-400">
+  <h3><span class="code">1.3.400</span> Методы оценки опасности угроз</h3>
+  <p class="empty-block">нет работ</p>
+</section>
+
+<section id="t-1-3-500">
+  <h3><span class="code">1.3.500</span> Банк данных угроз безопасности информации</h3>
+  <p class="empty-block">нет работ</p>
+</section>
+
+<h3 class="group" id="r-1-4">Тема 1.4. Основные меры защиты информации в автоматизированных системах</h3>
+
+<section id="t-1-4-100">
+  <h3><span class="code">1.4.100</span> Организационные, правовые, программно-аппаратные, криптографические, технические меры защиты информации в автоматизированных системах</h3>
+  <p class="empty-block">нет работ</p>
+</section>
+
+<section id="t-1-4-120">
+  <h3><span class="code">1.4.120</span> Правовые меры защиты информации в автоматизированных системах. Обзор изменений в законодательстве</h3>
+  <p class="empty-block">нет работ</p>
+</section>
+
+<h3 class="group" id="r-1-5">Тема 1.5. Содержание и порядок эксплуатации АС в защищенном исполнении</h3>
+
+<section id="t-1-5-100">
+  <h3><span class="code">1.5.100</span> Идентификация, авторизация и аутентификация субъектов доступа и объектов доступа</h3>
+  <div class="table-wrap">
+    <table class="journal">
+      <thead><tr><th>№</th><th>Название интерактива</th><th>Автор</th><th>Демо</th><th>Тип</th></tr></thead>
+      <tbody>
+        <tr>
+          <td class="num">001</td>
+          <td>Цифровой пропуск</td>
+          <td class="author">ЯПВ</td>
+          <td><a href="https://steelfeet.ru/zaslon/">Демо</a></td>
+          <td class="type">🟢</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section id="t-1-5-200">
+  <h3><span class="code">1.5.200</span> Управление доступом субъектов доступа к объектам доступа</h3>
+  <p class="empty-block">нет работ</p>
+</section>
+
+<section id="t-1-5-201">
+  <h3><span class="code">1.5.201</span> ZTNA (Zero Trust Network Access)</h3>
+  <p class="empty-block">нет работ</p>
+</section>
+
+<section id="t-1-5-250">
+  <h3><span class="code">1.5.250</span> Авторизация в ОС семейства *nix</h3>
+  <p class="empty-block">нет работ</p>
+</section>
+
+<section id="t-1-5-254">
+  <h3><span class="code">1.5.254</span> Атрибуты файлов ОС семейства *nix</h3>
+  <p class="empty-block">нет работ</p>
+</section>
+
+<section id="t-1-5-255">
+  <h3><span class="code">1.5.255</span> Права доступа к файлам Linux</h3>
+  <p class="empty-block">нет работ</p>
+</section>
+
+<h3 class="group" id="r-1-6">Тема 1.6. Защита информации в распределенных автоматизированных системах</h3>
+
+<section id="t-1-6-100">
+  <h3><span class="code">1.6.100</span> Механизмы и методы защиты информации в распределенных автоматизированных системах</h3>
+  <p class="empty-block">нет работ</p>
+</section>
+
+<section id="t-1-6-200">
+  <h3><span class="code">1.6.200</span> Архитектура механизмов защиты распределённых автоматизированных систем</h3>
+  <p class="empty-block">нет работ</p>
+</section>
+
+<section id="t-1-6-250">
+  <h3><span class="code">1.6.250</span> HTTPS и SSL</h3>
+  <p class="empty-block">нет работ</p>
+</section>
+
+<section id="t-1-6-260">
+  <h3><span class="code">1.6.260</span> Квантовое распределение ключей</h3>
+  <p class="empty-block">нет работ</p>
+</section>
+
+<section id="t-1-6-300">
+  <h3><span class="code">1.6.300</span> Анализ и синтез структурных и функциональных схем защищенных автоматизированных информационных систем</h3>
+  <p class="empty-block">нет работ</p>
+</section>
+
+<h3 class="group" id="r-1-7">Тема 1.7. Особенности разработки информационных систем персональных данных</h3>
+
+<section id="t-1-7-100">
+  <h3><span class="code">1.7.100</span> Общие требования по защите персональных данных</h3>
+  <p class="empty-block">нет работ</p>
+</section>
+
+<section id="t-1-7-200">
+  <h3><span class="code">1.7.200</span> Состав и содержание организационных и технических мер по защите информационных систем персональных данных</h3>
+  <p class="empty-block">нет работ</p>
+</section>
+
+<section id="t-1-7-300">
+  <h3><span class="code">1.7.300</span> Порядок выбора мер по обеспечению безопасности персональных данных</h3>
+  <p class="empty-block">нет работ</p>
+</section>
+
+<section id="t-1-7-400">
+  <h3><span class="code">1.7.400</span> Требования по защите персональных данных, в соответствии с уровнем защищенности</h3>
+  <p class="empty-block">нет работ</p>
+</section>
+
+<!-- ============================================================ -->
+<!-- РАЗДЕЛ 2 -->
+<!-- ============================================================ -->
+<h2 id="r-2">Раздел 2. Эксплуатация защищённых автоматизированных систем <span class="count">0</span></h2>
+
+<h3 class="group" id="r-2-1">Тема 2.1. Особенности эксплуатации автоматизированных систем в защищенном исполнении</h3>
+
+<section id="t-2-1-100">
+  <h3><span class="code">2.1.100</span> Содержание и порядок выполнения работ по защите информации при модернизации автоматизированной системы в защищенном исполнении</h3>
+  <p class="empty-block">нет работ</p>
+</section>
+
+<h3 class="group" id="r-2-2">Тема 2.2. Администрирование автоматизированных систем</h3>
+
+<section id="t-2-2-50">
+  <h3><span class="code">2.2.50</span> PowerShell</h3>
+  <p class="empty-block">нет работ</p>
+</section>
+
+<section id="t-2-2-53">
+  <h3><span class="code">2.2.53</span> PowerShell. Автоматизация настроек</h3>
+  <p class="empty-block">нет работ</p>
+</section>
+
+<section id="t-2-2-100">
+  <h3><span class="code">2.2.100</span> Задачи и функции администрирования автоматизированных систем</h3>
+  <p class="empty-block">нет работ</p>
+</section>
+
+<section id="t-2-2-200">
+  <h3><span class="code">2.2.200</span> Автоматизация управления сетью</h3>
+  <p class="empty-block">нет работ</p>
+</section>
+
+<section id="t-2-2-300">
+  <h3><span class="code">2.2.300</span> Организация администрирования автоматизированных систем</h3>
+  <p class="empty-block">нет работ</p>
+</section>
+
+<section id="t-2-2-400">
+  <h3><span class="code">2.2.400</span> Административный персонал и работа с пользователями</h3>
+  <p class="empty-block">нет работ</p>
+</section>
+
+<section id="t-2-2-500">
+  <h3><span class="code">2.2.500</span> Управление, тестирование и эксплуатация автоматизированных систем</h3>
+  <p class="empty-block">нет работ</p>
+</section>
+
+<section id="t-2-2-600">
+  <h3><span class="code">2.2.600</span> Методы, способы и средства обеспечения отказоустойчивости автоматизированных систем</h3>
+  <p class="empty-block">нет работ</p>
+</section>
+
+<h3 class="group" id="r-2-3">Тема 2.3. Деятельность персонала по эксплуатации автоматизированных (информационных) систем в защищенном исполнении</h3>
+
+<section id="t-2-3-100">
+  <h3><span class="code">2.3.100</span> Содержание и порядок деятельности персонала по эксплуатации защищенных автоматизированных систем и подсистем безопасности автоматизированных систем</h3>
+  <p class="empty-block">нет работ</p>
+</section>
+
+<section id="t-2-3-200">
+  <h3><span class="code">2.3.200</span> Общие обязанности администратора информационной безопасности автоматизированных систем</h3>
+  <p class="empty-block">нет работ</p>
+</section>
+
+<h3 class="group" id="r-2-4">Тема 2.4. Защита от несанкционированного доступа к информации</h3>
+
+<h4 class="subgroup red">Красные (Атака)</h4>
+
+<section id="t-2-4-200">
+  <h3><span class="code">2.4.200</span> Основные способы несанкционированного доступа (НСД)</h3>
+  <p class="empty-block">нет работ</p>
+</section>
+
+<section id="t-2-4-210">
+  <h3><span class="code">2.4.210</span> Использование программных средств для НСД</h3>
+  <p class="empty-block">нет работ</p>
+</section>
+
+<section id="t-2-4-211">
+  <h3><span class="code">2.4.211</span> Хищение паролей, файлов и другой информации: Stealers</h3>
+  <p class="empty-block">нет работ</p>
+</section>
+
+<section id="t-2-4-250">
+  <h3><span class="code">2.4.250</span> «Собери сейчас, расшифруй потом» (HNDL)</h3>
+  <p class="empty-block">нет работ</p>
+</section>
+
+<section id="t-2-4-260">
+  <h3><span class="code">2.4.260</span> Обеспечение чистоты повторно используемых ресурсов</h3>
+  <p class="empty-block">нет работ</p>
+</section>
+
+<h4 class="subgroup blue">Синие (Защита)</h4>
+
+<section id="t-2-4-100">
+  <h3><span class="code">2.4.100</span> Основные принципы защиты от НСД</h3>
+  <p class="empty-block">нет работ</p>
+</section>
+
+<section id="t-2-4-300">
+  <h3><span class="code">2.4.300</span> Основные направления обеспечения защиты от НСД</h3>
+  <p class="empty-block">нет работ</p>
+</section>
+
+<section id="t-2-4-310">
+  <h3><span class="code">2.4.310</span> Очистка компьютера от мусора (Cleaners)</h3>
+  <p class="empty-block">нет работ</p>
+</section>
+
+<section id="t-2-4-330">
+  <h3><span class="code">2.4.330</span> Программы поиска уязвимостей (Bug Bounty Programs)</h3>
+  <p class="empty-block">нет работ</p>
+</section>
+
+<section id="t-2-4-350">
+  <h3><span class="code">2.4.350</span> OSINT (Open Source INTelligence)</h3>
+  <p class="empty-block">нет работ</p>
+</section>
+
+<section id="t-2-4-400">
+  <h3><span class="code">2.4.400</span> Основные характеристики технических средств защиты от НСД</h3>
+  <p class="empty-block">нет работ</p>
+</section>
+
+<section id="t-2-4-500">
+  <h3><span class="code">2.4.500</span> Организация работ по защите от НСД</h3>
+  <p class="empty-block">нет работ</p>
+</section>
+
+<section id="t-2-4-510">
+  <h3><span class="code">2.4.510</span> Hardening Checklist for Linux</h3>
+  <p class="empty-block">нет работ</p>
+</section>
+
+<section id="t-2-4-520">
+  <h3><span class="code">2.4.520</span> Hardening Checklist for Windows</h3>
+  <p class="empty-block">нет работ</p>
+</section>
+
+<h3 class="group" id="r-2-5">Тема 2.5. СЗИ от НСД (Системы защиты информации от несанкционированного доступа)</h3>
+
+<section id="t-2-5-100">
+  <h3><span class="code">2.5.100</span> Назначение и основные возможности системы защиты от несанкционированного доступа</h3>
+  <p class="empty-block">нет работ</p>
+</section>
+
+<section id="t-2-5-110">
+  <h3><span class="code">2.5.110</span> InfoWatch ARMA</h3>
+  <p class="empty-block">нет работ</p>
+</section>
+
+<section id="t-2-5-200">
+  <h3><span class="code">2.5.200</span> Архитектура и средства управления СЗИ от НСД</h3>
+  <p class="empty-block">нет работ</p>
+</section>
+
+<section id="t-2-5-300">
+  <h3><span class="code">2.5.300</span> Общие принципы управления СЗИ от НСД</h3>
+  <p class="empty-block">нет работ</p>
+</section>
+
+<section id="t-2-5-400">
+  <h3><span class="code">2.5.400</span> Основные механизмы защиты</h3>
+  <p class="empty-block">нет работ</p>
+</section>
+
+<section id="t-2-5-500">
+  <h3><span class="code">2.5.500</span> Управление устройствами СЗИ от НСД</h3>
+  <p class="empty-block">нет работ</p>
+</section>
+
+<section id="t-2-5-600">
+  <h3><span class="code">2.5.600</span> Контроль аппаратной конфигурации компьютера</h3>
+  <p class="empty-block">нет работ</p>
+</section>
+
+<section id="t-2-5-650">
+  <h3><span class="code">2.5.650</span> Аудит аппаратной конфигурации компьютеров в локальной сети</h3>
+  <p class="empty-block">нет работ</p>
+</section>
+
+<section id="t-2-5-700">
+  <h3><span class="code">2.5.700</span> Избирательное разграничение доступа к устройствам</h3>
+  <p class="empty-block">нет работ</p>
+</section>
+
+<section id="t-2-5-800">
+  <h3><span class="code">2.5.800</span> Управление доступом и контроль печати конфиденциальной информации</h3>
+  <p class="empty-block">нет работ</p>
+</section>
+
+<section id="t-2-5-900">
+  <h3><span class="code">2.5.900</span> Правила работы с конфиденциальными ресурсами</h3>
+  <p class="empty-block">нет работ</p>
+</section>
+
+<section id="t-2-5-1000">
+  <h3><span class="code">2.5.1000</span> Настройка механизма полномочного управления доступом</h3>
+  <p class="empty-block">нет работ</p>
+</section>
+
+<section id="t-2-5-1100">
+  <h3><span class="code">2.5.1100</span> Настройка регистрации событий</h3>
+  <p class="empty-block">нет работ</p>
+</section>
+
+<section id="t-2-5-1200">
+  <h3><span class="code">2.5.1200</span> Управление режимом потоков</h3>
+  <p class="empty-block">нет работ</p>
+</section>
+
+<section id="t-2-5-1300">
+  <h3><span class="code">2.5.1300</span> Управление режимом контроля печати конфиденциальных документов</h3>
+  <p class="empty-block">нет работ</p>
+</section>
+
+<section id="t-2-5-1400">
+  <h3><span class="code">2.5.1400</span> Управление грифами конфиденциальности</h3>
+  <p class="empty-block">нет работ</p>
+</section>
+
+<h3 class="group" id="r-2-6">Тема 2.6. Эксплуатация средств защиты информации в компьютерных сетях</h3>
+
+<section id="t-2-6-50">
+  <h3><span class="code">2.6.50</span> Аттестация объектов информатизации по требованиям безопасности информации</h3>
+  <p class="empty-block">нет работ</p>
+</section>
+
+<section id="t-2-6-100">
+  <h3><span class="code">2.6.100</span> Порядок установки и ввода в эксплуатацию средств защиты информации в компьютерных сетях</h3>
+  <p class="empty-block">нет работ</p>
+</section>
+
+<section id="t-2-6-200">
+  <h3><span class="code">2.6.200</span> Принципы основных методов организации и проведения технического обслуживания вычислительной техники и других технических средств информатизации</h3>
+  <p class="empty-block">нет работ</p>
+</section>
+
+<section id="t-2-6-201">
+  <h3><span class="code">2.6.201</span> Сканирование сетевого периметра сервиса с помощью OpenSource-инструментов</h3>
+  <p class="empty-block">нет работ</p>
+</section>
+
+<h3 class="group" id="r-2-7">Тема 2.7. Документация на защищаемую автоматизированную систему</h3>
+
+<section id="t-2-7-100">
+  <h3><span class="code">2.7.100</span> Основные эксплуатационные документы защищённых автоматизированных систем</h3>
+  <p class="empty-block">нет работ</p>
+</section>
+
+<section id="t-2-7-200">
+  <h3><span class="code">2.7.200</span> Разработка и ведение эксплуатационной документации защищённых автоматизированных систем</h3>
+  <p class="empty-block">нет работ</p>
+</section>
+
+<section id="t-2-7-300">
+  <h3><span class="code">2.7.300</span> Акт ввода в эксплуатацию на автоматизированную систему</h3>
+  <p class="empty-block">нет работ</p>
+</section>
+
+<section id="t-2-7-400">
+  <h3><span class="code">2.7.400</span> Технический паспорт на защищаемую автоматизированную систему</h3>
+  <p class="empty-block">нет работ</p>
+</section>
+
+</main>
+</div>
+
+<footer>
+  Артель «Заслон» · github.com/steelfeet/zaslon · реестр — CC BY 4.0<br>
+  Источник данных: <code>easvzi.md</code> · Gogs: <code>ypv/EASvZI</code> · демо: <code>steelfeet.ru/zaslon</code>
+</footer>
+
+<script>
+(function(){
+  'use strict';
+
+  var bar = document.getElementById('progress');
+  function updateProgress(){
+    var h = document.documentElement;
+    var max = h.scrollHeight - h.clientHeight;
+    var p = max > 0 ? (h.scrollTop / max) * 100 : 0;
+    bar.style.width = p + '%';
+  }
+  window.addEventListener('scroll', updateProgress, {passive:true});
+  window.addEventListener('resize', updateProgress);
+  updateProgress();
+
+  var toggle = document.getElementById('tocToggle');
+  var toc = document.getElementById('toc');
+  var links = Array.prototype.slice.call(toc.querySelectorAll('a'));
+  var byId = {};
+  links.forEach(function(a){
+    var id = a.getAttribute('href').slice(1);
+    byId[id] = a;
+  });
+
+  var lockUntil = 0;
+  links.forEach(function(a){
+    a.addEventListener('click', function(){
+      links.forEach(function(l){ l.classList.remove('active'); });
+      a.classList.add('active');
+      lockUntil = Date.now() + 800;
+      if (window.innerWidth <= 900){
+        toc.classList.remove('open');
+        toggle.setAttribute('aria-expanded','false');
+        toggle.textContent = 'Оглавление ▾';
+      }
+    });
+  });
+
+  function updateActive(){
+    if (Date.now() < lockUntil) return;
+
+    var items = [];
+    for (var id in byId){
+      if (!Object.prototype.hasOwnProperty.call(byId, id)) continue;
+      var el = document.getElementById(id);
+      if (!el) continue;
+      var rect = el.getBoundingClientRect();
+      var top = rect.top + window.scrollY;
+      items.push({ id: id, top: top, a: byId[id] });
+    }
+    if (!items.length) return;
+
+    items.sort(function(x, y){ return x.top - y.top; });
+
+    var line = window.scrollY + 120;
+    var current = items[0];
+    for (var i = 0; i < items.length; i++){
+      if (items[i].top <= line){
+        current = items[i];
+      } else {
+        break;
+      }
+    }
+
+    links.forEach(function(l){ l.classList.remove('active'); });
+    if (current) current.a.classList.add('active');
+  }
+
+  window.addEventListener('scroll', updateActive, {passive:true});
+  window.addEventListener('resize', updateActive);
+
+  toggle.addEventListener('click', function(){
+    var open = toc.classList.toggle('open');
+    toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+    toggle.textContent = open ? 'Оглавление ▴' : 'Оглавление ▾';
+  });
+
+  updateActive();
+})();
+</script>
+</body>
+</html>
