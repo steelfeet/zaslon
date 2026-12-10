@@ -2,7 +2,7 @@
 
 
 context_review.md, prompt_review.md - отдельный контекст для автоматической проверки
-v.0.1.2.10 [README.md] ✅ DONE
+v.0.1.2.10 [context_review.md] ✅ DONE
 
 README.md
 v.0.1.1.9 [README.md] ✅ DONE
