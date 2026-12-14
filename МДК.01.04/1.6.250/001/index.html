@@ -1,0 +1,2147 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>HTTPS Quest</title>
+<style>
+:root{--bg:#f1efe9;--card:#fbfaf7;--cardA:rgba(251,250,247,.84);--tx:#1d2125;--mut:#5d6670;--ac:#1f5f6b;--onac:#fff;--acbg:#e0eef0;--ok:#2f7a45;--okbg:#e4f1e8;--bad:#b0372f;--badbg:#f7e5e3;--bd:#d3d0c6;--warn:#8a6a1f;--p1:#1f7a8c;--p2:#c9782a;--g1:rgba(31,122,140,.14);--g2:rgba(201,120,42,.12);--sh:0 10px 34px rgba(30,40,50,.08)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#0f1317;--card:#1b2026;--cardA:rgba(24,29,35,.82);--tx:#e6e3dc;--mut:#9ba3ab;--ac:#86bec8;--onac:#0d1719;--acbg:#1b2c30;--ok:#7fc794;--okbg:#14261b;--bad:#e58b83;--badbg:#2c1a19;--bd:#2f363d;--warn:#d9b45f;--p1:#8fd3e0;--p2:#f2c46d;--g1:rgba(143,211,224,.10);--g2:rgba(242,196,109,.08);--sh:0 10px 34px rgba(0,0,0,.4)}}
+:root[data-theme=dark]{--bg:#0f1317;--card:#1b2026;--cardA:rgba(24,29,35,.82);--tx:#e6e3dc;--mut:#9ba3ab;--ac:#86bec8;--onac:#0d1719;--acbg:#1b2c30;--ok:#7fc794;--okbg:#14261b;--bad:#e58b83;--badbg:#2c1a19;--bd:#2f363d;--warn:#d9b45f;--p1:#8fd3e0;--p2:#f2c46d;--g1:rgba(143,211,224,.10);--g2:rgba(242,196,109,.08);--sh:0 10px 34px rgba(0,0,0,.4)}
+*{box-sizing:border-box}
+html{color-scheme:light dark}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+body{margin:0;min-height:100vh;color:var(--tx);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  background:radial-gradient(900px 520px at 8% -8%,var(--g1),transparent 70%),radial-gradient(800px 500px at 100% 0%,var(--g2),transparent 70%),var(--bg);background-attachment:fixed}
+#bg{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none}
+#app{position:relative;z-index:1;max-width:1060px;margin:0 auto;padding:18px 14px 56px}
+.panel{max-width:720px;margin:0 auto;background:var(--cardA);backdrop-filter:blur(7px);-webkit-backdrop-filter:blur(7px);border:1px solid var(--bd);border-radius:14px;padding:18px;box-shadow:var(--sh)}
+.panel.wide{max-width:1020px}
+.panel.enter{animation:rise .38s cubic-bezier(.2,.7,.2,1) both}
+@keyframes rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){.panel.enter,.dg .arr.new{animation:none}}
+h1,h2,h3{font-family:Georgia,"Times New Roman",serif;font-weight:600;letter-spacing:.1px}
+h1{font-size:30px;margin:0}
+h2{font-size:21px;margin:.2em 0 .4em;line-height:1.3}
+h3{font-size:16px;margin:18px 0 6px}
+.mut{color:var(--mut);font-size:14px}
+.label{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--mut);margin:14px 0 2px}
+.rule{height:1px;background:var(--bd);margin:16px 0}
+.cols{display:grid;gap:4px 28px}
+@media(min-width:880px){.cols{grid-template-columns:1fr 1fr}.cols.c57{grid-template-columns:5fr 6fr}}
+button{font:inherit;color:inherit;background:var(--card);border:1px solid var(--bd);border-radius:8px;padding:10px 12px;text-align:left;cursor:pointer;transition:border-color .15s,background .15s,transform .1s}
+button:hover:not(:disabled){border-color:var(--ac)}
+button:active:not(:disabled){transform:translateY(1px)}
+button:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
+button:disabled{cursor:default;opacity:.88}
+button small{display:block;color:var(--mut);font-size:13px;font-weight:400}
+button.primary{background:var(--ac);color:var(--onac);border-color:var(--ac);margin-top:14px;text-align:center;font-weight:600;width:100%}
+button.primary:hover:not(:disabled){filter:brightness(1.08)}
+button.ghost{margin-top:10px;width:100%;text-align:center}
+button.link{background:none;border:0;padding:2px 0;color:var(--ac);font-size:14px}
+button.sel{border-color:var(--ac);box-shadow:inset 0 0 0 1px var(--ac);background:var(--acbg)}
+button.ok{border-color:var(--ok);background:var(--okbg)}
+button.bad{border-color:var(--bad);background:var(--badbg)}
+button.off{opacity:.35}
+.brand{display:flex;align-items:center;gap:12px;margin-bottom:4px}
+.brand svg{color:var(--ac);flex:none}
+.tagline{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--mut)}
+.facts{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+.facts span{border:1px solid var(--bd);border-radius:20px;padding:2px 11px;font-size:13px;color:var(--mut)}
+.seg{display:grid;grid-template-columns:repeat(3,1fr);margin-top:6px}
+.seg button{border-radius:0;text-align:center;font-weight:600;padding:9px 6px;margin-left:-1px}
+.seg button:first-child{border-radius:8px 0 0 8px;margin-left:0}
+.seg button:last-child{border-radius:0 8px 8px 0}
+.seg button.sel{background:var(--ac);color:var(--onac);box-shadow:none}
+.dl{display:grid;grid-template-columns:1fr auto;gap:2px 12px;font-size:14px;margin:10px 0 0;padding:10px 12px;background:var(--card);border:1px solid var(--bd);border-radius:8px}
+.dl span:nth-child(odd){color:var(--mut)}.dl span:nth-child(even){text-align:right}
+.menu{display:grid;gap:9px;margin-top:6px}
+.menu button{display:grid;grid-template-columns:34px 1fr 14px;align-items:center;padding:14px 12px}
+.menu .ix{font-family:ui-monospace,Menlo,monospace;font-size:13px;color:var(--ac)}
+.menu b{font-weight:600}.menu .ch{color:var(--mut);transition:transform .15s}
+.menu button:hover .ch{transform:translateX(3px)}
+.foot{display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap;margin-top:22px;font-size:12px;color:var(--mut)}
+.foot .sw2{display:flex;gap:14px}
+.gh{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:14px}
+.chip{border:1px solid var(--bd);border-radius:20px;padding:1px 10px;font-size:12px;color:var(--mut)}
+.score b{font-family:ui-monospace,Menlo,monospace}
+.steps{display:grid;gap:4px;margin-top:10px}
+.steps i{height:4px;border-radius:2px;background:var(--bd)}
+.steps i.done{background:var(--ac)}.steps i.cur{background:var(--ac);opacity:.45}
+.pool,.opts{display:grid;gap:8px;margin-top:10px}
+.opts.two{grid-template-columns:1fr 1fr}
+.opts.two button{text-align:center;font-weight:600;padding:14px}
+.kb{counter-reset:k}
+.kb>button{position:relative}
+@media(hover:hover) and (pointer:fine){
+ .kb>button{counter-increment:k;padding-right:34px}
+ .kb>button::before{content:counter(k);position:absolute;right:9px;top:9px;font:11px ui-monospace,Menlo,monospace;color:var(--mut);border:1px solid var(--bd);border-radius:4px;padding:0 5px;line-height:16px}
+ .opts.two.kb>button{padding-right:34px}
+}
+.kbhint{display:none;margin-top:14px;font-size:12px;color:var(--mut);text-align:center}
+@media(hover:hover) and (pointer:fine){.kbhint{display:block}}
+.msg{min-height:2.6em;margin-top:8px;font-size:14px}
+.hint{font-size:14px;color:var(--warn);margin:6px 0 0}
+.fb{margin-top:12px;padding:10px 12px;border-radius:8px;font-size:15px;border:1px solid var(--bd)}
+.fb.ok{background:var(--okbg);border-color:var(--ok)}.fb.bad{background:var(--badbg);border-color:var(--bad)}
+.src{display:block;margin-top:6px;font-size:13px;color:var(--mut)}
+.cert{background:var(--card);border:1px solid var(--bd);border-radius:8px;padding:10px 14px;margin:10px 0;font-size:15px}
+.cert .row{display:flex;justify-content:space-between;gap:10px;padding:5px 0;border-bottom:1px dotted var(--bd)}
+.cert .row:last-child{border:0}
+.cert .row span:first-child{color:var(--mut)}
+.cert .row span:last-child{text-align:right;font-family:ui-monospace,Menlo,monospace;font-size:13.5px;word-break:break-all}
+.browser{display:flex;align-items:center;gap:8px;background:var(--card);border:1px solid var(--bd);border-radius:8px;padding:7px 12px;margin:10px 0;font-family:ui-monospace,Menlo,monospace;font-size:13.5px;word-break:break-all}
+.browser .lk{flex:none;width:14px;height:14px}
+.browser.good .lk{color:var(--ok)}.browser.warn .lk{color:var(--bad)}
+.dg{width:100%;height:auto;background:var(--card);border:1px solid var(--bd);border-radius:8px;margin:10px 0}
+.dg .life{stroke:var(--bd);stroke-width:2;stroke-dasharray:4 4}
+.dg .who{fill:var(--mut);font-size:12px;font-weight:600;letter-spacing:.06em}
+.dg .arr line{stroke:var(--ac);stroke-width:2}
+.dg .arr text{fill:var(--tx);font-size:12px}
+.dg marker path{fill:var(--ac)}
+.dg .arr.new{animation:fadein .5s}
+@keyframes fadein{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+/* пазл */
+.puzzle{padding:6px 12px}
+.prow{display:grid;grid-template-columns:1fr 1.15fr;gap:10px;align-items:center;padding:7px 0;border-bottom:1px dotted var(--bd)}
+.prow:last-child{border:0}
+.plabel{font-size:14px}.plabel small{display:block;color:var(--warn);font-size:12px}
+.slot{min-height:44px;display:flex;align-items:center;justify-content:center;text-align:center;border:1.5px dashed var(--bd);border-radius:8px;padding:6px 8px;font-size:14px;color:var(--mut);transition:all .15s;word-break:break-word}
+.slot.over{border-color:var(--ac);background:var(--acbg);color:var(--tx)}
+.slot.armed{border-color:var(--ac);cursor:pointer}
+.slot.filled{border:1.5px solid var(--ok);background:var(--okbg);color:var(--tx);font-family:ui-monospace,Menlo,monospace;font-size:13px;animation:pop .3s}
+@keyframes pop{from{transform:scale(.94)}to{transform:none}}
+.part{touch-action:none;user-select:none;-webkit-user-select:none;cursor:grab;font-size:14px}
+.part.sel{border-color:var(--ac);background:var(--acbg)}
+.dragghost{position:fixed;z-index:60;pointer-events:none;padding:8px 14px;border-radius:8px;background:var(--ac);color:var(--onac);font-size:14px;transform:translate(-50%,-50%);box-shadow:0 8px 24px rgba(0,0,0,.3);max-width:260px}
+body.dragging,body.dragging *{cursor:grabbing!important}
+/* стрелки */
+.asvg{width:100%;height:auto;background:var(--card);border:1px solid var(--bd);border-radius:8px;touch-action:none;user-select:none;-webkit-user-select:none;display:block}
+.node{cursor:crosshair}
+.node rect{fill:var(--card);stroke:var(--bd);stroke-width:1.5;transition:stroke .15s}
+.node:hover rect{stroke:var(--ac)}
+.node.sel rect{stroke:var(--ac);stroke-width:3}
+.node text.t{fill:var(--tx);font-size:15px;font-weight:600;font-family:Georgia,serif}
+.node text.s{fill:var(--mut);font-size:11.5px}
+.a-ok{stroke:var(--ok);stroke-width:3.2;fill:none;animation:draw .45s ease both;stroke-dasharray:400}
+@keyframes draw{from{stroke-dashoffset:400}to{stroke-dashoffset:0}}
+.a-bad{stroke:var(--bad);stroke-width:3;fill:none;stroke-dasharray:6 5}
+.a-tmp{stroke:var(--ac);stroke-width:2.5;fill:none;stroke-dasharray:3 5}
+/* линии */
+.links{position:relative;display:grid;grid-template-columns:1fr 1.35fr;gap:0 46px;margin-top:10px}
+.lc{display:grid;gap:9px;align-content:start}
+.lsvg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible}
+.lsvg .l-ok{stroke:var(--ok);stroke-width:2.6;fill:none}
+.lsvg .l-bad{stroke:var(--bad);stroke-width:2.6;fill:none;stroke-dasharray:6 5}
+.lsvg .l-tmp{stroke:var(--ac);stroke-width:2.4;fill:none;stroke-dasharray:3 5}
+.lsvg circle{fill:var(--ok)}
+.lt{touch-action:none;user-select:none;-webkit-user-select:none;cursor:grab;font-weight:600;font-size:14px}
+.ld{font-size:14px}
+.tbar{height:5px;background:var(--bd);border-radius:3px;overflow:hidden;margin:10px 0}
+.tbar i{display:block;height:100%;width:100%;background:var(--warn)}
+.stmt{background:var(--card);border:1px solid var(--bd);border-radius:8px;padding:16px;font-family:Georgia,serif;font-size:19px;margin:10px 0}
+.sw{display:flex;justify-content:space-between;align-items:center;gap:10px;background:var(--card);border:1px solid var(--bd);border-radius:8px;padding:10px 12px;margin-top:8px;cursor:pointer}
+.sw input{width:20px;height:20px;accent-color:var(--ac);flex:none}
+.sw.ok{border-color:var(--ok);background:var(--okbg)}.sw.bad{border-color:var(--bad);background:var(--badbg)}
+.big{font-family:Georgia,serif;font-size:48px;font-weight:600;margin:4px 0;line-height:1.1}
+.rank{font-size:16px;font-weight:600;color:var(--ac)}
+.row2{display:flex;align-items:center;gap:8px;font-size:14px;margin:5px 0}
+.row2 .n{flex:0 0 46%}
+.row2 .b{flex:1;height:6px;background:var(--bd);border-radius:3px;overflow:hidden}
+.row2 .b i{display:block;height:100%;background:var(--ac)}
+.row2 .v{flex:0 0 44px;text-align:right;font-family:ui-monospace,Menlo,monospace;font-size:13px}
+.badge{display:inline-block;border:1px solid var(--ok);background:var(--okbg);border-radius:6px;padding:2px 9px;margin:4px 4px 0 0;font-size:13px}
+.badge.off{border-color:var(--bd);background:transparent;color:var(--mut)}
+details{background:var(--card);border:1px solid var(--bd);border-radius:8px;padding:8px 12px;margin-top:10px;font-size:15px}
+summary{cursor:pointer;font-weight:600}
+ul{padding-left:18px}li{margin:3px 0}
+.err{border-top:1px dotted var(--bd);padding:8px 0;font-size:14px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:8px}
+.stat{background:var(--card);border:1px solid var(--bd);border-radius:8px;padding:10px;text-align:center}
+.stat b{display:block;font-family:Georgia,serif;font-size:24px}.stat span{font-size:12px;color:var(--mut)}
+table{width:100%;border-collapse:collapse;font-size:14px;margin-top:8px}
+th,td{padding:6px 4px;border-bottom:1px solid var(--bd);text-align:left;vertical-align:top}
+th{font-size:12px;letter-spacing:.05em;text-transform:uppercase;color:var(--mut);font-weight:600}
+td.c,th.c{text-align:center;font-family:ui-monospace,Menlo,monospace;font-size:13px;white-space:nowrap}
+td.y{color:var(--ok)}td.n{color:var(--bad)}
+.hist{display:grid;grid-template-columns:1fr auto;gap:2px 10px;padding:8px 0;border-top:1px dotted var(--bd);font-size:14px}
+.hist .r{text-align:right;font-family:ui-monospace,Menlo,monospace;font-size:13px}
+.vs{display:grid;grid-template-columns:1fr auto 1fr;gap:8px;align-items:center;text-align:center;margin:12px 0}
+.vs .p{background:var(--card);border:1px solid var(--bd);border-radius:8px;padding:12px 6px}
+.vs .p.win{border-color:var(--ok);background:var(--okbg)}
+.vs .p b{display:block;font-family:Georgia,serif;font-size:30px}.vs .p span{font-size:13px;color:var(--mut);word-break:break-word}
+.vs .x{color:var(--mut);font-size:13px}
+input[type=text]{font:inherit;color:inherit;background:var(--card);border:1px solid var(--bd);border-radius:8px;padding:10px 12px;width:100%;margin-top:4px}
+input[type=text]:focus{outline:2px solid var(--ac);outline-offset:-1px}
+@media(min-width:900px){
+ body{font-size:17px}
+ h1{font-size:38px}h2{font-size:25px}
+ .panel{padding:28px 30px}
+ .mut{font-size:15px}
+ .stmt{font-size:22px;padding:22px}
+ .big{font-size:60px}
+}
+
+/* ===== Открытый мир ===== */
+.worldp{padding:10px!important}
+.stage{position:relative;height:clamp(440px,calc(100vh - 150px),780px);border-radius:10px;overflow:hidden;border:1px solid var(--bd);background:#1d2927;touch-action:none;user-select:none;-webkit-user-select:none}
+#wc{display:block;width:100%;height:100%}
+.whud{position:absolute;inset:0;pointer-events:none;font-size:13px}
+.whud>*{pointer-events:auto}
+.wtop{position:absolute;top:8px;left:8px;right:8px;display:flex;align-items:center;gap:10px;flex-wrap:wrap;background:var(--cardA);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);border:1px solid var(--bd);border-radius:8px;padding:5px 10px}
+.wtop .sp{flex:1}
+.wtop button.link{font-size:13px}
+.pulse{animation:pulse 1s infinite;font-weight:700}
+@keyframes pulse{50%{opacity:.35}}
+.wquest{position:absolute;top:52px;left:8px;width:min(350px,calc(100% - 16px));max-height:calc(100% - 128px);overflow:auto;background:var(--cardA);backdrop-filter:blur(7px);-webkit-backdrop-filter:blur(7px);border:1px solid var(--bd);border-radius:10px;padding:10px 12px;box-shadow:var(--sh);font-size:14px;line-height:1.45}
+.wquest[hidden],.wprompt[hidden],.wtoast[hidden],.wpause[hidden],.wtut[hidden]{display:none}
+.qh{display:flex;align-items:center;gap:8px}
+.qh b{font-family:Georgia,serif;font-size:15px;flex:1}
+.qs{font-size:11px;border:1px solid var(--bd);border-radius:10px;padding:0 8px;color:var(--mut)}
+.qs.ok{border-color:var(--ok);color:var(--ok)}
+.qm{padding:0 8px;line-height:20px;text-align:center}
+.qb{margin-top:6px}
+.qb p{margin:6px 0}
+.qb ol{margin:6px 0;padding-left:20px}
+.qb .fb{margin-top:8px;font-size:13.5px}
+.qb .browser,.qb .cert{font-size:13px;margin:8px 0}
+.qb button.primary{margin-top:8px;padding:8px}
+.qstmt{background:var(--card);border:1px solid var(--bd);border-radius:8px;padding:10px 12px;font-family:Georgia,serif;font-size:16.5px;margin:8px 0}
+.wprompt{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);max-width:min(600px,calc(100% - 24px));background:var(--cardA);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);padding:7px 16px;border-radius:20px;border:1px solid var(--ac);text-align:center;font-size:14px;pointer-events:none}
+.wtoast{position:absolute;bottom:58px;left:50%;transform:translateX(-50%);background:var(--ac);color:var(--onac);padding:6px 16px;border-radius:20px;font-size:13.5px;font-weight:600;pointer-events:none;max-width:calc(100% - 24px);text-align:center;box-shadow:var(--sh)}
+.wtut,.wpause{position:absolute;inset:0;background:rgba(0,0,0,.5);display:flex;align-items:center;justify-content:center;padding:14px;overflow:auto}
+.wcard{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:20px;max-width:440px;width:100%}
+.wcard h2{margin-top:0}
+.wtouch{display:none;position:absolute;left:0;right:0;bottom:0;height:0;pointer-events:none}
+.stage.touch .wtouch{display:block}
+.stage.touch .wprompt{bottom:150px}
+.stage.touch .wtoast{bottom:196px}
+.joy{position:absolute;left:18px;bottom:18px;width:124px;height:124px;border-radius:50%;border:2px solid var(--bd);background:var(--cardA);pointer-events:auto;touch-action:none}
+.knob{position:absolute;left:36px;top:36px;width:48px;height:48px;border-radius:50%;background:var(--ac);opacity:.85;pointer-events:none}
+.wbtn{position:absolute;right:20px;bottom:64px;width:72px;height:72px;border-radius:50%;background:var(--ac);color:var(--onac);border:0;font-size:22px;font-weight:700;text-align:center;pointer-events:auto;touch-action:none;box-shadow:var(--sh)}
+.wbtn.q{right:104px;bottom:20px;width:54px;height:54px;background:var(--card);color:var(--tx);border:1px solid var(--bd);font-size:18px}
+@media(max-width:600px){.wquest{max-height:42%}.worldp{padding:6px!important}.stage{height:calc(100vh - 110px);min-height:420px}}
+.theory table{width:100%;border-collapse:collapse;margin:10px 0;font-size:14px}
+.theory th,.theory td{border:1px solid var(--bd);padding:6px 8px;text-align:left;vertical-align:top}
+.theory th{background:var(--acbg);font-weight:600}
+.theory .note{background:var(--acbg);border-left:3px solid var(--ac);border-radius:6px;padding:8px 12px;margin:10px 0;font-size:14.5px}
+.theory .chain{font-weight:600;text-align:center;background:var(--card);border:1px dashed var(--bd);border-radius:8px;padding:8px}
+.theory code{background:var(--acbg);padding:1px 5px;border-radius:4px;font-size:13.5px;word-break:break-all}
+.theory ul,.theory ol{padding-left:22px;margin:8px 0}.theory li{margin:4px 0}
+.rsec{border-top:1px solid var(--bd);margin-top:14px;padding-top:4px}.rsec[hidden],.grow[hidden]{display:none}
+.rq{width:100%;box-sizing:border-box;padding:9px 12px;border:1px solid var(--bd);border-radius:8px;background:var(--card);color:var(--tx);font-size:15px;margin:8px 0}
+.toc{display:flex;flex-wrap:wrap;gap:4px 14px;margin:6px 0 4px}
+.wdlg{position:absolute;left:50%;bottom:16px;transform:translateX(-50%);width:min(620px,calc(100% - 20px));background:var(--card);border:1px solid var(--ac);border-radius:14px;padding:12px 16px;box-shadow:var(--sh);font-size:15px;line-height:1.5}
+.wdlg[hidden],.wbook[hidden]{display:none}
+.wdlg p{margin:4px 0 8px}.dwho{font-weight:700;color:var(--ac);font-size:13.5px}
+.dft{display:flex;align-items:center;gap:12px}.dft .sp{flex:1}
+.stage.touch .wdlg{bottom:150px}
+.wbook{position:absolute;inset:0;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;padding:10px}
+.wbk{background:var(--card);border:1px solid var(--bd);border-radius:14px;width:min(680px,100%);max-height:100%;display:flex;flex-direction:column;overflow:hidden}
+.bkh{display:flex;align-items:center;gap:12px;padding:10px 16px}.bkh .sp{flex:1}
+.bkp{height:4px;background:var(--bd)}.bkp i{display:block;height:100%;background:var(--ac)}
+.bkb{padding:4px 18px 10px;overflow:auto;flex:1;font-size:15px;line-height:1.55}
+.bkb h2{margin:10px 0 6px}
+.bkf{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 16px;border-top:1px solid var(--bd)}
+.bkf button[disabled]{opacity:.4}
+.wtop button.link{white-space:nowrap}
+</style>
+</head>
+<body>
+<canvas id="bg" aria-hidden="true"></canvas>
+<div id="app"></div>
+<script>
+const app = document.getElementById('app');
+
+/* ===== Хранилище (с запасным вариантом без localStorage) ===== */
+const mem = {};
+function sget(k, def){ try{ const v = localStorage.getItem('hq_'+k); if(v !== null) return JSON.parse(v); }catch(e){} return (k in mem) ? mem[k] : def; }
+function sset(k, v){ mem[k] = v; try{ localStorage.setItem('hq_'+k, JSON.stringify(v)); }catch(e){} }
+
+/* ===== Общие данные ===== */
+const NAMES = ['Рукопожатие TLS 1.3','Проверка сертификата','Пазл: сертификат','Цепочка доверия','Термины','Блиц','Настройка сервера'];
+const MAX = [6,4,5,2,6,8,6];
+const TOTAL = MAX.reduce((a,b)=>a+b,0);
+const DIFFS = {
+  easy:   {name:'Лёгкий',     blitz:20, duel:20, hints:true,  penalty:false, hideDesc:false},
+  normal: {name:'Нормальный', blitz:12, duel:15, hints:false, penalty:false, hideDesc:false},
+  hard:   {name:'Сложный',    blitz:7,  duel:10, hints:false, penalty:true,  hideDesc:true}
+};
+let diff = sget('diff','normal'); if(!DIFFS[diff]) diff = 'normal';
+const D = () => DIFFS[diff];
+let S = null, DU = null, tick = null, tmo = null, relayout = null;
+
+const LOCK = '<svg class="lk" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="10.5" width="14" height="10" rx="2"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5"/></svg>';
+const LOGO = '<svg width="38" height="38" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="10.5" width="14" height="10" rx="2"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5"/><circle cx="12" cy="15.5" r="1.3" fill="currentColor" stroke="none"/></svg>';
+
+/* ===== Утилиты ===== */
+const $ = id => document.getElementById(id);
+const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function shuffle(a){ a = a.slice(); for(let i=a.length-1;i>0;i--){ const j = Math.floor(Math.random()*(i+1)); [a[i],a[j]] = [a[j],a[i]]; } return a; }
+function stopTimers(){ clearInterval(tick); clearTimeout(tmo); tick = tmo = null; relayout = null; if(typeof stopWorld === 'function') stopWorld(); }
+function fmtSec(s){ return Math.floor(s/60) + ':' + String(s%60).padStart(2,'0'); }
+function fmtMs(ms){ return (ms/1000).toFixed(1) + ' с'; }
+function fmtDate(ms){ const d = new Date(ms); return d.toLocaleDateString('ru-RU') + ' ' + d.toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'}); }
+const total = () => S.sc.reduce((a,b)=>a+b,0);
+function toTop(){ try{ window.scrollTo(0,0); }catch(e){} }
+function updScore(){ const b = document.querySelector('.score b'); if(b) b.textContent = total(); }
+
+/* ===== Фон: анимированные частицы ===== */
+const P = (() => {
+  const cv = $('bg'), cx = cv.getContext('2d');
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)');
+  let W = 0, H = 0, dpr = 1, pts = [], sp = [], mx = -1e4, my = -1e4, raf = null;
+  const col = {p1:[31,122,140], p2:[201,120,42], ok:[47,122,69], bad:[176,55,47]};
+  const on = () => sget('fx', true);
+  function hex(s){ s = (s||'').trim(); if(s[0] !== '#') return null; if(s.length === 4) s = '#'+s[1]+s[1]+s[2]+s[2]+s[3]+s[3]; const n = parseInt(s.slice(1),16); return [n>>16&255, n>>8&255, n&255]; }
+  function readColors(){ const cs = getComputedStyle(document.documentElement); ['p1','p2','ok','bad'].forEach(k => { const v = hex(cs.getPropertyValue('--'+k)); if(v) col[k] = v; }); }
+  const rgba = (c,a) => `rgba(${c[0]},${c[1]},${c[2]},${a})`;
+  function mk(){ const a = Math.random()*6.283, s = .16 + Math.random()*.4; return {x:Math.random()*W, y:Math.random()*H, vx:Math.cos(a)*s, vy:Math.sin(a)*s, r:1.5+Math.random()*2.1, c:Math.random()<.62?'p1':'p2'}; }
+  function size(){
+    dpr = Math.min(2, window.devicePixelRatio || 1); W = innerWidth; H = innerHeight;
+    cv.width = W*dpr; cv.height = H*dpr; cx.setTransform(dpr,0,0,dpr,0,0);
+    const n = Math.max(36, Math.min(115, Math.round(W*H/12500)));
+    while(pts.length < n) pts.push(mk());
+    pts.length = Math.min(pts.length, n);
+  }
+  function frame(){
+    cx.clearRect(0,0,W,H);
+    if(!on()) return;
+    const anim = !reduce.matches;
+    if(anim) for(const p of pts){
+      p.x += p.vx; p.y += p.vy;
+      const dx = p.x-mx, dy = p.y-my, d2 = dx*dx+dy*dy;
+      if(d2 < 14400){ const d = Math.sqrt(d2)||1, f = (120-d)/120*1.6; p.x += dx/d*f; p.y += dy/d*f; }
+      if(p.x < -10) p.x = W+10; else if(p.x > W+10) p.x = -10;
+      if(p.y < -10) p.y = H+10; else if(p.y > H+10) p.y = -10;
+    }
+    cx.lineWidth = 1;
+    for(let i=0;i<pts.length;i++){
+      const a = pts[i];
+      for(let j=i+1;j<pts.length;j++){
+        const b = pts[j], dx = a.x-b.x, dy = a.y-b.y, d2 = dx*dx+dy*dy;
+        if(d2 < 17956){ cx.strokeStyle = rgba(col.p1, (1-Math.sqrt(d2)/134)*.42); cx.beginPath(); cx.moveTo(a.x,a.y); cx.lineTo(b.x,b.y); cx.stroke(); }
+      }
+    }
+    for(const p of pts){ cx.fillStyle = rgba(col[p.c], .8); cx.beginPath(); cx.arc(p.x,p.y,p.r,0,6.283); cx.fill(); }
+    for(let i=sp.length-1;i>=0;i--){
+      const s = sp[i]; s.x += s.vx; s.y += s.vy; s.vx *= .95; s.vy = s.vy*.95 + .05; s.l--;
+      if(s.l <= 0){ sp.splice(i,1); continue; }
+      cx.fillStyle = rgba(s.c, Math.min(1, s.l/28)); cx.beginPath(); cx.arc(s.x,s.y,s.r,0,6.283); cx.fill();
+    }
+  }
+  function loop(){ frame(); raf = (on() && !document.hidden && (!reduce.matches || sp.length)) ? requestAnimationFrame(loop) : null; }
+  function start(){ if(raf === null) raf = requestAnimationFrame(loop); }
+  function refresh(){ readColors(); size(); if(!on()){ cx.clearRect(0,0,W,H); return; } if(reduce.matches){ frame(); } else start(); }
+  function burst(ok, x, y){
+    if(!on() || reduce.matches) return;
+    const c = ok ? col.ok : col.bad;
+    for(let i=0;i<30;i++){ const a = Math.random()*6.283, s = 1.4+Math.random()*4.4; sp.push({x, y, vx:Math.cos(a)*s, vy:Math.sin(a)*s-1, r:1.6+Math.random()*2.2, l:34+Math.random()*34, c: (ok && i%5===0) ? col.p2 : c}); }
+    start();
+  }
+  addEventListener('pointermove', e => { mx = e.clientX; my = e.clientY; }, {passive:true});
+  document.documentElement.addEventListener('pointerleave', () => { mx = my = -1e4; });
+  addEventListener('resize', () => { size(); if(reduce.matches || !on()) frame(); });
+  document.addEventListener('visibilitychange', () => { if(!document.hidden && on() && !reduce.matches) start(); });
+  try{ matchMedia('(prefers-color-scheme: dark)').addEventListener('change', refresh); }catch(e){}
+  return {refresh, burst};
+})();
+function fx(ok, el){
+  let x = innerWidth/2, y = innerHeight/3;
+  if(el && el.getBoundingClientRect){ const r = el.getBoundingClientRect(); x = r.left + r.width/2; y = r.top + r.height/2; }
+  P.burst(ok, x, y);
+}
+function applyTheme(){
+  const t = sget('theme','auto');
+  if(t === 'auto') document.documentElement.removeAttribute('data-theme'); else document.documentElement.setAttribute('data-theme', t);
+  P.refresh();
+}
+applyTheme();
+
+/* ===== Вывод экрана ===== */
+function render(html, o){
+  o = o || {};
+  app.innerHTML = `<div class="panel${o.wide?' wide':''}${o.anim?' enter':''}">${html}${o.kb?'<div class="kbhint">Клавиши: цифры — выбрать вариант · Enter — дальше</div>':''}</div>`;
+  const q = $('quit');
+  if(q){
+    let armed = false;
+    q.onclick = () => { if(!armed){ armed = true; q.textContent = 'Точно выйти? Прогресс пропадёт'; } else menu(); };
+  }
+}
+function gameHead(n){
+  const steps = NAMES.map((_,i)=>`<i class="${i<n?'done':i===n?'cur':''}"></i>`).join('');
+  return `<div class="gh"><button class="link" id="quit">← Меню</button><span class="chip">${D().name}</span><span class="score">Баллы <b>${total()}</b> / ${TOTAL}</span></div>
+    <div class="steps" style="grid-template-columns:repeat(${NAMES.length},1fr)">${steps}</div><div class="label">Сцена ${n+1} из ${NAMES.length} · ${NAMES[n]}</div>`;
+}
+function logErr(scene,q,pick,why,src){ S.log.push({scene,q,pick,why,src}); }
+function penalize(n){ if(D().penalty) S.sc[n] = Math.max(0, S.sc[n]-1); }
+
+/* ===== Клавиатура ===== */
+document.addEventListener('keydown', e => {
+  if(typeof G !== 'undefined' && G && G.on) return;
+  if(e.ctrlKey || e.metaKey || e.altKey) return;
+  const t = e.target;
+  if(t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA')) return;
+  if(/^[1-9]$/.test(e.key)){
+    const box = app.querySelector('.kb') || app.querySelector('.menu');
+    const b = box && box.children[+e.key-1];
+    if(b && b.tagName === 'BUTTON' && !b.disabled){ b.click(); e.preventDefault(); }
+  } else if(e.key === 'Enter'){
+    if(t && t.tagName === 'BUTTON') return;
+    const b = $('nx') || $('next') || app.querySelector('button.primary');
+    if(b && !b.disabled){ b.click(); e.preventDefault(); }
+  }
+});
+
+/* ===== Перетаскивание (мышь и касание) ===== */
+let noClick = false;
+function drag(e, onMove, onEnd){
+  if(e.button !== undefined && e.button !== 0) return;
+  const x0 = e.clientX, y0 = e.clientY; let moved = false;
+  const mv = ev => {
+    if(!moved && Math.hypot(ev.clientX-x0, ev.clientY-y0) > 7) moved = true;
+    if(moved) onMove(ev.clientX, ev.clientY);
+  };
+  const up = ev => {
+    document.removeEventListener('pointermove', mv);
+    document.removeEventListener('pointerup', up);
+    document.removeEventListener('pointercancel', up);
+    if(moved){ noClick = true; setTimeout(() => { noClick = false; }, 0); }
+    onEnd(moved, ev.clientX, ev.clientY, ev.type === 'pointercancel');
+  };
+  document.addEventListener('pointermove', mv);
+  document.addEventListener('pointerup', up);
+  document.addEventListener('pointercancel', up);
+}
+const under = (x,y,sel) => { const el = document.elementFromPoint(x,y); return el && el.closest ? el.closest(sel) : null; };
+
+/* ===== Теория (книга и справочник) ===== */
+const THEORY = [
+ {id:'why', t:'Зачем нужен HTTPS', src:'RFC 8446, разд. 1; RFC 9110, разд. 4.2.2',
+  html:`<p><b>HTTP</b> — протокол, по которому браузер запрашивает страницы у сервера. Сам по себе он передаёт данные открытым текстом: любой узел на пути (Wi-Fi-точка, провайдер, промежуточный маршрутизатор) может их прочитать или изменить.</p>
+  <p><b>HTTPS</b> — тот же HTTP, но поверх защищённого канала TLS. Цель TLS по RFC 8446 — создать защищённый канал между двумя сторонами. Канал даёт три свойства:</p>
+  <ol><li><b>Аутентификация</b> — сторона сервера в канале всегда аутентифицируется, сторона клиента — по желанию.</li>
+  <li><b>Конфиденциальность</b> — данные после установки канала видны только его конечным точкам.</li>
+  <li><b>Целостность</b> — данные после установки канала нельзя изменить незаметно.</li></ol>
+  <div class="note"><b>Запомни:</b> «замочек» в браузере говорит о защищённом канале и о проверенном имени сервера. Он не говорит, что сайт «хороший» или что на нём нет мошенников.</div>
+  <p>В игре эти три свойства проверяются в разных зонах: аутентификация — это сертификаты (зоны 2–4), конфиденциальность и целостность — это рукопожатие и настройка сервера (зоны 1 и 7).</p>`},
+
+ {id:'hist', t:'SSL и TLS: история версий', src:'RFC 2246, 4346, 5246, 8446; RFC 6176; RFC 7568; RFC 8996',
+  html:`<p>Протокол начинался как <b>SSL</b> (Secure Sockets Layer), затем был стандартизован в IETF под названием <b>TLS</b> (Transport Layer Security). Слово «SSL» по привычке часто используют для всего семейства, но современные сайты работают по TLS.</p>
+  <table><tr><th>Версия</th><th>Документ</th><th>Статус</th></tr>
+  <tr><td>SSL 2.0</td><td>RFC 6176</td><td>использовать запрещено</td></tr>
+  <tr><td>SSL 3.0</td><td>RFC 7568</td><td>использовать запрещено</td></tr>
+  <tr><td>TLS 1.0</td><td>RFC 2246 (1999)</td><td>устарел (RFC 8996)</td></tr>
+  <tr><td>TLS 1.1</td><td>RFC 4346 (2006)</td><td>устарел (RFC 8996)</td></tr>
+  <tr><td>TLS 1.2</td><td>RFC 5246 (2008)</td><td>не объявлен устаревшим</td></tr>
+  <tr><td>TLS 1.3</td><td>RFC 8446 (2018)</td><td>текущая версия</td></tr></table>
+  <p>RFC 8446 описывает TLS 1.3 как замену TLS 1.2. Среди его отличий: <b>статические наборы RSA и Diffie-Hellman удалены</b>, а <b>все сообщения рукопожатия после ServerHello шифруются</b> (RFC 8446, разд. 1.2).</p>
+  <div class="note"><b>Частая ошибка:</b> «TLS 1.2 тоже устарел». Нет: RFC 8996 объявляет устаревшими только TLS 1.0 и 1.1.</div>`},
+
+ {id:'crypto', t:'Симметричное и асимметричное шифрование', src:'общее определение; применение в TLS — RFC 8446, разд. 1',
+  html:`<p>В криптографии используют два вида шифров, и TLS использует оба.</p>
+  <table><tr><th></th><th>Симметричное</th><th>Асимметричное</th></tr>
+  <tr><td>Ключи</td><td>один общий секретный ключ</td><td>пара: открытый и закрытый</td></tr>
+  <tr><td>Скорость</td><td>быстро</td><td>заметно медленнее</td></tr>
+  <tr><td>Главная трудность</td><td>как безопасно договориться о ключе</td><td>как убедиться, что открытый ключ принадлежит нужному владельцу</td></tr>
+  <tr><td>Роль в TLS</td><td>защита самих данных</td><td>подписи и договорённость о ключах</td></tr></table>
+  <p>Идея: быстрый симметричный шифр хорош для потока данных, но ему нужен общий ключ. Договориться о нём по открытой сети помогает рукопожатие. А чтобы клиент не договорился с самозванцем, нужен сертификат — он связывает открытый ключ с именем владельца.</p>
+  <div class="note"><b>Запомни:</b> закрытый ключ сервера никогда не покидает сервер. В сертификат попадает только <b>открытый</b> ключ.</div>`},
+
+ {id:'parts', t:'Две части TLS: рукопожатие и запись', src:'RFC 8446, разд. 1',
+  html:`<p>RFC 8446 делит TLS на два основных компонента:</p>
+  <ul><li><b>протокол рукопожатия (handshake)</b> — аутентифицирует стороны, согласует параметры и вырабатывает общие ключи;</li>
+  <li><b>протокол записи (record)</b> — использует эти параметры, чтобы защищать трафик между сторонами.</li></ul>
+  <p>Сначала идёт рукопожатие, и только после него начинается защищённый обмен приложения. Для HTTPS приложение — это обычный HTTP: запросы и ответы просто передаются внутри защищённого канала.</p>
+  <p>Если рукопожатие не удалось (например, сертификат не прошёл проверку), защищённого канала нет, и браузер показывает ошибку вместо страницы.</p>`},
+
+ {id:'hs', t:'Рукопожатие TLS 1.3 по шагам', src:'RFC 8446, разд. 2, рис. 1',
+  html:`<p>Рукопожатие всегда <b>начинает клиент</b>. В игре (зона 1) используется упрощённая последовательность из шести сообщений:</p>
+  <table><tr><th>№</th><th>Сообщение</th><th>Кто</th><th>Смысл</th></tr>
+  <tr><td>1</td><td>ClientHello</td><td>клиент</td><td>предлагает версии TLS, шифронаборы и свою долю ключа (key_share)</td></tr>
+  <tr><td>2</td><td>ServerHello</td><td>сервер</td><td>выбирает параметры и отправляет свою долю ключа</td></tr>
+  <tr><td>3</td><td>Certificate</td><td>сервер</td><td>цепочка сертификатов сервера</td></tr>
+  <tr><td>4</td><td>CertificateVerify</td><td>сервер</td><td>подпись, доказывающая владение закрытым ключом</td></tr>
+  <tr><td>5</td><td>Finished</td><td>сервер</td><td>проверочное значение по всему рукопожатию</td></tr>
+  <tr><td>6</td><td>Finished</td><td>клиент</td><td>клиент подтверждает рукопожатие со своей стороны</td></tr></table>
+  <div class="note"><b>Упрощение игры:</b> в рис. 1 RFC 8446 между ServerHello и Certificate есть ещё сообщение EncryptedExtensions, а также необязательные сообщения (например, CertificateRequest). В игре они пропущены, чтобы порядок оставался простым.</div>
+  <p><b>Почему именно такой порядок?</b> Сервер не может ответить, пока не получил ClientHello. Certificate и CertificateVerify идут после согласования параметров. Finished замыкает цепочку: это проверка всего, что было сказано раньше, поэтому он последний у каждой из сторон.</p>`},
+
+ {id:'resume', t:'Возобновление сессии и 0-RTT', src:'RFC 8446, разд. 2.2 и 2.3',
+  html:`<p>RFC 8446, разд. 2.2 описывает <b>возобновление и предварительно разделённые ключи (PSK)</b>: если стороны уже общались, новое рукопожатие можно сделать короче, не передавая заново сертификаты.</p>
+  <p>Разд. 2.3 описывает <b>0-RTT данные</b>: клиент может отправить данные приложения уже в первом полёте сообщений. Это ускоряет соединение, но у таких данных слабее защита — у них нет гарантии от повторной отправки (replay), поэтому использовать их нужно осторожно.</p>
+  <p class="mut">Эти механизмы в игре не проверяются; они даны для понимания, что TLS 1.3 заботится не только о безопасности, но и о скорости.</p>`},
+
+ {id:'cert', t:'Сертификат X.509: из чего он состоит', src:'RFC 5280, разд. 4.1, 4.1.2.4–4.1.2.7, 4.2.1.6',
+  html:`<p><b>Сертификат</b> — это документ, который связывает имя владельца с его открытым ключом и заверен подписью центра сертификации. Формат — X.509, профиль для интернета описан в RFC 5280.</p>
+  <table><tr><th>Поле</th><th>Что означает</th><th>Раздел RFC 5280</th></tr>
+  <tr><td>Issuer (издатель)</td><td>кто выдал и подписал сертификат</td><td>4.1.2.4</td></tr>
+  <tr><td>Validity (срок)</td><td>период от notBefore до notAfter включительно</td><td>4.1.2.5</td></tr>
+  <tr><td>Subject (владелец)</td><td>кому выдан сертификат</td><td>4.1.2.6</td></tr>
+  <tr><td>Subject Public Key Info</td><td>открытый ключ владельца и его алгоритм</td><td>4.1.2.7</td></tr>
+  <tr><td>Subject Alternative Name</td><td>дополнительные имена владельца (расширение)</td><td>4.2.1.6</td></tr>
+  <tr><td>Подпись центра сертификации</td><td>заверяет всё содержимое сертификата</td><td>4.1</td></tr></table>
+  <p>В зоне 3 («Мастерская») ты собираешь сертификат из этих частей: имя, издатель, срок, открытый ключ и подпись.</p>`},
+
+ {id:'ca', t:'Центры сертификации и цепочка доверия', src:'RFC 5280, разд. 3.2 и 6',
+  html:`<p><b>Центр сертификации (ЦС)</b> выдаёт и подписывает сертификаты. Браузер не может знать всех владельцев сайтов, зато заранее доверяет небольшому набору ЦС (<b>доверенные корни</b>, trust anchors).</p>
+  <p>Обычно между корнем и сайтом есть ещё <b>промежуточный ЦС</b>. Получается цепочка:</p>
+  <p class="chain">Корневой ЦС → Промежуточный ЦС → Сертификат сайта</p>
+  <p>Каждая стрелка означает «подписал». Браузер идёт по цепочке от сертификата сайта вверх и проверяет подпись на каждом шаге, пока не дойдёт до доверенного корня. Это называется <b>проверкой пути сертификации</b> (RFC 5280, разд. 6).</p>
+  <ul><li>Если цепочка не доходит до доверенного корня, сертификату нет оснований верить.</li>
+  <li><b>Самоподписанный</b> сертификат подписан тем же, кому выдан; он не подходит, если его нет в списке доверенных.</li>
+  <li>Печать (подпись) берётся у того, кто подписал, и прикладывается к тому, чей сертификат подписан — так устроены «Башни доверия» (зона 4).</li></ul>`},
+
+ {id:'check', t:'Как браузер проверяет сертификат', src:'RFC 5280, разд. 4.1.2.5, 6, 6.1.3; RFC 9110, разд. 4.3.3',
+  html:`<p>Проверка сертификата сводится к нескольким независимым вопросам. Хотя бы одно «нет» — и сертификат нельзя принять:</p>
+  <ol><li><b>Совпадает ли имя?</b> Имя в адресе должно соответствовать имени в сертификате (RFC 9110, разд. 4.3.3). Сертификат для <i>bank.example.com</i> не подходит сайту <i>bank.example.org</i>.</li>
+  <li><b>Действителен ли он сейчас?</b> Срок действия — период от notBefore до notAfter включительно (RFC 5280, разд. 4.1.2.5). Нужно сравнить его с <b>текущей датой</b>.</li>
+  <li><b>Доверенный ли издатель?</b> Цепочка должна дойти до доверенного корня (RFC 5280, разд. 6).</li>
+  <li><b>Верны ли подписи?</b> Каждый сертификат в цепочке должен быть подписан следующим.</li></ol>
+  <div class="note"><b>Про дату в игре.</b> Вопросы зоны 2 используют не фиксированную дату, а сегодняшнюю: игра берёт текущую дату из <code>Date.now()</code> и строит сроки сертификатов относительно неё. Поэтому «просроченный» сертификат остаётся просроченным в любой день.</div>
+  <p>Если все четыре ответа «да», сертификат можно принять. Если нет — важна <b>причина</b>: в зоне 2 нужно выбрать именно ту, которая нарушена.</p>`},
+
+ {id:'revoke', t:'Отзыв сертификатов', src:'RFC 5280, разд. 5; RFC 6960',
+  html:`<p>Бывает, что сертификат нужно признать недействительным до конца срока (например, утёк закрытый ключ). Для этого существуют:</p>
+  <ul><li><b>CRL</b> — список отозванных сертификатов, который публикует ЦС (RFC 5280, разд. 5);</li>
+  <li><b>OCSP</b> — протокол онлайн-запроса о статусе сертификата (RFC 6960).</li></ul>
+  <p class="mut">В игре отзыв не проверяется, но в реальной жизни «срок ещё не истёк» ещё не значит «сертификат всё ещё годен».</p>`},
+
+ {id:'url', t:'Адрес https:// и порт 443', src:'RFC 9110, разд. 4.2.2',
+  html:`<p>В адресе <code>https://shop.example.com/</code> схема <b>https</b> говорит браузеру: соединяйся по TLS. Если порт не указан, по умолчанию используется <b>TCP-порт 443</b> (RFC 9110, разд. 4.2.2). У обычного <code>http://</code> порт по умолчанию — 80.</p>
+  <p>Поэтому в зоне 7 сервер должен принимать https-соединения на порту 443: иначе сайт не откроется по обычному адресу.</p>`},
+
+ {id:'hsts', t:'HSTS: «только HTTPS»', src:'RFC 6797, разд. 6.1',
+  html:`<p>Пользователь может набрать адрес без схемы или перейти по старой ссылке <code>http://</code>. Тогда первый запрос уйдёт без защиты. <b>HSTS</b> решает это: сайт присылает заголовок</p>
+  <p><code>Strict-Transport-Security: max-age=31536000; includeSubDomains</code></p>
+  <ul><li><b>max-age</b> — сколько секунд браузер помнит правило и обращается к сайту только по HTTPS;</li>
+  <li><b>includeSubDomains</b> — правило распространяется и на поддомены.</li></ul>
+  <p>Разд. 6.1 RFC 6797 описывает формат этого заголовка.</p>`},
+
+ {id:'check2', t:'Безопасная настройка сервера', src:'RFC 7568; RFC 8996; RFC 8446; RFC 6797; RFC 9110; RFC 5280',
+  html:`<p>Итог теории — шесть настроек из зоны 7:</p>
+  <table><tr><th>Настройка</th><th>Как правильно</th><th>Почему</th></tr>
+  <tr><td>SSL 3.0</td><td>выключить</td><td>RFC 7568: использовать нельзя</td></tr>
+  <tr><td>TLS 1.0 и 1.1</td><td>выключить</td><td>RFC 8996: устарели</td></tr>
+  <tr><td>TLS 1.3</td><td>включить</td><td>RFC 8446: текущая версия</td></tr>
+  <tr><td>HSTS</td><td>включить</td><td>RFC 6797: только HTTPS</td></tr>
+  <tr><td>Порт 443</td><td>принимать соединения</td><td>RFC 9110: порт https по умолчанию</td></tr>
+  <tr><td>Просроченный сертификат</td><td>не использовать</td><td>RFC 5280: срок — часть проверки</td></tr></table>
+  <p><b>Ты прочитал(а) всю книгу.</b> Теперь можно идти в зоны: на карте они обозначены цифрами 1–7.</p>`}
+];
+
+/* Только справочник: дополнительные разделы */
+const THEORY_REF = [
+ {id:'mistakes', t:'Частые заблуждения', src:'по материалам выше',
+  html:`<table><tr><th>Заблуждение</th><th>Как на самом деле</th></tr>
+  <tr><td>«HTTPS = сайт безопасен»</td><td>HTTPS защищает канал и проверяет имя сервера; о честности владельца он ничего не говорит.</td></tr>
+  <tr><td>«В сертификате лежит закрытый ключ»</td><td>Только открытый; закрытый остаётся у владельца.</td></tr>
+  <tr><td>«TLS 1.2 устарел»</td><td>RFC 8996 объявил устаревшими только TLS 1.0 и 1.1.</td></tr>
+  <tr><td>«Рукопожатие начинает сервер»</td><td>Начинает клиент сообщением ClientHello.</td></tr>
+  <tr><td>«Сертификат действует вечно»</td><td>У него есть срок: от notBefore до notAfter.</td></tr>
+  <tr><td>«Самоподписанный сертификат подойдёт для любого сайта»</td><td>Без доверенного корня цепочку построить нельзя.</td></tr></table>`},
+ {id:'map', t:'Теория ↔ зоны игры', src:'справочная таблица игры',
+  html:`<table><tr><th>Зона</th><th>Раздел теории</th></tr>
+  <tr><td>1. Площадь рукопожатия</td><td>Рукопожатие TLS 1.3 по шагам</td></tr>
+  <tr><td>2. Бюро сертификатов</td><td>Как браузер проверяет сертификат</td></tr>
+  <tr><td>3. Мастерская</td><td>Сертификат X.509: из чего он состоит</td></tr>
+  <tr><td>4. Башни доверия</td><td>Центры сертификации и цепочка доверия</td></tr>
+  <tr><td>5. Библиотека терминов</td><td>Все разделы (термины)</td></tr>
+  <tr><td>6. Арена блица</td><td>Все разделы (верно/неверно)</td></tr>
+  <tr><td>7. Серверная</td><td>Безопасная настройка сервера</td></tr></table>`}
+];
+
+const GLOSS = [
+ ['HTTP','протокол запросов и ответов между браузером и сервером; без TLS данные идут открытым текстом','общее определение'],
+ ['HTTPS','HTTP поверх защищённого канала TLS; порт по умолчанию 443','RFC 9110, разд. 4.2.2'],
+ ['TLS','протокол защищённого канала между двумя сторонами; текущая версия 1.3','RFC 8446'],
+ ['SSL','предшественник TLS; SSL 3.0 использовать нельзя','RFC 7568'],
+ ['Рукопожатие (handshake)','часть TLS, где стороны аутентифицируются и вырабатывают ключи','RFC 8446, разд. 1'],
+ ['Протокол записи (record)','часть TLS, которая защищает трафик согласованными параметрами','RFC 8446, разд. 1'],
+ ['ClientHello','первое сообщение рукопожатия, его отправляет клиент','RFC 8446, разд. 2'],
+ ['ServerHello','ответ сервера на ClientHello с выбранными параметрами','RFC 8446, разд. 2'],
+ ['Certificate','сообщение сервера с цепочкой сертификатов','RFC 8446, разд. 2'],
+ ['CertificateVerify','сообщение с подписью, подтверждающей владение закрытым ключом','RFC 8446, разд. 2'],
+ ['Finished','проверочное значение по всему рукопожатию; отправляется каждой стороной','RFC 8446, разд. 2'],
+ ['PSK','предварительно разделённый ключ; используется при возобновлении сессии','RFC 8446, разд. 2.2'],
+ ['0-RTT','отправка данных в первом полёте сообщений; слабее защищена от повторов','RFC 8446, разд. 2.3'],
+ ['Сертификат X.509','документ, связывающий имя владельца с его открытым ключом, подписан ЦС','RFC 5280, разд. 4.1'],
+ ['Issuer','поле сертификата: кто его выдал','RFC 5280, разд. 4.1.2.4'],
+ ['Validity','поле сертификата: срок действия от notBefore до notAfter','RFC 5280, разд. 4.1.2.5'],
+ ['Subject','поле сертификата: кому он выдан','RFC 5280, разд. 4.1.2.6'],
+ ['Subject Alternative Name','расширение с дополнительными именами владельца','RFC 5280, разд. 4.2.1.6'],
+ ['Центр сертификации (ЦС)','сторона, которая выдаёт и подписывает сертификаты','RFC 5280, разд. 3.2'],
+ ['Доверенный корень','ЦС, которому клиент доверяет заранее; начало цепочки','RFC 5280, разд. 6'],
+ ['Цепочка доверия','последовательность сертификатов от сайта до доверенного корня','RFC 5280, разд. 6'],
+ ['Самоподписанный сертификат','сертификат, подписанный тем же, кому выдан','общее определение'],
+ ['CRL','список отозванных сертификатов','RFC 5280, разд. 5'],
+ ['OCSP','онлайн-запрос о статусе сертификата','RFC 6960'],
+ ['HSTS','политика «обращаться к сайту только по HTTPS» на срок max-age','RFC 6797, разд. 6.1'],
+ ['Открытый ключ','ключ пары, который можно публиковать; лежит в сертификате','общее определение'],
+ ['Закрытый ключ','секретный ключ пары; хранится только у владельца','общее определение'],
+ ['Симметричное шифрование','один общий ключ для шифрования и расшифровки','общее определение']
+];
+
+/* ===== Дата: берётся из Date.now(), а не зашита в код ===== */
+let CERTS = [], TODAY_STR = '';
+function today(){
+  const m = /[?&]today=(\d{4})-(\d{2})-(\d{2})/.exec(location.search);   /* для проверки: ?today=2030-05-17 */
+  if(m){ const d = new Date(+m[1], +m[2]-1, +m[3]); if(!isNaN(d)) return d; }
+  const n = new Date(Date.now());
+  return new Date(n.getFullYear(), n.getMonth(), n.getDate());
+}
+function addMonths(d,n){
+  const m = d.getMonth()+n, last = new Date(d.getFullYear(), m+1, 0).getDate();
+  return new Date(d.getFullYear(), m, Math.min(d.getDate(), last));
+}
+function fmtD(d){ return String(d.getDate()).padStart(2,'0') + '.' + String(d.getMonth()+1).padStart(2,'0') + '.' + d.getFullYear(); }
+function buildCerts(){
+  const T = today(); TODAY_STR = fmtD(T);
+  const vFrom = fmtD(addMonths(T,-11)), vTo = fmtD(addMonths(T,13));
+  const eFrom = fmtD(addMonths(T,-21)), eTo = fmtD(addMonths(T,-9));
+  CERTS = [
+    {url:'https://shop.example.com', name:'shop.example.com', issuer:'Example Root CA', trusted:'да', from:vFrom, to:vTo, ok:0,
+     why:`Все проверки пройдены: имя совпадает с адресом, сегодня (${TODAY_STR}) внутри срока действия, издатель в списке доверенных.`},
+    {url:'https://bank.example.org', name:'bank.example.com', issuer:'Example Root CA', trusted:'да', from:vFrom, to:vTo, ok:2,
+     why:'Адрес bank.example.org, а сертификат выдан для bank.example.com: имена не совпадают. Срок и издатель в порядке.'},
+    {url:'https://mail.example.net', name:'mail.example.net', issuer:'Example Root CA', trusted:'да', from:eFrom, to:eTo, ok:1,
+     why:`Срок действия закончился ${eTo}, а сегодня ${TODAY_STR}. Имя и издатель в порядке.`},
+    {url:'https://portal.example.com', name:'portal.example.com', issuer:'portal.example.com (самоподписанный)', trusted:'нет', from:vFrom, to:vTo, ok:3,
+     why:'Сертификат подписан самим сайтом, его нет в списке доверенных, поэтому цепочку до доверенного корня построить нельзя. Имя и срок в порядке.'}
+  ];
+}
+
+/* ===== Сюжет и диалоги ===== */
+const ELDER = {
+  name:'Хранитель ключей',
+  intro:[
+    'Добро пожаловать в Город HTTPS! Я — Хранитель ключей.',
+    'Сегодня в городе отказало шифрование: посты безопасности остановились и больше не выдают задания.',
+    'Починить их можно только знанием. Всё нужное записано в «Книге о защищённой связи», но она пропала где-то в северной роще.',
+    'Найди книгу и прочитай её до конца. Следуй за меткой на мини-карте (клавиша M — большая карта). Удачи!'],
+  lost:['Книга ещё не найдена. Ищи в северной роще — между Площадью рукопожатия и Бюро сертификатов. Метка на мини-карте подскажет путь; на сложном уровне вместо метки показана только область поиска.'],
+  unread:['Книгу ты нашёл(ла), но дочитал(а) не до конца. Нажми кнопку «Книга» вверху и долистай до последней страницы.'],
+  ready:['Книга прочитана — отлично! Теперь любой пост выдаст тебе задание. Иди по меткам на карте: зоны пронумерованы от 1 до 7.'],
+  finale:['Все семь постов работают! Шифрование в городе восстановлено.','Ты прошёл(ла) путь от рукопожатия до настройки сервера. Нажми «Итог» вверху, чтобы увидеть результат.']
+};
+const LOCKED = ['Без знаний за этот пост лучше не браться. Сначала найди и прочитай «Книгу о защищённой связи» — подробности расскажет Хранитель ключей у фонтана в центре города.'];
+const TALK = {
+  hs:{talk:['Я диспетчер Площади рукопожатия. Здесь все соединения начинаются с обмена приветствиями.','Сообщения TLS 1.3 разбросаны по камням. Выбирай их в том порядке, в каком они уходят по сети. Помни: начинает клиент.'],
+      outro:['Рукопожатие состоялось! Ключи согласованы, канал можно защищать.']},
+  ce:{talk:['Я инспектор Бюро сертификатов. Ко мне приходят сертификаты на проверку.','Для каждого случая встань на плиту с верным вердиктом: смотри на имя, срок действия и издателя. Сегодняшняя дата указана в карточке.'],
+      outro:['Хорошо работаешь. Сертификат — это не просто бумага: каждое поле что-то подтверждает.']},
+  pz:{talk:['Я мастер. В мастерской собирают сертификат X.509.','Бери детали и неси к нужным ячейкам. Если не уверен(а), вспомни, из каких полей состоит сертификат.'],
+      outro:['Сертификат собран. Теперь ему осталось получить подпись центра сертификации.']},
+  ch:{talk:['Я архивариус Башен доверия. Здесь хранится цепочка: корень, промежуточный ЦС, сайт.','Печать — это подпись. Возьми её у башни, которая подписала, и приложи к башне, чей сертификат подписан.'],
+      outro:['Цепочка выстроена. Теперь браузер сможет дойти от сайта до доверенного корня.']},
+  tm:{talk:['Я библиотекарь. В Библиотеке терминов у каждой книги свой ярлык.','Носи книги к табличкам с определениями. Каждый термин подходит ровно к одному описанию.'],
+      outro:['Термины на местах. Правильные слова — половина понимания.']},
+  bl:{talk:['Я рефери Арены блица. Здесь идут быстрые утверждения.','На каждое встань на плиту «Верно» или «Неверно» и подожди, пока заполнится кольцо. Время ограничено!'],
+      outro:['Забег окончен. Быстро и, надеюсь, правильно.']},
+  sv:{talk:['Я админ Серверной. Остался последний рубеж — безопасная настройка.','Переключай рычаги: выключи опасное, включи нужное. Потом нажми «Запустить сервер».'],
+      outro:['Сервер запущен. Теперь он защищён так, как учит теория.']}
+};
+function say(who, lines, onEnd){
+  if(!G) return;
+  G.dlg = {who, lines, i:0, onEnd}; G.keys.clear(); G.joy.x = G.joy.y = 0; renderDlg();
+}
+function renderDlg(){
+  const e = $('wdlg'); if(!e) return;
+  const d = G.dlg;
+  if(!d){ e.hidden = true; e.innerHTML = ''; return; }
+  const last = d.i >= d.lines.length-1;
+  e.hidden = false;
+  e.innerHTML = `<div class="dwho">${esc(d.who)}</div><p>${d.lines[d.i]}</p>
+    <div class="dft"><span class="mut">${d.i+1} / ${d.lines.length}</span><span class="sp"></span>${d.lines.length > 1 && !last ? '<button class="link" data-d="skip">Пропустить</button>' : ''}<button class="primary" data-d="next">${last ? 'Понятно' : 'Далее'} (E)</button></div>`;
+}
+function advDlg(){ const d = G.dlg; if(!d) return; if(d.i < d.lines.length-1){ d.i++; renderDlg(); } else endDlg(); }
+function endDlg(){ const d = G.dlg; if(!d) return; G.dlg = null; G.navT = 0; renderDlg(); G.last = performance.now(); if(d.onEnd) d.onEnd(); }
+
+/* ===== Книга ===== */
+const BOOK = {x:650, y:116};
+function openBook(){
+  if(!G) return;
+  S.bookFound = true; G.keys.clear(); G.joy.x = G.joy.y = 0;
+  G.book = {i: S.bookRead ? 0 : Math.min(S.bookI||0, THEORY.length-1)}; renderBook();
+}
+function renderBook(){
+  const e = $('wbook'); if(!e) return;
+  const b = G.book;
+  if(!b){ e.hidden = true; e.innerHTML = ''; return; }
+  const T = THEORY[b.i], n = THEORY.length, last = b.i === n-1;
+  S.bookI = Math.max(S.bookI||0, b.i);
+  e.hidden = false;
+  e.innerHTML = `<div class="wbk"><div class="bkh"><b>Книга о защищённой связи</b><span class="mut">стр. ${b.i+1} из ${n}</span><span class="sp"></span><button class="link" data-b="close">Закрыть ✕</button></div>
+    <div class="bkp"><i style="width:${(b.i+1)/n*100}%"></i></div>
+    <div class="bkb theory" id="bkb"><h2>${T.t}</h2>${T.html}<span class="src">Источник: ${T.src}</span></div>
+    <div class="bkf"><button class="ghost" data-b="prev"${b.i ? '' : ' disabled'}>← Назад</button><span class="mut">← → листать</span><button class="primary" data-b="next">${last ? (S.bookRead ? 'Закрыть' : 'Дочитано — к заданиям') : 'Далее →'}</button></div></div>`;
+}
+function bookGo(d){ const b = G.book; if(!b) return; const i = b.i + d; if(i < 0) return; if(i >= THEORY.length){ closeBook(true); return; } b.i = i; renderBook(); }
+function closeBook(finished){
+  if(!G || !G.book) return;
+  G.book = null; G.navT = 0; renderBook(); G.last = performance.now();
+  if(finished && !S.bookRead){
+    S.bookRead = true; burstAt(true, G.p.x, G.p.y);
+    say(ELDER.name, ELDER.ready, () => toast('Задания открыты. Следуй за меткой на карте'));
+  } else if(!S.bookRead) toast('Книгу нужно дочитать до последней страницы');
+}
+
+/* ===== Цель и маршрут для мини-карты ===== */
+const ELD = {x:1085, y:748};
+const NODES = {hub:[1000,650], E:[ELD.x,ELD.y], B:[BOOK.x,BOOK.y], R:[650,240], J1:[400,855], J2:[1600,855], A:[1000,1060]};
+const EDGES = [['hs','R'],['R','ce'],['ce','pz'],['hs','ch'],['pz','sv'],['ce','hub'],['ch','hub'],['hub','sv'],['ch','J1'],['J1','tm'],['sv','J2'],['J2','bl'],['hub','A'],['A','tm'],['A','bl'],['R','B'],['hub','E']];
+function nodePos(id){ if(NODES[id]) return NODES[id]; const z = ZDEF.find(d => d.id === id); return [z.cx, z.cy]; }
+function nodeIds(){ return Object.keys(NODES).concat(ZDEF.map(d => d.id)); }
+function findRoute(from, to){
+  const ids = nodeIds(), dist = {}, prev = {}, done = {};
+  ids.forEach(i => dist[i] = Infinity); dist[from] = 0;
+  const adj = {}; ids.forEach(i => adj[i] = []);
+  EDGES.forEach(([a,b]) => { const pa = nodePos(a), pb = nodePos(b), w = Math.hypot(pa[0]-pb[0], pa[1]-pb[1]); adj[a].push([b,w]); adj[b].push([a,w]); });
+  for(;;){
+    let u = null; for(const i of ids) if(!done[i] && (u === null || dist[i] < dist[u])) u = i;
+    if(u === null || dist[u] === Infinity) break;
+    done[u] = true; if(u === to) break;
+    for(const [v,w] of adj[u]) if(dist[u]+w < dist[v]){ dist[v] = dist[u]+w; prev[v] = u; }
+  }
+  const path = []; for(let c = to; c; c = prev[c]){ path.unshift(c); if(c === from) break; }
+  return path[0] === from ? path : [from, to];
+}
+function objective(){
+  if(!S.intro) return {id:'elder', x:ELD.x, y:ELD.y, node:'E', label:'Поговори с Хранителем ключей у фонтана'};
+  if(!S.bookRead) return {id:'book', x:BOOK.x, y:BOOK.y, node:'B', label: S.bookFound ? 'Дочитай книгу (кнопка «Книга»)' : 'Найди книгу в северной роще'};
+  const z = G.zones.find(q => q.started && !q.done) || G.zones.find(q => !q.done);
+  if(z) return {id:z.id, x:z.cx, y:z.cy, node:z.id, zone:z, label: z.started ? `Выполни задание: ${z.name}` : `Возьми задание: ${z.name} (зона ${z.i+1})`};
+  return {id:'end', x:ELD.x, y:ELD.y, node:'E', end:true, label:'Все зоны пройдены — нажми «Итог»'};
+}
+function updNav(){
+  const o = G.obj = objective(), p = G.p;
+  G.route = null; G.fuzz = null;
+  if(S.diff === 'hard'){
+    let h = 0; for(const ch of o.id) h = (h*31 + ch.charCodeAt(0)) | 0;
+    G.fuzz = {x:o.x + ((h & 127) - 64)*.9, y:o.y + (((h >> 7) & 127) - 64)*.9, r:130};
+    return;
+  }
+  if(o.end) return;
+  if(Math.hypot(o.x-p.x, o.y-p.y) < 70) return;
+  let ni = null, nd = 1e9;
+  for(const id of nodeIds()){ const q = nodePos(id), d = Math.hypot(q[0]-p.x, q[1]-p.y); if(d < nd){ nd = d; ni = id; } }
+  const path = findRoute(ni, o.node), pts = [[p.x,p.y]];
+  /* если следующий узел «позади» — не возвращаемся к ближайшему */
+  path.forEach((id,k) => {
+    const q = nodePos(id);
+    if(k === 0 && path.length > 1){ const q2 = nodePos(path[1]); if(Math.hypot(q2[0]-p.x, q2[1]-p.y) < Math.hypot(q2[0]-q[0], q2[1]-q[1])) return; }
+    pts.push(q);
+  });
+  if(pts.length === 1 || Math.hypot(pts[pts.length-1][0]-o.x, pts[pts.length-1][1]-o.y) > 4) pts.push([o.x,o.y]);
+  G.route = pts;
+}
+function drawNav(c,t,pal){
+  const o = G.obj, p = G.p; if(!o || o.end) return;
+  if(G.route){
+    if(S.diff === 'easy'){
+      c.save(); c.strokeStyle = pal.warn; c.globalAlpha = .55; c.lineWidth = 3; c.setLineDash([3,10]); c.lineCap = 'round'; c.lineDashOffset = -t*24;
+      c.beginPath(); G.route.forEach((q,i) => i ? c.lineTo(q[0],q[1]-4) : c.moveTo(q[0],q[1]-4)); c.stroke(); c.restore();
+    }
+    /* стрелка рядом с человечком — в сторону следующей точки маршрута */
+    let nx = null; for(let i = 1; i < G.route.length; i++){ if(Math.hypot(G.route[i][0]-p.x, G.route[i][1]-p.y) > 90){ nx = G.route[i]; break; } }
+    if(nx){
+      const a = Math.atan2(nx[1]-p.y, nx[0]-p.x), ox = p.x+Math.cos(a)*62, oy = p.y-22+Math.sin(a)*62;
+      c.save(); c.translate(ox,oy); c.rotate(a); c.globalAlpha = .65 + .35*Math.sin(t*4);
+      c.fillStyle = pal.warn; c.beginPath(); c.moveTo(12,0); c.lineTo(-7,-8); c.lineTo(-3,0); c.lineTo(-7,8); c.closePath(); c.fill(); c.restore();
+    }
+    /* метка над целью */
+    const by = o.y - 78 - Math.abs(Math.sin(t*3))*5;
+    c.save(); c.fillStyle = pal.warn; c.beginPath(); c.moveTo(o.x,by+14); c.lineTo(o.x-8,by); c.lineTo(o.x+8,by); c.closePath(); c.fill(); c.restore();
+  }
+}
+function miniMap(c,pal,vw,vh){
+  const t = G.t, big = !!G.mapBig, p = G.p, o = G.obj;
+  const top = (G.topH || 44) + 8;
+  let mw = big ? Math.min(vw-24, 760, Math.max(160,(vh-top-120))*WW/WH) : (vw < 560 ? 112 : 180);
+  mw = Math.max(110, mw);
+  const mh = mw*WH/WW, k = mw/WW, mx = big ? (vw-mw)/2 : vw-mw-10, my = big ? top+6 : top;
+  const lines = o ? wrapText(c, 'Цель: ' + o.label, mw-4, `600 ${big?12:10.5}px ${FONT}`) : [];
+  const lh = big ? 16 : 13, th = lines.length*lh + 6, legend = big ? 24 : 0;
+  c.save();
+  G.mmRect = {x:mx-5, y:my-5, w:mw+10, h:mh+th+legend+12};
+  c.globalAlpha = big ? .97 : .9; c.fillStyle = pal.card; rr(c,mx-5,my-5,mw+10,mh+th+legend+12,9); c.fill();
+  c.globalAlpha = 1; c.strokeStyle = pal.edge; c.lineWidth = 1; c.stroke();
+  c.save(); rr(c,mx,my,mw,mh,5); c.clip();
+  c.fillStyle = pal.ground; c.fillRect(mx,my,mw,mh);
+  for(const q of PONDS){ c.fillStyle = pal.water; ell(c,mx+q.x*k,my+q.y*k,q.w/2*k,q.h/2*k); c.fill(); }
+  c.fillStyle = pal.road; c.strokeStyle = pal.roadEdge; c.lineWidth = 1;
+  for(const r of ROADS) c.fillRect(mx+r[0]*k,my+r[1]*k,Math.max(2.5,r[2]*k),Math.max(2.5,r[3]*k));
+  c.beginPath(); c.arc(mx+HUB.x*k,my+HUB.y*k,HUB.r*k,0,6.283); c.fill(); c.stroke();
+  /* зоны с номерами */
+  for(const z of G.zones){
+    const cur = z === G.cur, isObj = o && o.zone === z;
+    c.fillStyle = z.done ? pal.ok : cur ? pal.ac : `hsl(${z.hue} 34% ${G.dark?36:66}%)`;
+    c.globalAlpha = z.done || cur ? .95 : .85;
+    rr(c,mx+(z.cx-ZW/2)*k,my+(z.cy-ZH/2)*k,ZW*k,ZH*k,3); c.fill(); c.globalAlpha = 1;
+    if(isObj){ c.strokeStyle = pal.warn; c.lineWidth = 2; c.stroke(); }
+    c.fillStyle = z.done || cur ? (G.dark ? '#10161a' : '#fff') : pal.text; c.textAlign = 'center'; c.textBaseline = 'middle';
+    c.font = `700 ${big ? 15 : 10}px ${FONT}`; c.fillText(z.done ? '✓' : String(z.i+1), mx+z.cx*k, my+(z.cy-(big?10:0))*k + (big?0:0));
+    if(big){ c.font = `600 10.5px ${FONT}`; c.fillText(z.name, mx+z.cx*k, my+z.cy*k+13); }
+  }
+  /* книга и Хранитель */
+  const bx = mx+BOOK.x*k, by = my+BOOK.y*k;
+  c.fillStyle = S.bookRead ? pal.mut : pal.warn; c.fillRect(bx-4,by-3,8,6); c.fillStyle = pal.card; c.fillRect(bx-.5,by-3,1,6);
+  if(big){ c.fillStyle = pal.text; c.font = `600 10.5px ${FONT}`; c.textAlign = 'center'; c.fillText('Книга', bx, by-10); }
+  c.fillStyle = pal.ac; c.beginPath(); c.arc(mx+ELD.x*k,my+ELD.y*k,3,0,6.283); c.fill();
+  if(big){ c.fillStyle = pal.text; c.font = `600 10.5px ${FONT}`; c.textAlign = 'left'; c.fillText('Хранитель', mx+ELD.x*k+6, my+ELD.y*k+3); }
+  /* маршрут */
+  if(G.route){
+    c.strokeStyle = pal.warn; c.lineWidth = big ? 3 : 2.2; c.setLineDash([5,4]); c.lineDashOffset = -t*14; c.lineJoin = 'round';
+    c.beginPath(); G.route.forEach((q,i) => i ? c.lineTo(mx+q[0]*k,my+q[1]*k) : c.moveTo(mx+q[0]*k,my+q[1]*k)); c.stroke(); c.setLineDash([]);
+  }
+  if(G.fuzz){
+    c.strokeStyle = pal.warn; c.lineWidth = 2; c.setLineDash([4,4]); c.lineDashOffset = -t*10; c.beginPath(); c.arc(mx+G.fuzz.x*k,my+G.fuzz.y*k,G.fuzz.r*k,0,6.283); c.stroke(); c.setLineDash([]);
+    c.fillStyle = pal.warn; c.globalAlpha = .12; c.fill(); c.globalAlpha = 1;
+  }
+  /* цель-пин */
+  if(o && !o.end && !G.fuzz){
+    const px = mx+o.x*k, py = my+o.y*k, pr = (big ? 6 : 4) + Math.sin(t*5)*1.2;
+    c.strokeStyle = pal.warn; c.lineWidth = 2; c.beginPath(); c.arc(px,py,pr+3,0,6.283); c.stroke();
+    c.fillStyle = pal.warn; c.beginPath(); c.arc(px,py,pr-1,0,6.283); c.fill();
+  }
+  /* игрок */
+  const ang = {u:-Math.PI/2, d:Math.PI/2, l:Math.PI, r:0}[p.dir] || 0, s = big ? 7 : 5;
+  c.save(); c.translate(mx+p.x*k,my+p.y*k); c.rotate(ang);
+  c.fillStyle = pal.bad; c.strokeStyle = G.dark ? '#10161a' : '#fff'; c.lineWidth = 1.5;
+  c.beginPath(); c.moveTo(s,0); c.lineTo(-s*.7,-s*.75); c.lineTo(-s*.35,0); c.lineTo(-s*.7,s*.75); c.closePath(); c.stroke(); c.fill(); c.restore();
+  c.restore();
+  /* текст цели и легенда */
+  c.fillStyle = pal.text; c.textAlign = 'left'; c.textBaseline = 'top'; c.font = `600 ${big?12:10.5}px ${FONT}`;
+  lines.forEach((ln,i) => c.fillText(ln, mx+2, my+mh+5+i*lh));
+  if(big){
+    c.fillStyle = pal.mut; c.font = `11px ${FONT}`; c.fillText('▲ вы · ◎ цель · пунктир — маршрут' + (S.diff === 'hard' ? ' (на сложном уровне — область поиска)' : '') + ' · M или клик — закрыть', mx+2, my+mh+th+8);
+  }
+  c.restore();
+}
+function toggleMap(){ if(!G) return; G.mapBig = !G.mapBig; }
+
+/* ===== Справочник ===== */
+function reference(){
+  stopTimers(); toTop();
+  const all = THEORY.concat(THEORY_REF);
+  const sec = (s,i) => `<section class="theory rsec" id="r-${s.id}"><h3>${i+1}. ${s.t}</h3>${s.html}<span class="src">Источник: ${s.src}</span></section>`;
+  render(`<div class="gh"><button class="link" id="back">← Меню</button><span class="chip">Справочник</span></div>
+    <h2>Справочник</h2>
+    <p class="mut">Здесь собрана вся теория игры: то же, что рассказывает книга, плюс частые заблуждения, таблица «теория ↔ зоны» и глоссарий. Факты взяты из RFC; номера разделов RFC 8446 и RFC 5280 сверены с первоисточником, остальные — нет (см. раздел 1 листа спецификации).</p>
+    <input id="rq" class="rq" type="search" placeholder="Поиск по справочнику…" autocomplete="off">
+    <div class="toc">${all.map((s,i) => `<button class="link" data-go="r-${s.id}">${i+1}. ${s.t}</button>`).join('')}<button class="link" data-go="r-gloss">Глоссарий</button></div>
+    <div id="rsecs">${all.map(sec).join('')}</div>
+    <section class="theory rsec" id="r-gloss"><h3>Глоссарий</h3><table><tr><th>Термин</th><th>Определение</th><th>Источник</th></tr>
+    ${GLOSS.map(g => `<tr class="grow"><td><b>${g[0]}</b></td><td>${g[1]}</td><td>${g[2]}</td></tr>`).join('')}</table></section>
+    <p class="mut" id="rnone" hidden>Ничего не найдено.</p>`, {wide:true, anim:true});
+  $('back').onclick = menu;
+  document.querySelectorAll('[data-go]').forEach(b => b.onclick = () => { const e = $(b.dataset.go); if(e) e.scrollIntoView({behavior:'smooth', block:'start'}); });
+  $('rq').oninput = () => {
+    const q = $('rq').value.trim().toLowerCase(); let shown = 0;
+    document.querySelectorAll('.rsec').forEach(s => {
+      if(s.id === 'r-gloss'){
+        let any = false;
+        s.querySelectorAll('.grow').forEach(r => { const m = !q || r.textContent.toLowerCase().includes(q) || s.querySelector('h3').textContent.toLowerCase().includes(q); r.hidden = !m; if(m) any = true; });
+        s.hidden = !any; if(any) shown++; return;
+      }
+      const m = !q || s.textContent.toLowerCase().includes(q); s.hidden = !m; if(m) shown++;
+    });
+    $('rnone').hidden = shown > 0;
+  };
+}
+
+/* ===== Главное меню ===== */
+function menu(){
+  stopTimers(); toTop();
+  const d = D();
+  const themeLbl = {auto:'авто', light:'светлая', dark:'тёмная'}[sget('theme','auto')];
+  render(`
+    <div class="cols">
+      <div>
+        <div class="brand">${LOGO}<div><h1>HTTPS Quest</h1><div class="tagline">TLS · X.509 · HSTS</div></div></div>
+        <p class="mut" style="margin:10px 0 0">Тренажёр по теме «HTTPS и SSL/TLS». Факты из RFC, проверка знаний, разбор ошибок.</p>
+        <div class="facts"><span>открытый мир</span><span>7 зон</span><span>дуэль на двоих</span><span>${TOTAL} баллов</span></div>
+        <div class="rule"></div>
+        <div class="label">Сложность</div>
+        <div class="seg">${Object.keys(DIFFS).map(k=>`<button data-diff="${k}" class="${k===diff?'sel':''}" aria-pressed="${k===diff}">${DIFFS[k].name}</button>`).join('')}</div>
+        <div class="dl">
+          <span>Время на ответ в блице</span><span>${d.blitz} с</span>
+          <span>Время на вопрос в дуэли</span><span>${d.duel} с</span>
+          <span>Подсказки</span><span>${d.hints?'есть':'нет'}</span>
+          <span>Штраф за ошибку в вопросах</span><span>${d.penalty?'−1 балл':'нет'}</span>
+          <span>Описания в карточках</span><span>${d.hideDesc?'скрыты':'показаны'}</span>
+        </div>
+      </div>
+      <div>
+        <div class="label">Режимы</div>
+        <div class="menu">
+          <button id="m-solo"><span class="ix">01</span><span><b>Приключение</b><small>Открытый мир · 7 зон · 8–12 минут</small></span><span class="ch">›</span></button>
+          <button id="m-duel"><span class="ix">02</span><span><b>Дуэль</b><small>Два игрока на одном устройстве · на время</small></span><span class="ch">›</span></button>
+          <button id="m-res"><span class="ix">03</span><span><b>Результаты</b><small>История игр и рекорды</small></span><span class="ch">›</span></button>
+          <button id="m-ref"><span class="ix">04</span><span><b>Справочник</b><small>Факты и источники</small></span><span class="ch">›</span></button>
+        </div>
+        <p class="kbhint" style="text-align:left">Клавиши 1–4 открывают режимы.</p>
+      </div>
+    </div>
+    <div class="foot"><span>RFC 8446 · 5280 · 9110 · 6797 · 7568 · 8996</span>
+      <span class="sw2"><button class="link" id="fxb">Частицы: ${sget('fx',true)?'вкл':'выкл'}</button><button class="link" id="theme">Тема: ${themeLbl}</button></span></div>`, {wide:true, anim:true});
+  app.querySelectorAll('[data-diff]').forEach(b => b.onclick = () => { diff = b.dataset.diff; sset('diff', diff); menu(); });
+  $('m-solo').onclick = startSolo;
+  $('m-duel').onclick = () => duelSetup();
+  $('m-res').onclick = results;
+  $('m-ref').onclick = reference;
+  $('theme').onclick = () => { const o = ['auto','light','dark']; sset('theme', o[(o.indexOf(sget('theme','auto'))+1)%3]); applyTheme(); menu(); };
+  $('fxb').onclick = () => { sset('fx', !sget('fx',true)); P.refresh(); menu(); };
+}
+
+/* ===== Приключение: открытый мир ===== */
+function startSolo(){ startWorld(); }
+
+/* ===== Данные заданий (те же факты, что и в предыдущих версиях) ===== */
+const STEPS = [
+  {id:'ch', t:'ClientHello', d:'Клиент: версии TLS, шифронаборы, key_share', dir:'c',
+   why:'Клиент всегда начинает рукопожатие: пока сервер не получил его параметры, отвечать ему нечего.'},
+  {id:'sh', t:'ServerHello', d:'Сервер: выбранные параметры и key_share', dir:'s',
+   why:'ServerHello — ответ на ClientHello с выбранными параметрами; без ClientHello он невозможен.'},
+  {id:'cert', t:'Certificate', d:'Сервер: цепочка сертификатов', dir:'s',
+   why:'Certificate отправляется после ServerHello, когда параметры уже согласованы.'},
+  {id:'cv', t:'CertificateVerify', d:'Сервер: подпись, доказывающая владение закрытым ключом', dir:'s',
+   why:'CertificateVerify — подпись, которую проверяют по ключу из Certificate, поэтому он идёт после Certificate.'},
+  {id:'sf', t:'Finished (сервер)', d:'Сервер: проверочное значение по всему рукопожатию', dir:'s',
+   why:'Finished сервера подтверждает всё рукопожатие целиком, поэтому он идёт после Certificate и CertificateVerify.'},
+  {id:'cf', t:'Finished (клиент)', d:'Клиент: проверочное значение по всему рукопожатию', dir:'c',
+   why:'Клиент отправляет свой Finished последним, после проверки серверных сообщений.'}
+];
+const VERDICTS = ['Сертификат можно принять','Истёк срок действия','Имя не совпадает с адресом','Издатель не доверенный'];
+
+const SLOTS = [
+  {label:'Владелец (Subject)', hint:'кому выдан сертификат', part:'name'},
+  {label:'Издатель (Issuer)', hint:'кто выдал и подписал', part:'issuer'},
+  {label:'Срок действия (Validity)', hint:'когда сертификат действителен', part:'valid'},
+  {label:'Открытый ключ владельца', hint:'то, что сертификат связывает с именем', part:'pub'},
+  {label:'Подпись ЦС', hint:'заверяет содержимое сертификата', part:'sig'}
+];
+const PARTS = [
+  {id:'name', t:'shop.example.com'},
+  {id:'issuer', t:'Example Root CA'},
+  {id:'valid', t:'10.01.2026 – 10.01.2027'},
+  {id:'pub', t:'Открытый ключ сайта'},
+  {id:'sig', t:'Подпись, сделанная закрытым ключом ЦС'},
+  {id:'priv', t:'Закрытый ключ сайта', decoy:'закрытый ключ остаётся у владельца и в сертификат не входит: в нём лежит открытый ключ.'},
+  {id:'pass', t:'Пароль администратора', decoy:'пароль администратора не относится к содержимому сертификата.'}
+];
+const TOWERS = {root:'Корневой ЦС', mid:'Промежуточный ЦС', site:'Сертификат сайта'};
+const ARROWS = [['root','mid'],['mid','site']];
+const ARROW_OK = {'root>mid':'Корневой ЦС подписал сертификат промежуточного ЦС.', 'mid>site':'Промежуточный ЦС подписал сертификат сайта.'};
+function arrowWhy(f,t){
+  if(f === 'site') return 'Сертификат сайта — конец цепочки: он никого не подписывает.';
+  if(f === 'root' && t === 'site') return 'Корневой ЦС подписал не сертификат сайта, а сертификат промежуточного ЦС; сертификат сайта подписал промежуточный ЦС.';
+  return 'Направление перепутано: печать нужно взять у того, кто подписал, и приложить к тому, чей сертификат подписан.';
+}
+const PAIRS = [
+  {t:'ClientHello', d:'Первое сообщение рукопожатия: клиент предлагает версии и шифронаборы', src:'RFC 8446, разд. 2'},
+  {t:'Центр сертификации', d:'Сторона, которая выдаёт и подписывает сертификаты', src:'RFC 5280'},
+  {t:'Сертификат X.509', d:'Структура с именем владельца, его открытым ключом, сроком и подписью ЦС', src:'RFC 5280'},
+  {t:'HSTS', d:'Политика: браузер обращается к сайту только по HTTPS', src:'RFC 6797'},
+  {t:'Порт 443', d:'Порт по умолчанию для адресов https://', src:'RFC 9110, разд. 4.2.2'},
+  {t:'SSL 3.0', d:'Протокол, использование которого запрещено RFC 7568', src:'RFC 7568'}
+];
+const TF = [
+  {q:'HTTPS по умолчанию использует порт 443.', a:true, why:'для схемы https по умолчанию используется TCP-порт 443.', src:'RFC 9110, разд. 4.2.2'},
+  {q:'RFC 7568 разрешает использовать SSL 3.0.', a:false, why:'RFC 7568 объявляет SSL 3.0 устаревшим: использовать его нельзя.', src:'RFC 7568'},
+  {q:'TLS 1.0 и TLS 1.1 признаны устаревшими.', a:true, why:'RFC 8996 объявляет оба протокола устаревшими.', src:'RFC 8996'},
+  {q:'Сертификат X.509 содержит закрытый ключ сервера.', a:false, why:'в сертификате лежит открытый ключ, а закрытый остаётся у владельца и не передаётся.', src:'RFC 5280, разд. 4.1.2.7'},
+  {q:'Заголовок HSTS требует от браузера использовать только HTTPS.', a:true, why:'браузер запоминает политику на срок max-age и не использует http для этого сайта.', src:'RFC 6797, разд. 6.1'},
+  {q:'Рукопожатие TLS 1.3 начинает сервер.', a:false, why:'рукопожатие начинает клиент сообщением ClientHello.', src:'RFC 8446, разд. 2'},
+  {q:'Подпись ЦС в сертификате заверяет связь имени владельца и его открытого ключа.', a:true, why:'именно эту связь заверяет подпись центра сертификации.', src:'RFC 5280'},
+  {q:'Сертификат с истёкшим сроком действия проходит проверку пути.', a:false, why:'срок действия входит в проверку: сертификат должен быть действителен на текущий момент.', src:'RFC 5280, разд. 6.1.3'}
+];
+const CFG = [
+  {t:'Разрешить SSL 3.0', init:true, need:false, why:'RFC 7568 запрещает использовать SSL 3.0.', src:'RFC 7568'},
+  {t:'Разрешить TLS 1.0 и TLS 1.1', init:true, need:false, why:'RFC 8996 объявляет TLS 1.0 и 1.1 устаревшими.', src:'RFC 8996'},
+  {t:'Разрешить TLS 1.3', init:false, need:true, why:'TLS 1.3 (RFC 8446) заменил TLS 1.2 и является текущей версией протокола.', src:'RFC 8446'},
+  {t:'Отправлять заголовок Strict-Transport-Security', init:false, need:true, why:'HSTS велит браузеру обращаться к сайту только по HTTPS.', src:'RFC 6797, разд. 6.1'},
+  {t:'Принимать https-соединения на порту 443', init:false, need:true, why:'443 — порт по умолчанию для https://, иначе сайт не откроется по обычному адресу.', src:'RFC 9110, разд. 4.2.2'},
+  {t:'Использовать сертификат с истёкшим сроком', init:true, need:false, why:'сертификат с истёкшим сроком не проходит проверку пути.', src:'RFC 5280, разд. 6.1.3'}
+];
+
+/* ===== Открытый мир: карта и константы ===== */
+const WW = 2000, WH = 1300, ZW = 500, ZH = 340, DWELL = 0.9;
+const ZDEF = [
+  {id:'hs', name:'Площадь рукопожатия', cx:300,  cy:240,  hue:195},
+  {id:'ce', name:'Бюро сертификатов',   cx:1000, cy:230,  hue:42},
+  {id:'pz', name:'Мастерская',          cx:1700, cy:240,  hue:280},
+  {id:'ch', name:'Башни доверия',       cx:300,  cy:650,  hue:150},
+  {id:'tm', name:'Библиотека терминов', cx:500,  cy:1060, hue:25},
+  {id:'bl', name:'Арена блица',         cx:1500, cy:1060, hue:355},
+  {id:'sv', name:'Серверная',           cx:1700, cy:650,  hue:215}
+];
+const ROADS = [
+  [550,205,200,70],[1250,205,200,70],[965,400,70,80],[265,410,70,70],[1665,410,70,70],
+  [550,615,280,70],[1170,615,280,70],[365,820,70,70],[1565,820,70,70],
+  [965,820,70,275],[750,1025,250,70],[1000,1025,250,70],[630,140,40,70]
+];
+const HUB = {x:1000, y:650, r:170};
+const PONDS = [{x:680,y:520,w:130,h:64},{x:1330,y:800,w:140,h:72}];
+const FOUNT = {x:1000, y:650, w:70, h:44};
+const PALS = {
+  light:{ground:'#dde4cf',dot:'#cbd6b8',road:'#ece4cf',roadEdge:'#d3c9ae',tree1:'#7aa37a',tree2:'#648f64',trunk:'#7d6149',water:'#a8cfd8',waterL:'#c6e2e8',
+    stone:'#b5b0a2',stoneL:'#d2cdc0',wall:'#efe9d9',edge:'#bfb9a6',card:'#fbfaf7',text:'#1d2125',mut:'#5d6670',ac:'#1f5f6b',acBg:'#d9ebee',
+    ok:'#2f7a45',okBg:'#dcefe2',bad:'#b0372f',badBg:'#f5dedb',warn:'#b07d1e',shadow:'rgba(30,40,30,.20)'},
+  dark:{ground:'#1d2927',dot:'#26363a',road:'#2d3737',roadEdge:'#3a4646',tree1:'#2f5a4c',tree2:'#26493e',trunk:'#4a3b30',water:'#1f4a57',waterL:'#2c6272',
+    stone:'#566266',stoneL:'#6f7d82',wall:'#34413f',edge:'#4a565c',card:'#2a3236',text:'#e6e3dc',mut:'#9ba3ab',ac:'#86bec8',acBg:'#243d43',
+    ok:'#7fc794',okBg:'#1d3a28',bad:'#e58b83',badBg:'#3d2422',warn:'#d9b45f',shadow:'rgba(0,0,0,.38)'}
+};
+let G = null;
+const clamp = (v,a,b) => Math.max(a, Math.min(b, v));
+function rng(seed){ return () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed>>>15, 1|seed); t = t + Math.imul(t ^ t>>>7, 61|t) ^ t; return ((t ^ t>>>14) >>> 0) / 4294967296; }; }
+function isDark(){ const t = sget('theme','auto'); return t === 'dark' || (t === 'auto' && matchMedia('(prefers-color-scheme: dark)').matches); }
+
+function genTrees(){
+  const r = rng(11), out = [];
+  const mk = (x,y) => ({x, y, s:.95+r()*.35, v:r()<.5?0:1});
+  const bad = (x,y) => {
+    for(const d of ZDEF) if(Math.abs(x-d.cx) < ZW/2+34 && Math.abs(y-d.cy) < ZH/2+44) return true;
+    for(const q of ROADS) if(x > q[0]-30 && x < q[0]+q[2]+30 && y > q[1]-30 && y < q[1]+q[3]+30) return true;
+    if(Math.hypot(x-HUB.x, y-HUB.y) < HUB.r+44) return true;
+    if(Math.hypot(x-650, y-116) < 90 || Math.hypot(x-1085, y-748) < 60) return true;
+    for(const p of PONDS) if(Math.abs(x-p.x) < p.w/2+36 && Math.abs(y-p.y) < p.h/2+44) return true;
+    return false;
+  };
+  for(let x=24; x<WW; x+=62){ out.push(mk(x, 34+r()*6)); out.push(mk(x, WH-16-r()*6)); }
+  for(let y=100; y<WH-40; y+=62){ out.push(mk(22+r()*6, y)); out.push(mk(WW-22-r()*6, y)); }
+  let tries = 0;
+  while(out.length < 270 && tries < 5000){
+    tries++;
+    const x = 60 + r()*(WW-120), y = 90 + r()*(WH-150);
+    if(bad(x,y)) continue;
+    if(out.some(o => Math.hypot(o.x-x, o.y-y) < 54)) continue;
+    out.push(mk(x,y));
+  }
+  return out;
+}
+
+/* ===== Рисование ===== */
+function rr(c,x,y,w,h,r){ c.beginPath(); if(c.roundRect) c.roundRect(x,y,w,h,r); else c.rect(x,y,w,h); }
+function ell(c,x,y,rx,ry){ c.beginPath(); c.ellipse(x,y,rx,ry,0,0,6.283); }
+const FONT = '"Segoe UI",system-ui,-apple-system,Roboto,sans-serif';
+const wrapCache = new Map();
+function wrapText(c,text,maxW,font){
+  const key = font + '|' + maxW + '|' + text;
+  let r = wrapCache.get(key); if(r) return r;
+  c.font = font; const words = text.split(' '), lines = []; let cur = '';
+  for(const w of words){ const tst = cur ? cur+' '+w : w; if(c.measureText(tst).width > maxW && cur){ lines.push(cur); cur = w; } else cur = tst; }
+  if(cur) lines.push(cur);
+  wrapCache.set(key, lines); return lines;
+}
+/* Текст по центру блока (x,y — центр) */
+function textBlock(c,text,x,y,maxW,px,color,bold){
+  const font = `${bold?'600 ':''}${px}px ${FONT}`, lines = wrapText(c,text,maxW,font), lh = px*1.22;
+  c.font = font; c.fillStyle = color; c.textAlign = 'center'; c.textBaseline = 'middle';
+  const y0 = y - (lines.length-1)*lh/2;
+  lines.forEach((l,i) => c.fillText(l, x, y0 + i*lh));
+  return lines.length;
+}
+function pill(c,text,x,y,o){
+  o = o || {}; const px = o.px || 11.5, pal = G.pal;
+  c.font = `600 ${px}px ${FONT}`;
+  const w = Math.ceil(c.measureText(text).width) + 16, h = px + 10;
+  c.globalAlpha = o.alpha == null ? .95 : o.alpha;
+  c.fillStyle = o.bg || pal.card; rr(c, x-w/2, y-h/2, w, h, h/2); c.fill();
+  c.globalAlpha = 1; c.strokeStyle = o.edge || pal.edge; c.lineWidth = 1; c.stroke();
+  c.fillStyle = o.color || pal.text; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(text, x, y+.5);
+}
+function plate(c,x,y,w,h,o){
+  const pal = G.pal; o = o || {};
+  c.fillStyle = o.fill || pal.card; c.strokeStyle = o.stroke || pal.edge; c.lineWidth = o.lw || 1.5;
+  if(o.dash) c.setLineDash([6,5]);
+  rr(c, x-w/2, y-h/2, w, h, o.r == null ? 8 : o.r); c.fill(); c.stroke(); c.setLineDash([]);
+}
+function drawPerson(c,x,y,o){
+  const t = o.t || 0, mv = !!o.moving, ph = o.ph || 0, dir = o.dir || 'd';
+  const bob = mv ? Math.abs(Math.sin(ph))*1.8 : Math.sin(t*2.2 + (o.seed||0))*.7;
+  const sw = mv ? Math.sin(ph)*4 : 0, lL = Math.max(0,sw)*.5, lR = Math.max(0,-sw)*.5;
+  c.save(); c.translate(x,y);
+  c.fillStyle = G.pal.shadow; ell(c,0,1,10,3.8); c.fill();
+  c.fillStyle = o.pants || '#3a4350'; c.fillRect(-5,-12,4,12-lL); c.fillRect(1,-12,4,12-lR);
+  c.fillStyle = '#242a31'; c.fillRect(-6,-2.5-lL,5,2.5); c.fillRect(1,-2.5-lR,5,2.5);
+  c.fillStyle = o.shirt || '#2a7f8f'; rr(c,-7,-27-bob,14,16,4); c.fill();
+  c.fillRect(-10,-26-bob-sw*.25,3,11); c.fillRect(7,-26-bob+sw*.25,3,11);
+  c.fillStyle = o.skin || '#e8c9a6'; c.beginPath(); c.arc(0,-33-bob,7,0,6.283); c.fill();
+  c.fillStyle = o.hair || '#3a2f2a'; c.beginPath();
+  if(dir === 'u') c.arc(0,-33-bob,7.4,0,6.283); else c.arc(0,-34-bob,7.4,Math.PI,0);
+  c.fill();
+  c.fillStyle = '#20252b';
+  const ey = -32.5-bob;
+  if(dir === 'd'){ c.beginPath(); c.arc(-2.6,ey,.95,0,6.283); c.arc(2.6,ey,.95,0,6.283); c.fill(); }
+  else if(dir === 'l'){ c.beginPath(); c.arc(-3.6,ey,.95,0,6.283); c.fill(); }
+  else if(dir === 'r'){ c.beginPath(); c.arc(3.6,ey,.95,0,6.283); c.fill(); }
+  c.restore();
+}
+function drawTree(c,tr,time){
+  const pal = G.pal, s = tr.s, sway = Math.sin(time*1.2 + tr.x*.05)*1.2;
+  c.save(); c.translate(tr.x,tr.y);
+  c.fillStyle = pal.shadow; ell(c,0,2,15*s,5*s); c.fill();
+  c.fillStyle = pal.trunk; c.fillRect(-3*s,-17*s,6*s,17*s);
+  c.fillStyle = tr.v ? pal.tree1 : pal.tree2;
+  c.beginPath(); c.arc(sway,-28*s,15*s,0,6.283); c.fill();
+  c.fillStyle = tr.v ? pal.tree2 : pal.tree1;
+  c.beginPath(); c.arc(-8*s+sway,-21*s,11*s,0,6.283); c.arc(8*s+sway,-21*s,11*s,0,6.283); c.fill();
+  c.restore();
+}
+function drawFountain(c,time){
+  const pal = G.pal, x = FOUNT.x, y = FOUNT.y + FOUNT.h/2;
+  c.save(); c.translate(x,y);
+  c.fillStyle = pal.shadow; ell(c,0,2,44,12); c.fill();
+  c.fillStyle = pal.stone; ell(c,0,-6,40,16); c.fill();
+  c.fillStyle = pal.water; ell(c,0,-8,33,12); c.fill();
+  c.strokeStyle = pal.waterL; c.lineWidth = 1.2;
+  for(let i=0;i<2;i++){ const k = ((time*.5 + i*.5) % 1); ell(c,0,-8,8+k*24,3+k*9); c.globalAlpha = 1-k; c.stroke(); }
+  c.globalAlpha = 1;
+  c.fillStyle = pal.stoneL; c.fillRect(-4,-40,8,32); ell(c,0,-40,10,4); c.fill();
+  c.fillStyle = pal.waterL;
+  for(let i=0;i<5;i++){ const a = i/5*6.283 + time; c.beginPath(); c.arc(Math.cos(a)*(6+((time*3+i)%1)*10), -42 + ((time*3+i)%1)*30, 1.6, 0, 6.283); c.fill(); }
+  c.restore();
+}
+function makePattern(pal){
+  const t = document.createElement('canvas'); t.width = t.height = 128;
+  const x = t.getContext('2d'), r = rng(5);
+  x.fillStyle = pal.ground; x.fillRect(0,0,128,128);
+  x.fillStyle = pal.dot;
+  for(let i=0;i<50;i++) x.fillRect(r()*126, r()*126, 2+r()*2, 2+r()*2);
+  x.strokeStyle = pal.dot; x.lineWidth = 1.3;
+  for(let i=0;i<18;i++){ const px = 4+r()*120, py = 6+r()*118; x.beginPath(); x.moveTo(px,py); x.lineTo(px+1,py-4-r()*3); x.stroke(); }
+  return G.ctx.createPattern(t,'repeat');
+}
+
+/* ===== Общие функции мира ===== */
+function toast(msg){ if(!G) return; const t = $('wt'); t.textContent = msg; t.hidden = false; G.toastT = 3.2; }
+function burstAt(ok,x,y){
+  if(!G || !G.fxOn) return;
+  const c = ok ? G.pal.ok : G.pal.bad;
+  for(let i=0;i<30;i++){ const a = Math.random()*6.283, s = 40+Math.random()*130; G.sp.push({x, y:y-10, vx:Math.cos(a)*s, vy:Math.sin(a)*s-60, r:1.8+Math.random()*2.2, l:.7+Math.random()*.7, c:(ok && i%5===0) ? G.pal.warn : c}); }
+}
+function updProg(){ const n = S.done.filter(Boolean).length; const e = $('wprog'); if(e) e.textContent = `Зоны ${n}/${NAMES.length}`; }
+function startZone(z){
+  z.started = true; z.dirty = true;
+  if(z.onStart) z.onStart();
+  toast(`Задание получено: «${z.name}»`);
+}
+function finishZone(z){
+  z.done = true; S.done[z.i] = true; z.dirty = true; updProg(); updScore();
+  burstAt(true, z.cx, z.cy);
+  const all = S.done.every(Boolean), o = TALK[z.id].outro;
+  toast(all ? 'Все зоны пройдены! Нажми «Итог».' : `Зона «${z.name}» пройдена`);
+  say(z.npcName, o, all ? () => say(ELDER.name, ELDER.finale, () => { S.finale = true; const f = $('wfin'); if(f) f.classList.add('pulse'); }) : null);
+}
+function padAt(z){ const p = G.p; return z.pads.find(d => Math.abs(p.x-d.x) <= d.w/2 && Math.abs(p.y-d.y) <= d.h/2) || null; }
+/* Логика плиты-ответа: «взведена» только после того, как игрок сошёл со всех плит */
+function padStep(z,st,dt){
+  const pad = padAt(z);
+  if(!pad){ if(!st.armed){ st.armed = true; z.dirty = true; } st.dwell = 0; st.dp = null; z.dwellPad = null; return null; }
+  if(!st.armed){ z.dwellPad = null; return null; }
+  if(st.dp !== pad){ st.dp = pad; st.dwell = 0; }
+  st.dwell += dt; z.dwellPad = pad; z.dwellFrac = Math.min(1, st.dwell/DWELL);
+  return st.dwell >= DWELL ? pad : null;
+}
+function makeNpc(z,rx,ry,name){
+  const st = {x:z.cx+rx, y:z.cy+ry, w:22, h:12, solid:true, npc:true,
+    prompt: () => z.done ? `${name}: зона пройдена ✓` : z.started ? `${name}: задание выдано, смотри карточку` : !S.bookRead ? `E — поговорить с «${name}» (нужна книга)` : `E — поговорить с «${name}»`,
+    act: () => {
+      if(z.done){ toast('Эта зона уже пройдена'); return; }
+      if(z.started){ toast('Задание уже выдано. Загляни в карточку зоны.'); return; }
+      if(!S.bookRead){ say(name, LOCKED, null); return; }
+      say(name, TALK[z.id].talk, () => startZone(z));
+    },
+    draw: (c,t,pal) => {
+      const fx = st.x, fy = st.y + st.h/2;
+      drawPerson(c,fx,fy,{dir:'d', t, seed:z.i*1.7, shirt:`hsl(${z.hue} 38% ${G.dark?60:44}%)`, hair:`hsl(${(z.hue+60)%360} 20% 25%)`, skin:'#e3b98f', pants:'#4a4f58'});
+      const my = fy - 56 - Math.abs(Math.sin(t*3))*3, col = z.done ? pal.ok : z.started ? pal.ac : S.bookRead ? pal.warn : pal.mut;
+      c.fillStyle = col; c.beginPath(); c.arc(fx,my,9,0,6.283); c.fill();
+      c.fillStyle = G.dark ? '#10161a' : '#fff'; c.font = `700 12px ${FONT}`; c.textAlign = 'center'; c.textBaseline = 'middle';
+      c.fillText(z.done ? '✓' : z.started ? '…' : S.bookRead ? '!' : '?', fx, my+.5);
+      if(G.near === st) pill(c, name, fx, my-18, {color:pal.ac, edge:pal.ac});
+    }};
+  return st;
+}
+
+/* ===== Зона 1: площадь рукопожатия ===== */
+function buildHS(z){
+  const src = 'RFC 8446, разд. 2, рис. 1';
+  const byId = id => STEPS.find(s => s.id === id);
+  const order = shuffle(STEPS.map(s => s.id));
+  const pts = [[-110,-60],[0,-60],[110,-60],[-110,50],[0,50],[110,50]];
+  let pos = 0, msg = ''; const wrong = new Set(), taken = [];
+  z.npcName = 'Диспетчер';
+  z.intro = 'Выбирай сообщения TLS 1.3 в том порядке, в каком они уходят по сети.';
+  const npc = makeNpc(z,-205,110,'Диспетчер');
+  const stones = order.map((id,k) => {
+    const s = byId(id);
+    const st = {x:z.cx+pts[k][0], y:z.cy+pts[k][1], w:34, h:18, solid:true, shake:0, got:false, no:0, id:s.id,
+      prompt: () => (st.got || z.done) ? null : (!z.started ? 'Сначала поговори с «Диспетчером»' : `E — выбрать «${s.t}»` + (D().hideDesc ? '' : ' · ' + s.d)),
+      act: () => { if(!z.started || z.done || st.got) return; pick(st,s); },
+      draw: (c,t,pal) => {
+        const bx = st.x, by = st.y + st.h/2, sh = st.shake > 0 ? Math.sin(G.t*60)*3 : 0;
+        c.save(); c.translate(bx+sh,by);
+        c.fillStyle = pal.shadow; ell(c,0,1,20,6); c.fill();
+        c.fillStyle = st.got ? pal.ok : pal.stone; ell(c,0,-9,19,13); c.fill();
+        c.fillStyle = st.got ? pal.okBg : pal.stoneL; ell(c,-4,-13,10,5); c.fill();
+        c.restore();
+        pill(c, st.got ? `${st.no}. ${s.t}` : s.t, bx, by-34, {color: st.got ? pal.ok : pal.text, edge: st.got ? pal.ok : pal.edge});
+      }};
+    return st;
+  });
+  function pick(st,s){
+    const ok = s.id === STEPS[pos].id;
+    if(ok){
+      if(!wrong.has(pos)) S.sc[0]++;
+      st.got = true; st.no = pos+1; taken.push(s); pos++;
+      msg = `<div class="fb ok"><b>✓ ${s.t}</b>: ${s.why}</div>`; burstAt(true,st.x,st.y);
+    } else {
+      wrong.add(pos); st.shake = .45;
+      msg = `<div class="fb bad"><b>✕ ${s.t}</b> пока рано. ${s.why}</div>`; burstAt(false,st.x,st.y);
+      logErr(0, `Порядок рукопожатия, шаг ${pos+1}`, s.t, `«${s.t}» пока рано. ${s.why}`, src);
+    }
+    updScore(); z.dirty = true;
+    if(pos === STEPS.length) finishZone(z);
+  }
+  const list = () => taken.length ? `<ol>${taken.map(s => `<li><b>${s.dir==='c'?'Клиент → Сервер':'Сервер → Клиент'}:</b> ${s.t}</li>`).join('')}</ol>` : '';
+  z.panelBody = () => `<p>Выбирай камни (E) в порядке рукопожатия. Сейчас нужно сообщение №${pos+1} из ${STEPS.length}. <span class="mut">(Упрощённо: EncryptedExtensions пропущено.)</span></p>${D().hints ? `<p class="hint">Подсказка: сейчас сообщение отправляет ${STEPS[pos].dir==='c'?'клиент':'сервер'}.</p>` : ''}${list()}${msg}`;
+  z.doneHTML = () => `${list()}${msg}<span class="src">Источник: ${src}</span>`;
+  z.update = dt => { stones.forEach(s => { if(s.shake > 0) s.shake -= dt; }); };
+  z.stations = [npc, ...stones];
+}
+
+/* ===== Зона 2: бюро сертификатов (плиты-ответы) ===== */
+function buildCE(z){
+  const src = 'RFC 9110, разд. 4.3.3 (имя); RFC 5280, разд. 4.1.2.5 (срок) и разд. 6 (цепочка до доверенного корня)';
+  const pst = {armed:false, dwell:0, dp:null};
+  let k = -1, answered = false, picked = null, msg = '';
+  z.npcName = 'Инспектор';
+  z.intro = 'Инспектор показывает сертификаты. Встань на плиту с верным вердиктом.';
+  z.stations = [makeNpc(z,-205,-115,'Инспектор')];
+  z.pads = [];
+  const slotPos = [[-115,25],[115,25],[-115,105],[115,105]];
+  function nextCase(){
+    k++;
+    if(k >= CERTS.length){ z.pads = []; finishZone(z); return; }
+    const order = shuffle([0,1,2,3]);
+    z.pads = order.map((vi,j) => ({x:z.cx+slotPos[j][0], y:z.cy+slotPos[j][1], w:210, h:64, label:VERDICTS[vi], ok:vi === CERTS[k].ok}));
+    answered = false; picked = null; msg = ''; pst.dwell = 0; pst.dp = null; pst.armed = !padAt(z); z.dwellPad = null; z.dirty = true;
+  }
+  z.onStart = () => { k = -1; nextCase(); };
+  function answer(pad){
+    answered = true; picked = pad; z.dwellPad = null;
+    const c = CERTS[k], ok = pad.ok, right = z.pads.find(p => p.ok);
+    if(ok) S.sc[1]++; else { penalize(1); logErr(1, `Случай ${'ABCD'[k]}: можно ли доверять?`, pad.label, `Правильно: ${right.label}. ${c.why}`, src); }
+    msg = ok ? `<div class="fb ok"><b>✓ Верно.</b> ${c.why}<span class="src">Источник: ${src}</span></div>`
+             : `<div class="fb bad"><b>✕ Неверно${D().penalty?' (−1 балл)':''}.</b> Правильно: ${right.label}. ${c.why}<span class="src">Источник: ${src}</span></div>`;
+    burstAt(ok, pad.x, pad.y); updScore(); z.dirty = true;
+  }
+  z.update = (dt,inside) => {
+    if(!z.started || z.done || answered || k < 0 || !inside){ pst.dwell = 0; pst.dp = null; z.dwellPad = null; return; }
+    const pad = padStep(z,pst,dt); if(pad) answer(pad);
+  };
+  z.onAction = () => {
+    if(!z.started || z.done || k < 0) return false;
+    if(answered){ nextCase(); return true; }
+    const pad = padAt(z); if(pad && pst.armed){ answer(pad); return true; }
+    return false;
+  };
+  z.onPanel = a => { if(a === 'next' && answered) nextCase(); };
+  z.panelBody = () => {
+    if(k < 0 || k >= CERTS.length) return '';
+    const c = CERTS[k];
+    return `<p class="mut">Случай ${'ABCD'[k]} из ${CERTS.length} · сегодня ${TODAY_STR}. Проверь имя, срок и издателя.${D().penalty?' За ошибку −1 балл.':''}</p>
+      <div class="browser ${c.trusted==='да'?'good':'warn'}">${LOCK}<span>${c.url}</span></div>
+      <div class="cert">
+        <div class="row"><span>Выдан для</span><span>${c.name}</span></div>
+        <div class="row"><span>Издатель</span><span>${c.issuer}</span></div>
+        <div class="row"><span>Издатель доверенный</span><span>${c.trusted}</span></div>
+        <div class="row"><span>Действует</span><span>${c.from} – ${c.to}</span></div></div>
+      ${answered ? msg + '<button class="primary" data-act="next">Дальше (E)</button>' : `<p class="hint">Встань на плиту с вердиктом на ${DWELL.toFixed(1).replace('.',',')} с или нажми E.${pst.armed ? '' : ' Сначала сойди с плит.'}</p>`}`;
+  };
+  z.doneHTML = () => `<span class="src">Источник: ${src}</span>`;
+  z.drawFlat = (c,t,pal) => {
+    z.pads.forEach(p => {
+      const sel = picked === p, show = answered;
+      let fill = pal.card, stroke = pal.edge;
+      if(show && p.ok){ fill = pal.okBg; stroke = pal.ok; } else if(show && sel){ fill = pal.badBg; stroke = pal.bad; }
+      else if(z.dwellPad === p){ stroke = pal.ac; fill = pal.acBg; }
+      c.globalAlpha = (!show && !pst.armed) ? .55 : 1;
+      plate(c,p.x,p.y,p.w,p.h,{fill,stroke,lw:2});
+      textBlock(c,p.label,p.x,p.y-2,190,13,pal.text,true);
+      c.globalAlpha = 1;
+      if(z.dwellPad === p && !answered){ c.fillStyle = pal.ac; rr(c,p.x-p.w/2+8,p.y+p.h/2-9,(p.w-16)*z.dwellFrac,4,2); c.fill(); }
+    });
+  };
+}
+
+/* ===== Зона 3: мастерская (перенос деталей) ===== */
+function buildPZ(z){
+  const src = 'RFC 5280, разд. 4.1';
+  let msg = '', nPlaced = 0; const placed = {}, wrongS = new Set();
+  const part = id => PARTS.find(p => p.id === id);
+  z.npcName = 'Мастер';
+  z.intro = 'Собери сертификат shop.example.com: перенеси детали в нужные поля. Две детали лишние.';
+  const npc = makeNpc(z,205,120,'Мастер');
+  const order = shuffle(PARTS.map(p => p.id));
+  const rowA = [[-165,20],[-55,20],[55,20],[165,20]], rowB = [[-110,85],[0,85],[110,85]];
+  const isPlaced = id => Object.values(placed).includes(id);
+  const partSt = order.map((id,j) => {
+    const pp = j < 4 ? rowA[j] : rowB[j-4], p = part(id);
+    const st = {x:z.cx+pp[0], y:z.cy+pp[1], w:106, h:46, flat:true,
+      hidden: () => isPlaced(id) || (G.carry && G.carry.id === id),
+      prompt: () => { if(z.done || st.hidden()) return null; if(!z.started) return 'Сначала поговори с «Мастером»'; return G.carry ? 'Руки заняты: поставь деталь в поле или нажми Q' : `E — взять «${p.t}»`; },
+      act: () => { if(!z.started || z.done || st.hidden()) return; if(G.carry){ toast('Руки заняты — поставь деталь в поле или нажми Q'); return; } G.carry = {kind:'part', id, label:p.t}; },
+      draw: (c,t,pal) => { if(st.hidden()) return; plate(c,st.x,st.y,st.w,st.h,{}); textBlock(c,p.t,st.x,st.y,96,11,pal.text); }};
+    return st;
+  });
+  const slotX = [-172,-86,0,86,172];
+  const slotSt = SLOTS.map((s,i) => {
+    const st = {x:z.cx+slotX[i], y:z.cy-85, w:84, h:44, flat:true,
+      prompt: () => { if(z.done || placed[i] || !z.started) return null; return (G.carry && G.carry.kind === 'part') ? `E — поставить «${G.carry.label}» в поле «${s.label}»` : `Поле «${s.label}»: нужна деталь`; },
+      act: () => { if(!z.started || z.done || placed[i]) return; place(i); },
+      draw: (c,t,pal) => {
+        const f = !!placed[i];
+        plate(c,st.x,st.y,st.w,st.h,{fill: f ? pal.okBg : pal.card, stroke: f ? pal.ok : pal.edge, dash: !f, lw:1.6});
+        if(f) textBlock(c,part(placed[i]).t,st.x,st.y,76,10.5,pal.text);
+        const lines = wrapText(c,s.label,92,`600 11px ${FONT}`).length;
+        textBlock(c,s.label,st.x,st.y-st.h/2-6-lines*6.7,92,11,pal.mut,true);
+        if(D().hints && !f){ textBlock(c,s.hint,st.x,st.y,74,9.5,pal.warn); }
+      }};
+    return st;
+  });
+  function place(i){
+    const cr = G.carry;
+    if(!cr || cr.kind !== 'part'){ toast('Сначала возьми деталь со стола'); return; }
+    const p = part(cr.id), ok = SLOTS[i].part === cr.id, st = slotSt[i];
+    G.carry = null;
+    if(ok){
+      placed[i] = cr.id; nPlaced++; if(!wrongS.has(i)) S.sc[2]++;
+      msg = `<div class="fb ok"><b>✓ ${p.t}</b> — поле «${SLOTS[i].label}».</div>`; burstAt(true,st.x,st.y);
+    } else {
+      wrongS.add(i);
+      const why = p.decoy ? `«${p.t}»: ${p.decoy}` : `«${p.t}» относится к полю «${SLOTS[SLOTS.findIndex(x => x.part === cr.id)].label}», а не к «${SLOTS[i].label}».`;
+      msg = `<div class="fb bad"><b>✕ Не подходит.</b> ${why}</div>`; burstAt(false,st.x,st.y);
+      logErr(2, `Мастерская: поле «${SLOTS[i].label}»`, p.t, why, src);
+    }
+    updScore(); z.dirty = true;
+    if(nPlaced === SLOTS.length) finishZone(z);
+  }
+  z.panelBody = () => `<p>Возьми деталь (E), отнеси к полю и нажми E. Q — вернуть деталь на стол. Заполнено ${nPlaced} из ${SLOTS.length}. Две детали лишние.</p>${msg}`;
+  z.doneHTML = () => `${msg}<span class="src">Источник: ${src}</span>`;
+  z.stations = [npc, ...partSt, ...slotSt];
+}
+
+/* ===== Зона 4: башни доверия (печати) ===== */
+function buildCH(z){
+  const src = 'RFC 5280, разд. 3.2 и разд. 6';
+  let msg = '', wrong = 0; const done = new Set(); z.flash = null;
+  z.npcName = 'Архивариус';
+  z.intro = 'Возьми печать у башни, которая подписала, и приложи к башне, чей сертификат подписан.';
+  const npc = makeNpc(z,-210,-120,'Архивариус');
+  const pos = {root:[0,-100], mid:[-130,45], site:[130,45]}, colorOf = {root:'ac', mid:'warn', site:'ok'};
+  const towers = Object.keys(pos).map(id => {
+    const st = {x:z.cx+pos[id][0], y:z.cy+pos[id][1], w:56, h:30, solid:true, id,
+      prompt: () => {
+        if(z.done) return null; if(!z.started) return 'Сначала поговори с «Архивариусом»';
+        const cr = G.carry;
+        if(cr && cr.kind === 'seal') return cr.from === id ? 'E — вернуть печать' : `E — приложить печать «${TOWERS[cr.from]}» к «${TOWERS[id]}»`;
+        return `E — взять печать у «${TOWERS[id]}»`;
+      },
+      act: () => {
+        if(!z.started || z.done) return;
+        const cr = G.carry;
+        if(cr && cr.kind === 'seal'){ G.carry = null; if(cr.from === id){ toast('Печать возвращена'); return; } attempt(cr.from,id); }
+        else if(cr) toast('Руки заняты — нажми Q');
+        else G.carry = {kind:'seal', from:id, label:`печать «${TOWERS[id]}»`};
+      },
+      draw: (c,t,pal) => {
+        const bx = st.x, by = st.y + st.h/2, col = pal[colorOf[id]];
+        c.save(); c.translate(bx,by);
+        c.fillStyle = pal.shadow; ell(c,0,2,36,9); c.fill();
+        c.fillStyle = pal.wall; c.strokeStyle = pal.edge; c.lineWidth = 1.5; c.fillRect(-23,-72,46,72); c.strokeRect(-23,-72,46,72);
+        c.fillStyle = col; c.fillRect(-23,-72,46,9);
+        for(let i=0;i<4;i++){ c.fillStyle = pal.wall; c.fillRect(-23+i*12.4,-80,8,8); c.strokeRect(-23+i*12.4,-80,8,8); }
+        c.fillStyle = pal.edge; rr(c,-7,-27,14,27,7); c.fill();
+        c.fillStyle = pal.warn; c.globalAlpha = .75; c.fillRect(-4,-54,8,12); c.globalAlpha = 1;
+        c.restore();
+        const holding = G.carry && G.carry.kind === 'seal' && G.carry.from === id;
+        pill(c, TOWERS[id], bx, by-96, {color: holding ? pal.ac : pal.text, edge: holding ? pal.ac : pal.edge});
+      }};
+    return st;
+  });
+  function attempt(f,t){
+    const key = f + '>' + t, st = towers.find(x => x.id === t);
+    if(done.has(key)){ msg = '<div class="fb">Эта пара уже соединена.</div>'; z.dirty = true; return; }
+    if(ARROWS.some(a => a[0] === f && a[1] === t)){
+      done.add(key); S.sc[3] = Math.max(0, MAX[3] - wrong);
+      msg = `<div class="fb ok"><b>✓ ${TOWERS[f]} → ${TOWERS[t]}.</b> ${ARROW_OK[key]}</div>`; burstAt(true,st.x,st.y);
+    } else {
+      wrong++; S.sc[3] = Math.max(0, MAX[3] - wrong);
+      const why = arrowWhy(f,t);
+      msg = `<div class="fb bad"><b>✕ Неверная пара.</b> ${why}</div>`; burstAt(false,st.x,st.y); z.flash = {f, t, left:1.3};
+      logErr(3, 'Цепочка доверия: кто кого подписал', `${TOWERS[f]} → ${TOWERS[t]}`, why, src);
+    }
+    updScore(); z.dirty = true;
+    if(done.size === ARROWS.length) finishZone(z);
+  }
+  z.update = dt => { if(z.flash){ z.flash.left -= dt; if(z.flash.left <= 0) z.flash = null; } };
+  z.panelBody = () => `<p>Печать — это подпись. Возьми её у башни, которая подписала (E), и приложи к башне, чей сертификат подписан (E). Нужно соединить 2 пары. Q — вернуть печать. Каждая ошибка: −1 балл из 2.</p>${D().hints ? '<p class="hint">Подсказка: начни с узла, который браузер уже считает доверенным.</p>' : ''}${msg}`;
+  z.doneHTML = () => `${msg}<span class="src">Источник: ${src}</span>`;
+  z.drawFlat = (c,t,pal) => {
+    const A = id => ({x:z.cx+pos[id][0], y:z.cy+pos[id][1]});
+    const arrow = (f,tt,col,dash) => {
+      const a = A(f), b = A(tt), ang = Math.atan2(b.y-a.y, b.x-a.x);
+      const x1 = a.x+Math.cos(ang)*42, y1 = a.y+Math.sin(ang)*32, x2 = b.x-Math.cos(ang)*42, y2 = b.y-Math.sin(ang)*32;
+      c.strokeStyle = col; c.fillStyle = col; c.lineWidth = 4; c.lineCap = 'round'; if(dash) c.setLineDash([8,7]);
+      c.beginPath(); c.moveTo(x1,y1); c.lineTo(x2,y2); c.stroke(); c.setLineDash([]);
+      c.beginPath(); c.moveTo(x2,y2); c.lineTo(x2-Math.cos(ang-.45)*12, y2-Math.sin(ang-.45)*12); c.lineTo(x2-Math.cos(ang+.45)*12, y2-Math.sin(ang+.45)*12); c.closePath(); c.fill();
+      c.lineCap = 'butt';
+    };
+    done.forEach(k => { const p = k.split('>'); arrow(p[0],p[1],pal.ok,false); });
+    if(z.flash) arrow(z.flash.f,z.flash.t,pal.bad,true);
+  };
+  z.stations = [npc, ...towers];
+}
+
+/* ===== Зона 5: библиотека терминов (перенос книг) ===== */
+function buildTM(z){
+  let msg = ''; const doneS = new Set(), bad = new Set();
+  z.npcName = 'Библиотекарь';
+  z.intro = 'Отнеси каждую книгу-термин к табличке с её определением.';
+  const npc = makeNpc(z,0,135,'Библиотекарь');
+  const bx = [-200,-120,-40,40,120,200], boardPos = [[-165,-112],[0,-112],[165,-112],[-165,-27],[0,-27],[165,-27]];
+  const bookOrder = shuffle(PAIRS.map((p,i) => i)), boardOrder = shuffle(PAIRS.map((p,i) => i));
+  const books = bookOrder.map((i,j) => {
+    const st = {x:z.cx+bx[j], y:z.cy+70, w:76, h:40, flat:true, i,
+      hidden: () => doneS.has(i) || (G.carry && G.carry.kind === 'book' && G.carry.i === i),
+      prompt: () => { if(z.done || st.hidden()) return null; if(!z.started) return 'Сначала поговори с «Библиотекарем»'; return G.carry ? 'Руки заняты: отнеси книгу к определению или нажми Q' : `E — взять книгу «${PAIRS[i].t}»`; },
+      act: () => { if(!z.started || z.done || st.hidden()) return; if(G.carry){ toast('Руки заняты — отнеси книгу или нажми Q'); return; } G.carry = {kind:'book', i, label:`книга «${PAIRS[i].t}»`}; },
+      draw: (c,t,pal) => {
+        if(st.hidden()) return;
+        plate(c,st.x,st.y,st.w,st.h,{r:5}); c.fillStyle = pal.ac; c.fillRect(st.x-st.w/2+1,st.y-st.h/2+4,5,st.h-8);
+        textBlock(c,PAIRS[i].t,st.x+3,st.y,62,11,pal.text,true);
+      }};
+    return st;
+  });
+  const boards = boardOrder.map((i,j) => {
+    const st = {x:z.cx+boardPos[j][0], y:z.cy+boardPos[j][1], w:154, h:64, flat:true, i,
+      prompt: () => { if(z.done || doneS.has(i) || !z.started) return null; return (G.carry && G.carry.kind === 'book') ? `E — положить «${PAIRS[G.carry.i].t}» к этому определению` : 'Определение: возьми книгу-термин и принеси сюда'; },
+      act: () => { if(!z.started || z.done || doneS.has(i)) return; attempt(i,st); },
+      draw: (c,t,pal) => {
+        const f = doneS.has(i);
+        plate(c,st.x,st.y,st.w,st.h,{fill: f ? pal.okBg : pal.card, stroke: f ? pal.ok : pal.edge, lw:1.6});
+        textBlock(c,PAIRS[i].d,st.x,st.y,142,11,pal.text);
+        if(f) pill(c, '✓ '+PAIRS[i].t, st.x, st.y-st.h/2-1, {color:pal.ok, edge:pal.ok, px:11});
+      }};
+    return st;
+  });
+  function attempt(d,st){
+    const cr = G.carry;
+    if(!cr || cr.kind !== 'book'){ toast('Сначала возьми книгу-термин'); return; }
+    const t = cr.i; G.carry = null;
+    if(t === d){
+      doneS.add(t); if(!bad.has(t)) S.sc[4]++;
+      msg = `<div class="fb ok"><b>✓ ${PAIRS[t].t}</b> — ${PAIRS[t].d.charAt(0).toLowerCase() + PAIRS[t].d.slice(1)}.<span class="src">${PAIRS[t].src}</span></div>`; burstAt(true,st.x,st.y);
+    } else {
+      bad.add(t);
+      const why = `Определение «${PAIRS[d].d}» описывает «${PAIRS[d].t}», а не «${PAIRS[t].t}».`;
+      msg = `<div class="fb bad"><b>✕ Не то определение.</b> ${why}</div>`; burstAt(false,st.x,st.y);
+      logErr(4, `Определение для «${PAIRS[t].t}»`, PAIRS[d].d, why, PAIRS[t].src);
+    }
+    updScore(); z.dirty = true;
+    if(doneS.size === PAIRS.length) finishZone(z);
+  }
+  z.panelBody = () => `<p>Возьми книгу-термин (E), отнеси к подходящему определению и нажми E. Q — вернуть книгу. Найдено ${doneS.size} из ${PAIRS.length}.</p>${msg}`;
+  z.doneHTML = () => `${msg}`;
+  z.stations = [npc, ...books, ...boards];
+}
+
+/* ===== Зона 6: арена блица (плиты «Верно»/«Неверно») ===== */
+function buildBL(z){
+  const items = shuffle(TF), lim = D().blitz, pst = {armed:false, dwell:0, dp:null};
+  let q = -1, t = 0, answered = false, msg = '', chosen = null;
+  z.npcName = 'Рефери';
+  z.intro = 'Читай утверждение и вставай на плиту «Верно» или «Неверно», пока идёт время.';
+  z.stations = [makeNpc(z,-215,-125,'Рефери')];
+  const padsDef = [{x:z.cx-125, y:z.cy+55, w:210, h:140, label:'ВЕРНО', v:true},{x:z.cx+125, y:z.cy+55, w:210, h:140, label:'НЕВЕРНО', v:false}];
+  z.pads = [];
+  function nextQ(){
+    q++;
+    if(q >= items.length){ z.pads = []; finishZone(z); return; }
+    t = lim; answered = false; chosen = null; msg = ''; pst.dwell = 0; pst.dp = null; z.dwellPad = null; z.pads = padsDef; pst.armed = !padAt(z); z.dirty = true;
+  }
+  z.onStart = () => { q = -1; nextQ(); };
+  function answer(v,pad){
+    answered = true; chosen = pad; z.dwellPad = null;
+    const it = items[q], ok = v === it.a;
+    if(ok) S.sc[5]++; else { penalize(5); logErr(5, it.q, v === null ? 'время вышло' : (v ? 'Верно' : 'Неверно'), `Утверждение ${it.a?'верно':'неверно'}, потому что ${it.why}`, it.src); }
+    const lead = v === null ? '✕ Время вышло.' : ok ? '✓ Верно.' : '✕ Неверно.';
+    msg = `<div class="fb ${ok?'ok':'bad'}"><b>${lead}${(!ok && D().penalty)?' (−1 балл)':''}</b> Утверждение ${it.a?'верно':'неверно'}, потому что ${it.why}<span class="src">Источник: ${it.src}</span></div>`;
+    const ref = pad || padsDef[it.a ? 0 : 1]; burstAt(ok, ref.x, ref.y); updScore(); z.dirty = true;
+  }
+  z.update = (dt,inside) => {
+    if(!z.started || z.done || q < 0 || answered || !inside){ pst.dwell = 0; pst.dp = null; z.dwellPad = null; return; }
+    t -= dt; const tb = $('wtb'); if(tb) tb.style.width = Math.max(0, t/lim*100) + '%';
+    if(t <= 0){ answer(null,null); return; }
+    const pad = padStep(z,pst,dt); if(pad) answer(pad.v,pad);
+  };
+  z.onAction = () => {
+    if(!z.started || z.done || q < 0) return false;
+    if(answered){ nextQ(); return true; }
+    const pad = padAt(z); if(pad && pst.armed){ answer(pad.v,pad); return true; }
+    return false;
+  };
+  z.onPanel = a => { if(a === 'next' && answered) nextQ(); };
+  z.panelBody = () => {
+    if(q < 0 || q >= items.length) return '';
+    return `<p class="mut">Утверждение ${q+1} из ${items.length} · на ответ ${lim} с${D().penalty?' · за ошибку −1 балл':''}. Время идёт, пока ты в зоне.</p>
+      <div class="tbar"><i id="wtb" style="width:${answered ? 0 : Math.max(0,t/lim*100)}%"></i></div>
+      <div class="qstmt">${items[q].q}</div>
+      ${answered ? msg + '<button class="primary" data-act="next">Дальше (E)</button>' : `<p class="hint">Встань на плиту «Верно» или «Неверно» на ${DWELL.toFixed(1).replace('.',',')} с или нажми E.${pst.armed ? '' : ' Сначала сойди с плит.'}</p>`}`;
+  };
+  z.drawFlat = (c,t2,pal) => {
+    z.pads.forEach(p => {
+      const sel = chosen === p, show = answered, right = show && items[q] && p.v === items[q].a;
+      let fill = p.v ? pal.okBg : pal.badBg, stroke = p.v ? pal.ok : pal.bad;
+      c.globalAlpha = (!show && !pst.armed) ? .5 : .92;
+      if(show && right){ fill = pal.okBg; stroke = pal.ok; } else if(show){ fill = pal.card; stroke = pal.edge; }
+      plate(c,p.x,p.y,p.w,p.h,{fill,stroke,lw:3,r:14});
+      c.globalAlpha = 1;
+      c.fillStyle = p.v ? pal.ok : pal.bad; c.font = `700 24px ${FONT}`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(p.label,p.x,p.y-6);
+      if(show && sel && !right){ c.fillStyle = pal.bad; c.font = `600 13px ${FONT}`; c.fillText('твой выбор',p.x,p.y+30); }
+      if(z.dwellPad === p && !answered){ c.fillStyle = pal.ac; rr(c,p.x-p.w/2+12,p.y+p.h/2-14,(p.w-24)*z.dwellFrac,6,3); c.fill(); }
+    });
+  };
+}
+
+/* ===== Зона 7: серверная (рычаги и запуск) ===== */
+function buildSV(z){
+  const sw = CFG.map(c => c.init); let msg = '', launched = false, notes = '';
+  z.npcName = 'Админ';
+  z.intro = 'Начальная конфигурация небезопасна. Переключи рычаги как надо и запусти сервер.';
+  const npc = makeNpc(z,-215,120,'Админ');
+  const pos = [[-165,-98],[0,-98],[165,-98],[-165,-20],[0,-20],[165,-20]];
+  const switches = CFG.map((cf,i) => {
+    const st = {x:z.cx+pos[i][0], y:z.cy+pos[i][1], w:150, h:56, flat:true,
+      prompt: () => (z.done || !z.started) ? null : `E — переключить «${cf.t}» (сейчас: ${sw[i]?'вкл':'выкл'})`,
+      act: () => { if(!z.started || launched) return; sw[i] = !sw[i]; z.dirty = true; },
+      draw: (c,t,pal) => {
+        let stroke = pal.edge, fill = pal.card;
+        if(launched){ const ok = sw[i] === cf.need; stroke = ok ? pal.ok : pal.bad; fill = ok ? pal.okBg : pal.badBg; }
+        plate(c,st.x,st.y,st.w,st.h,{fill,stroke,lw:2});
+        textBlock(c,cf.t,st.x-22,st.y,96,10.5,pal.text);
+        const tx = st.x+st.w/2-32, ty = st.y;
+        c.fillStyle = sw[i] ? pal.ok : pal.mut; rr(c,tx-15,ty-9,30,18,9); c.fill();
+        c.fillStyle = '#fff'; c.beginPath(); c.arc(sw[i] ? tx+6 : tx-6, ty, 6.5, 0, 6.283); c.fill();
+      }};
+    return st;
+  });
+  const wrongCount = () => CFG.filter((cf,i) => sw[i] !== cf.need).length;
+  const launch = {x:z.cx, y:z.cy+85, w:190, h:56, flat:true,
+    prompt: () => (!z.started || launched) ? null : 'E — запустить сервер',
+    act: () => { if(!z.started || launched) return; run(); },
+    draw: (c,t,pal) => {
+      plate(c,launch.x,launch.y,launch.w,launch.h,{fill: launched ? pal.okBg : pal.acBg, stroke: launched ? pal.ok : pal.ac, lw:2.5, r:28});
+      c.fillStyle = launched ? pal.ok : pal.ac; c.font = `700 14px ${FONT}`; c.textAlign = 'center'; c.textBaseline = 'middle';
+      c.fillText(launched ? 'Сервер запущен' : 'ЗАПУСТИТЬ СЕРВЕР', launch.x, launch.y);
+    }};
+  function run(){
+    launched = true; let good = 0;
+    CFG.forEach((cf,i) => {
+      const on = sw[i], ok = on === cf.need;
+      if(ok) good++; else logErr(6, cf.t, on ? 'включено' : 'выключено', `Нужно ${cf.need?'включить':'выключить'}: ${cf.why}`, cf.src);
+    });
+    S.sc[6] = good; updScore();
+    const all = good === CFG.length;
+    msg = `<div class="fb ${all?'ok':'bad'}"><b>${all ? 'Сервер в сети: все настройки верные.' : `Сервер запущен с ошибками: верно ${good} из ${CFG.length}.`}</b></div>`;
+    notes = CFG.map(cf => `<div class="err">${cf.need?'Включить':'Выключить'} «${cf.t}»: ${cf.why}<span class="src">${cf.src}</span></div>`).join('');
+    burstAt(all, launch.x, launch.y); finishZone(z);
+  }
+  z.panelBody = () => `<p>Подходи к рычагам и нажимай E, чтобы переключить. Потом нажми кнопку «Запустить сервер» (E).</p>${D().hints ? `<p class="hint">Подсказка: сейчас неверных настроек — ${wrongCount()}.</p>` : ''}`;
+  z.doneHTML = () => `${msg}<details open><summary>Как должно быть и почему</summary>${notes}</details>`;
+  z.stations = [npc, ...switches, launch];
+}
+
+/* ===== Мир: запуск, цикл, ввод ===== */
+/* ===== Хранитель ключей и книга ===== */
+function makeElder(){
+  const st = {x:ELD.x, y:ELD.y, w:22, h:12, solid:true, npc:true,
+    prompt: () => S.finale ? 'Хранитель ключей: «Спасибо за помощь!»' : 'E — поговорить с «Хранителем ключей»',
+    act: () => {
+      if(!S.intro) say(ELDER.name, ELDER.intro, () => { S.intro = true; });
+      else if(!S.bookRead) say(ELDER.name, S.bookFound ? ELDER.unread : ELDER.lost, null);
+      else if(S.done.every(Boolean)) say(ELDER.name, ELDER.finale, () => { S.finale = true; });
+      else { const o = objective(); say(ELDER.name, ['Ты на верном пути. Следующая цель: ' + o.label.charAt(0).toLowerCase() + o.label.slice(1) + '. Если нужно освежить знания — кнопка «Книга» вверху.'], null); }
+    },
+    draw: (c,t,pal) => {
+      const fx = st.x, fy = st.y + st.h/2;
+      drawPerson(c,fx,fy,{dir:'l', t, seed:9.1, shirt:G.dark ? '#8a6bb0' : '#6b4f93', hair:'#cfcfcf', skin:'#e3b98f', pants:'#4a4f58'});
+      const my = fy - 56 - Math.abs(Math.sin(t*3))*3;
+      c.fillStyle = S.intro ? pal.ac : pal.warn; c.beginPath(); c.arc(fx,my,9,0,6.283); c.fill();
+      c.fillStyle = G.dark ? '#10161a' : '#fff'; c.font = `700 12px ${FONT}`; c.textAlign = 'center'; c.textBaseline = 'middle';
+      c.fillText(S.intro ? '★' : '!', fx, my+.5);
+      if(G.near === st) pill(c, ELDER.name, fx, my-18, {color:pal.ac, edge:pal.ac});
+    }};
+  return st;
+}
+function makeBookSt(){
+  const st = {x:BOOK.x, y:BOOK.y, w:30, h:16, solid:true,
+    prompt: () => S.bookRead ? 'E — перечитать книгу' : S.bookFound ? 'E — продолжить чтение книги' : 'E — поднять книгу',
+    act: () => {
+      if(!S.bookFound){ toast('Ты нашёл(ла) «Книгу о защищённой связи»!'); burstAt(true, st.x, st.y); }
+      openBook();
+    },
+    draw: (c,t,pal) => {
+      const bx = st.x, by = st.y + st.h/2, glow = .5 + .5*Math.sin(t*3);
+      c.save(); c.translate(bx,by);
+      c.fillStyle = pal.shadow; ell(c,0,1,22,6); c.fill();
+      c.fillStyle = pal.trunk; c.fillRect(-12,-12,24,12); ell(c,0,-12,12,5); c.fill();
+      if(!S.bookRead){ c.globalAlpha = .18 + .22*glow; c.fillStyle = pal.warn; ell(c,0,-20,26,16); c.fill(); c.globalAlpha = 1; }
+      c.fillStyle = S.bookRead ? pal.mut : '#b3452f'; c.fillRect(-9,-24,18,13);
+      c.fillStyle = pal.card; c.fillRect(-7,-22,14,9); c.fillStyle = pal.mut; c.fillRect(-.6,-22,1.2,9);
+      c.restore();
+      if(!S.bookRead && !S.bookFound) pill(c, 'Книга?', bx, by-48-glow*3, {color:pal.warn, edge:pal.warn});
+      else if(G.near === st) pill(c, 'Книга о защищённой связи', bx, by-46, {color:pal.ac, edge:pal.ac});
+    }};
+  return st;
+}
+
+function stopWorld(){
+  if(!G) return;
+  G.on = false; cancelAnimationFrame(G.raf);
+  removeEventListener('keydown', G.kd); removeEventListener('keyup', G.ku); removeEventListener('blur', G.bl);
+  if(G.ro) G.ro.disconnect(); else removeEventListener('resize', G.rs);
+  G = null;
+}
+function startWorld(){
+  stopTimers(); toTop();
+  S = {sc:NAMES.map(() => 0), log:[], t0:Date.now(), saved:false, diff, done:NAMES.map(() => false), intro:false, bookFound:false, bookRead:false, bookI:0, finale:false};
+  buildCerts();
+  const coarse = matchMedia('(pointer:coarse)').matches;
+  app.innerHTML = `<div class="panel wide worldp enter">
+    <div class="stage${coarse?' touch':''}" id="stage">
+      <canvas id="wc"></canvas>
+      <div class="whud">
+        <div class="wtop"><button class="link" id="wmenu">← Меню</button><span class="chip">${D().name}</span><span id="wprog">Зоны 0/${NAMES.length}</span><span class="sp"></span><button class="link" id="wbk">Книга</button><button class="link" id="wmapb">Карта (M)</button><span class="score">Баллы <b>0</b> / ${TOTAL}</span><button class="link" id="wfin">Итог</button></div>
+        <div class="wquest" id="wq" hidden></div>
+        <div class="wprompt" id="wp" hidden></div>
+        <div class="wtoast" id="wt" hidden></div>
+        <div class="wdlg" id="wdlg" hidden></div>
+        <div class="wbook" id="wbook" hidden></div>
+        <div class="wtouch"><div class="joy" id="joy"><div class="knob" id="knob"></div></div><button class="wbtn" id="bE" aria-label="Действие">E</button><button class="wbtn q" id="bQ" aria-label="Положить">✕</button></div>
+        <div class="wtut" id="wtut"><div class="wcard"><h2>Город HTTPS</h2>
+          <p>Ты управляешь человечком. Сначала нужно найти книгу с теорией, потом говорить с жителями (у них «!» над головой) и выполнять задания, выбирая правильные ответы действиями.</p><p class="mut">Мини-карта справа вверху показывает цель и маршрут. <b>M</b> — большая карта.</p>
+          <p class="mut"><b>Компьютер:</b> WASD или стрелки — идти, E / Пробел / Enter — действие, Q — положить предмет, Esc — пауза, M — карта.<br><b>Телефон:</b> джойстик слева, кнопка E и ✕ справа.</p>
+          <button class="primary" id="wgo">Поехали</button></div></div>
+        <div class="wpause" id="wpause" hidden><div class="wcard"><h2>Пауза</h2><p class="mut" id="wnote"></p>
+          <button class="primary" id="wres">Продолжить</button><button class="ghost" id="wend">Показать итог</button><button class="ghost" id="wquit">В меню (прогресс пропадёт)</button></div></div>
+      </div></div>
+    <p class="kbhint">WASD / стрелки — идти · E, Пробел или Enter — действие · Q — положить · Esc — пауза</p></div>`;
+  const cv = $('wc'), stage = $('stage'), dark = isDark();
+  G = {on:true, cv, ctx:cv.getContext('2d'), stage, dark, pal:dark ? PALS.dark : PALS.light, p:{x:1000, y:765, dir:'d', ph:0, mv:false}, cam:{x:0, y:0, init:false},
+    keys:new Set(), joy:{x:0, y:0}, carry:null, paused:true, tut:true, pauseUI:false, cur:null, near:null, qmin:false, sp:[], fl:[], zones:[], solids:[],
+    trees:genTrees(), promptTxt:'', toastT:0, t:0, dpr:1, vw:0, vh:0, last:performance.now(), panelDirty:true,
+    dlg:null, book:null, mapBig:false, obj:null, route:null, fuzz:null, topH:44, navT:0, extra:{stations:[]}, mmRect:null,
+    fxOn: sget('fx',true) && !matchMedia('(prefers-reduced-motion: reduce)').matches};
+  G.pat = makePattern(G.pal);
+  const builders = [buildHS, buildCE, buildPZ, buildCH, buildTM, buildBL, buildSV];
+  G.zones = ZDEF.map((d,i) => { const z = Object.assign({i, w:ZW, h:ZH, started:false, done:false, dirty:true, stations:[], pads:[]}, d); builders[i](z); return z; });
+  G.extra.stations.push(makeElder(), makeBookSt());
+  G.trees.forEach(tr => G.solids.push({x:tr.x-7, y:tr.y-8, w:14, h:8}));
+  PONDS.forEach(p => G.solids.push({x:p.x-p.w/2+8, y:p.y-p.h/2+8, w:p.w-16, h:p.h-16}));
+  G.solids.push({x:FOUNT.x-FOUNT.w/2, y:FOUNT.y-FOUNT.h/2, w:FOUNT.w, h:FOUNT.h});
+  const r = rng(99);
+  for(let i=0;i<34;i++) G.fl.push({x:r()*1200, y:r()*800, vx:(r()-.5)*14, vy:(r()-.5)*10, ph:r()*6.283, c:r()<.6?0:1});
+
+  /* размер холста */
+  const size = () => { const b = stage.getBoundingClientRect(); G.vw = Math.max(240, Math.round(b.width)); G.vh = Math.max(240, Math.round(b.height)); G.dpr = Math.min(2, window.devicePixelRatio || 1); cv.width = G.vw*G.dpr; cv.height = G.vh*G.dpr; G.pat = makePattern(G.pal); const tb = document.querySelector('.wtop'); G.topH = tb ? tb.offsetHeight + 8 : 44; $('wq').style.top = (G.topH + 8) + 'px'; };
+  size();
+  if(window.ResizeObserver){ G.ro = new ResizeObserver(size); G.ro.observe(stage); } else { G.rs = size; addEventListener('resize', size); }
+
+  /* ввод */
+  G.kd = e => onKey(e,true); G.ku = e => onKey(e,false); G.bl = () => { if(G) G.keys.clear(); };
+  addEventListener('keydown', G.kd); addEventListener('keyup', G.ku); addEventListener('blur', G.bl);
+  stage.addEventListener('touchstart', () => stage.classList.add('touch'), {once:true, passive:true});
+  const joy = $('joy'), knob = $('knob'); let jid = null;
+  const joyMove = e => { const b = joy.getBoundingClientRect(); let dx = e.clientX-(b.left+b.width/2), dy = e.clientY-(b.top+b.height/2); const m = Math.hypot(dx,dy), R = b.width/2-10; if(m > R){ dx *= R/m; dy *= R/m; } knob.style.transform = `translate(${dx}px,${dy}px)`; G.joy.x = dx/R; G.joy.y = dy/R; };
+  joy.onpointerdown = e => { jid = e.pointerId; try{ joy.setPointerCapture(e.pointerId); }catch(_){} joyMove(e); e.preventDefault(); };
+  joy.onpointermove = e => { if(e.pointerId === jid) joyMove(e); };
+  const jend = e => { if(e.pointerId === jid){ jid = null; G.joy.x = G.joy.y = 0; knob.style.transform = ''; } };
+  joy.onpointerup = jend; joy.onpointercancel = jend;
+  $('bE').onpointerdown = e => { e.preventDefault(); doAction(); };
+  $('bQ').onpointerdown = e => { e.preventDefault(); dropCarry(); };
+  $('wgo').onclick = () => closeTut();
+  $('wbk').onclick = () => { if(G.paused && !G.dlg) return; if(S.bookFound) openBook(); else toast('Книга ещё не найдена. Следуй за меткой на карте'); };
+  $('wmapb').onclick = () => toggleMap();
+  $('wdlg').addEventListener('click', e => { const b = e.target.closest('[data-d]'); if(!b) return; if(b.dataset.d === 'skip') endDlg(); else advDlg(); b.blur(); });
+  $('wbook').addEventListener('click', e => { const b = e.target.closest('[data-b]'); if(!b) return; const a = b.dataset.b; if(a === 'close') closeBook(false); else if(a === 'prev') bookGo(-1); else bookGo(1); b.blur(); });
+  $('wmenu').onclick = () => openPause();
+  $('wfin').onclick = () => { if(S.done.every(Boolean)) result(); else openPause(true); };
+  $('wres').onclick = () => closePause();
+  $('wend').onclick = () => result();
+  $('wquit').onclick = () => menu();
+  $('wq').addEventListener('click', e => {
+    const b = e.target.closest('[data-act]'); if(!b) return;
+    const a = b.dataset.act;
+    if(a === 'min'){ G.qmin = !G.qmin; renderPanel(); }
+    else if(G.cur && G.cur.onPanel) G.cur.onPanel(a);
+    b.blur();
+  });
+  stage.addEventListener('click', e => {
+    const b = e.target.closest('button'); if(b){ b.blur(); return; }
+    if(e.target.closest('.wquest,.wdlg,.wbook,.wtut,.wpause')) return;
+    const r = stage.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top, m = G.mmRect;
+    if(G.mapBig || (m && x >= m.x && x <= m.x+m.w && y >= m.y && y <= m.y+m.h)) toggleMap();
+  });
+  updProg();
+  G.raf = requestAnimationFrame(frame);
+}
+function worldStep(dt){ if(!G) return; if(!G.paused && !G.dlg && !G.book) update(dt); else if(!G.paused){ G.t += dt; if(!G.obj) updNav(); } draw(); }
+function frame(ts){
+  if(!G || !G.on) return;
+  const dt = Math.min(.05, Math.max(0, (ts - G.last)/1000)); G.last = ts;
+  worldStep(dt);
+  if(G) G.raf = requestAnimationFrame(frame);
+}
+function onKey(e,down){
+  if(!G || !G.on) return;
+  const c = e.code;
+  if(G.book){
+    if(!down) return;
+    if(c === 'Escape'){ e.preventDefault(); closeBook(false); }
+    else if(c === 'ArrowRight' || c === 'KeyD' || c === 'KeyE' || c === 'Space' || c === 'Enter'){ e.preventDefault(); if(!e.repeat) bookGo(1); }
+    else if(c === 'ArrowLeft' || c === 'KeyA'){ e.preventDefault(); bookGo(-1); }
+    return;
+  }
+  if(G.dlg && down && c === 'Escape'){ e.preventDefault(); endDlg(); return; }
+  if(c === 'KeyM' && down && !G.tut && !G.pauseUI){ e.preventDefault(); toggleMap(); return; }
+  if(c === 'Escape' && down && G.mapBig){ G.mapBig = false; return; }
+  const mv = {KeyW:'u', ArrowUp:'u', KeyS:'d', ArrowDown:'d', KeyA:'l', ArrowLeft:'l', KeyD:'r', ArrowRight:'r'}[c];
+  if(mv){ if(down) G.keys.add(mv); else G.keys.delete(mv); e.preventDefault(); return; }
+  if(c === 'KeyE' || c === 'Space' || c === 'Enter'){ e.preventDefault(); if(down && !e.repeat) doAction(); return; }
+  if(c === 'KeyQ' || c === 'Backspace'){ if(down){ e.preventDefault(); dropCarry(); } return; }
+  if(c === 'Escape' && down){ if(G.tut) return; if(G.pauseUI) closePause(); else openPause(); }
+}
+function closeTut(){ G.tut = false; $('wtut').hidden = true; G.paused = G.pauseUI; G.last = performance.now(); if(!S.intro) say(ELDER.name, ELDER.intro, () => { S.intro = true; }); }
+function openPause(early){
+  if(G.tut) return;
+  G.pauseUI = true; G.paused = true; G.keys.clear(); G.joy.x = G.joy.y = 0;
+  const left = S.done.filter(x => !x).length;
+  $('wnote').textContent = (S.bookRead ? 'Книга прочитана. ' : 'Книга ещё не прочитана. ') + (left ? `Пройдено зон: ${NAMES.length-left} из ${NAMES.length}. Непройденные зоны дадут 0 баллов.` : 'Все зоны пройдены.');
+  $('wpause').hidden = false;
+}
+function closePause(){ G.pauseUI = false; G.paused = false; $('wpause').hidden = true; G.last = performance.now(); }
+function dropCarry(){ if(!G || G.paused || G.dlg || G.book) return; if(G.carry){ G.carry = null; toast('Положил(а) на место'); } }
+function doAction(){
+  if(!G) return;
+  if(G.tut){ closeTut(); return; }
+  if(G.book){ bookGo(1); return; }
+  if(G.dlg){ advDlg(); return; }
+  if(G.paused) return;
+  const z = G.cur;
+  if(z && z.started && !z.done && z.onAction && z.onAction()) return;
+  const st = G.near; if(st && st.act) st.act();
+}
+function blocked(x,y){
+  const l = x-7, r = x+7, t = y-8, b = y;
+  for(const s of G.solids) if(l < s.x+s.w && r > s.x && t < s.y+s.h && b > s.y) return true;
+  for(const st of allSt()){
+    if(!st.solid) continue;
+    if(l < st.x+st.w/2 && r > st.x-st.w/2 && t < st.y+st.h/2 && b > st.y-st.h/2) return true;
+  }
+  return false;
+}
+function movePlayer(dx,dy){
+  const p = G.p;
+  if(dx && !blocked(p.x+dx, p.y)) p.x += dx;
+  if(dy && !blocked(p.x, p.y+dy)) p.y += dy;
+  p.x = clamp(p.x, 16, WW-16); p.y = clamp(p.y, 40, WH-14);
+}
+function allSt(){ const a = []; for(const z of G.zones) for(const st of z.stations) a.push(st); for(const st of G.extra.stations) a.push(st); return a; }
+function setPrompt(txt){
+  if(txt === G.promptTxt) return; G.promptTxt = txt;
+  const e = $('wp'); if(!e) return; e.textContent = txt; e.hidden = !txt;
+}
+function panelHTML(z){
+  const status = z.done ? '<span class="qs ok">пройдено</span>' : z.started ? '<span class="qs">в процессе</span>' : '<span class="qs">не начато</span>';
+  let body;
+  if(z.done) body = `<div class="fb ok"><b>Зона пройдена.</b> Баллы: ${S.sc[z.i]} / ${MAX[z.i]}.</div>${z.doneHTML ? z.doneHTML() : ''}`;
+  else if(z.started) body = z.panelBody();
+  else body = `<p>${z.intro}</p><p class="mut">${S.bookRead ? `Подойди к «${z.npcName}» и нажми <b>E</b>.` : 'Задание появится после того, как ты найдёшь и прочитаешь книгу.'}</p>`;
+  return `<div class="qh"><b>${z.name}</b>${status}<button data-act="min" class="qm" aria-label="Свернуть">${G.qmin ? '▢' : '—'}</button></div>${G.qmin ? '' : `<div class="qb">${body}</div>`}`;
+}
+function renderPanel(){
+  G.panelDirty = false;
+  const wq = $('wq'); if(!wq) return;
+  if(!G.cur){ wq.hidden = true; return; }
+  wq.hidden = false; wq.innerHTML = panelHTML(G.cur);
+}
+function update(dt){
+  const p = G.p; G.t += dt;
+  let ix = (G.keys.has('r') ? 1 : 0) - (G.keys.has('l') ? 1 : 0) + G.joy.x;
+  let iy = (G.keys.has('d') ? 1 : 0) - (G.keys.has('u') ? 1 : 0) + G.joy.y;
+  const m = Math.hypot(ix,iy);
+  if(m > .08){
+    if(m > 1){ ix /= m; iy /= m; }
+    movePlayer(ix*170*dt, iy*170*dt); p.mv = true; p.ph += dt*11;
+    if(Math.abs(ix) > Math.abs(iy)) p.dir = ix > 0 ? 'r' : 'l'; else p.dir = iy > 0 ? 'd' : 'u';
+  } else p.mv = false;
+  const cz = G.zones.find(z => Math.abs(p.x-z.cx) < ZW/2+6 && Math.abs(p.y-z.cy) < ZH/2+6) || null;
+  if(cz !== G.cur){ G.cur = cz; G.panelDirty = true; }
+  for(const z of G.zones) if(z.update) z.update(dt, z === G.cur);
+  if(G.cur && G.cur.dirty){ G.cur.dirty = false; G.panelDirty = true; }
+  if(G.panelDirty) renderPanel();
+  G.navT -= dt; if(G.navT <= 0 || G.navDirty){ G.navT = .25; updNav(); }
+  /* ближайший предмет */
+  let best = null, bd = 1e9;
+  for(const st of allSt()){
+    if(!st.prompt) continue;
+    const dx = Math.max(Math.abs(p.x-st.x)-st.w/2, 0), dy = Math.max(Math.abs(p.y-st.y)-st.h/2, 0), d = Math.hypot(dx,dy);
+    if(d > 30 || d >= bd) continue;
+    const txt = st.prompt(); if(!txt) continue;
+    bd = d; best = {st, txt};
+  }
+  G.near = best ? best.st : null;
+  const hideP = G.toastT > 0 && G.stage.classList.contains('touch');
+  setPrompt(hideP ? '' : best ? best.txt + (G.carry ? ' · Q — положить' : '') : (G.carry ? `Несёшь: ${G.carry.label} · Q — положить` : ''));
+  if(G.toastT > 0){ G.toastT -= dt; if(G.toastT <= 0){ const t = $('wt'); if(t) t.hidden = true; } }
+  for(let i=G.sp.length-1;i>=0;i--){ const s = G.sp[i]; s.x += s.vx*dt; s.y += s.vy*dt; s.vx *= .96; s.vy = s.vy*.96 + 160*dt; s.l -= dt; if(s.l <= 0) G.sp.splice(i,1); }
+}
+
+/* ===== Отрисовка кадра ===== */
+function draw(){
+  const c = G.ctx, pal = G.pal, vw = G.vw, vh = G.vh, p = G.p, t = G.t;
+  const narrow = vw < 600, minY = narrow ? -170 : 0, py = narrow ? vh*.66 : vh/2 + 30;
+  const tx = clamp(p.x - vw/2, 0, Math.max(0, WW-vw)), ty = clamp(p.y - py, minY, Math.max(minY, WH-vh+(narrow?60:0)));
+  if(!G.cam.init){ G.cam.x = tx; G.cam.y = ty; G.cam.init = true; }
+  G.cam.x += (tx-G.cam.x)*.18; G.cam.y += (ty-G.cam.y)*.18;
+  const camX = Math.round(G.cam.x), camY = Math.round(G.cam.y);
+  const vis = (x,y,w,h) => x+w > camX-60 && x < camX+vw+60 && y+h > camY-110 && y < camY+vh+60;
+  c.setTransform(G.dpr,0,0,G.dpr,0,0);
+  c.fillStyle = pal.ground; c.fillRect(0,0,vw,vh);
+  c.save(); c.translate(-camX,-camY);
+  c.fillStyle = G.pat; c.fillRect(camX,camY,vw,vh);
+  /* дороги и площадь */
+  c.lineJoin = 'round';
+  c.fillStyle = pal.roadEdge; c.strokeStyle = pal.roadEdge; c.lineWidth = 8;
+  for(const r of ROADS){ if(!vis(r[0],r[1],r[2],r[3])) continue; rr(c,r[0],r[1],r[2],r[3],10); c.fill(); c.stroke(); }
+  c.beginPath(); c.arc(HUB.x,HUB.y,HUB.r,0,6.283); c.fill(); c.stroke();
+  c.fillStyle = pal.road;
+  for(const r of ROADS){ if(!vis(r[0],r[1],r[2],r[3])) continue; rr(c,r[0],r[1],r[2],r[3],10); c.fill(); }
+  c.beginPath(); c.arc(HUB.x,HUB.y,HUB.r,0,6.283); c.fill();
+  c.strokeStyle = pal.roadEdge; c.lineWidth = 2; c.setLineDash([8,10]); c.beginPath(); c.arc(HUB.x,HUB.y,HUB.r-28,0,6.283); c.stroke(); c.setLineDash([]);
+  /* пруды */
+  for(const q of PONDS){
+    if(!vis(q.x-q.w/2,q.y-q.h/2,q.w,q.h)) continue;
+    c.fillStyle = pal.roadEdge; ell(c,q.x,q.y,q.w/2+5,q.h/2+5); c.fill();
+    c.fillStyle = pal.water; ell(c,q.x,q.y,q.w/2,q.h/2); c.fill();
+    c.strokeStyle = pal.waterL; c.lineWidth = 1.3;
+    for(let i=0;i<2;i++){ const k = (t*.25 + i*.5) % 1; ell(c,q.x,q.y,q.w/2*(.25+k*.6),q.h/2*(.25+k*.6)); c.globalAlpha = 1-k; c.stroke(); }
+    c.globalAlpha = 1;
+  }
+  /* площадки зон */
+  for(const z of G.zones){
+    if(!vis(z.cx-ZW/2,z.cy-ZH/2,ZW,ZH)) continue;
+    const fl = `hsl(${z.hue} 22% ${G.dark?17:89}%)`, ln = `hsl(${z.hue} 24% ${G.dark?24:80}%)`, br = `hsl(${z.hue} 30% ${G.dark?36:60}%)`;
+    c.fillStyle = fl; rr(c,z.cx-ZW/2,z.cy-ZH/2,ZW,ZH,16); c.fill();
+    c.strokeStyle = ln; c.lineWidth = 1; c.beginPath();
+    for(let x=z.cx-ZW/2+40; x<z.cx+ZW/2; x+=40){ c.moveTo(x,z.cy-ZH/2+6); c.lineTo(x,z.cy+ZH/2-6); }
+    for(let y=z.cy-ZH/2+40; y<z.cy+ZH/2; y+=40){ c.moveTo(z.cx-ZW/2+6,y); c.lineTo(z.cx+ZW/2-6,y); }
+    c.stroke();
+    c.strokeStyle = z.done ? pal.ok : br; c.lineWidth = 3; rr(c,z.cx-ZW/2,z.cy-ZH/2,ZW,ZH,16); c.stroke();
+    if(z.drawFlat) z.drawFlat(c,t,pal);
+    for(const st of z.stations){ if(st.flat){ st.draw(c,t,pal); if(G.near === st) outline(c,st,t,pal); } }
+  }
+  /* предметы с глубиной */
+  const ents = [];
+  for(const tr of G.trees) if(vis(tr.x-30,tr.y-60,60,70)) ents.push({by:tr.y, f:() => drawTree(c,tr,t)});
+  ents.push({by:FOUNT.y+FOUNT.h/2, f:() => drawFountain(c,t)});
+  for(const st of allSt()){
+    if(st.flat || !vis(st.x-60,st.y-110,120,140)) continue;
+    ents.push({by:st.y+st.h/2, f:() => { st.draw(c,t,pal); if(G.near === st && !st.npc) outline(c,st,t,pal); }});
+  }
+  ents.push({by:p.y, f:() => {
+    drawPerson(c,p.x,p.y,{dir:p.dir, ph:p.ph, moving:p.mv, t, shirt:'#2a7f8f', hair:'#3a2f2a'});
+    if(G.carry) pill(c, G.carry.label, p.x, p.y-62, {bg:pal.acBg, edge:pal.ac, color:pal.text});
+  }});
+  ents.sort((a,b) => a.by-b.by).forEach(e => e.f());
+  /* подписи зон */
+  for(const z of G.zones){
+    if(!vis(z.cx-ZW/2,z.cy-ZH/2-30,ZW,40)) continue;
+    pill(c, z.name + (z.done ? ' ✓' : ''), z.cx, z.cy-ZH/2-14, {color: z.done ? pal.ok : pal.text, edge: z.done ? pal.ok : pal.edge, px:13});
+  }
+  pill(c,'Центр города',HUB.x,HUB.y+HUB.r-34,{px:12,alpha:.8});
+  drawNav(c,t,pal);
+  /* вспышки */
+  for(const s of G.sp){ c.globalAlpha = Math.min(1, s.l*2); c.fillStyle = s.c; c.beginPath(); c.arc(s.x,s.y,s.r,0,6.283); c.fill(); }
+  c.globalAlpha = 1;
+  c.restore();
+  /* светлячки (экранные) */
+  if(G.fxOn){
+    for(const f of G.fl){
+      f.x += f.vx*.016; f.y += f.vy*.016; f.ph += .02;
+      if(f.x < -5) f.x = vw+5; else if(f.x > vw+5) f.x = -5; if(f.y < -5) f.y = vh+5; else if(f.y > vh+5) f.y = -5;
+      c.globalAlpha = .35 + .35*Math.sin(f.ph); c.fillStyle = f.c ? pal.warn : pal.ac;
+      c.beginPath(); c.arc(f.x,f.y,2.4,0,6.283); c.fill();
+    }
+    c.globalAlpha = 1;
+  }
+  miniMap(c,pal,vw,vh);
+}
+function outline(c,st,t,pal){
+  c.save(); c.strokeStyle = pal.ac; c.lineWidth = 2; c.setLineDash([6,5]); c.lineDashOffset = -t*18;
+  rr(c,st.x-st.w/2-5,st.y-st.h/2-5,st.w+10,st.h+10,9); c.stroke(); c.restore();
+}
+/* --- Итог одиночной игры --- */
+function result(){
+  stopTimers(); toTop();
+  const t = total(), pct = t / TOTAL, sec = Math.round((Date.now()-S.t0)/1000);
+  const rank = pct>=0.9 ? 'Архитектор безопасности' : pct>=0.7 ? 'Инженер по безопасности' : pct>=0.5 ? 'Стажёр' : 'Новичок';
+  if(!S.saved){
+    S.saved = true;
+    const h = sget('hist',[]);
+    h.unshift({t:'solo', d:Date.now(), diff:S.diff, pts:t, tot:TOTAL, sec});
+    sset('hist', h.slice(0,50));
+  }
+  const badges = [
+    [S.sc[0]===MAX[0], 'Рукопожатие без ошибок'],
+    [S.sc[1]===MAX[1], 'Острый глаз'],
+    [S.sc[2]===MAX[2], 'Сборщик сертификатов'],
+    [S.sc[3]===MAX[3], 'Мастер цепочек'],
+    [S.sc[4]===MAX[4], 'Знаток терминов'],
+    [S.sc[5]>=7, 'Быстрый ум'],
+    [S.sc[6]===MAX[6], 'Администратор'],
+    [S.diff==='hard' && pct>=0.7, 'Сложный уровень пройден'],
+    [S.bookRead, 'Начитанный'],
+    [t===TOTAL, 'Безупречно']
+  ];
+  const rows = NAMES.map((nm,i)=>`<div class="row2"><span class="n">${nm}</span><span class="b"><i style="width:${S.sc[i]/MAX[i]*100}%"></i></span><span class="v">${S.sc[i]}/${MAX[i]}</span></div>`).join('');
+  const errs = S.log.length
+    ? `<details><summary>Разбор ошибок (${S.log.length})</summary>${S.log.map(e=>`<div class="err"><b>${NAMES[e.scene]}</b>: ${e.q}<br>Твой ответ: ${e.pick}<br>${e.why}<span class="src">Источник: ${e.src}</span></div>`).join('')}</details>`
+    : `<div class="fb ok">Ошибок нет, разбор не нужен.</div>`;
+  render(`
+    <div class="gh"><button class="link" id="quit">← Меню</button><span class="chip">${DIFFS[S.diff].name}</span><span class="score">${fmtSec(sec)}</span></div>
+    <div class="steps" style="grid-template-columns:repeat(${NAMES.length},1fr)">${NAMES.map(()=>'<i class="done"></i>').join('')}</div>
+    <div class="cols"><div>
+      <div class="label">Итог</div>
+      <div class="big">${t} / ${TOTAL}</div>
+      <div class="rank">${rank}</div>
+      <p class="mut">${pct>=.9 ? 'Город HTTPS защищён надёжно: почти всё сделано без ошибок.' : pct>=.7 ? 'Город работает, остались мелкие недочёты — загляни в разбор ошибок.' : pct>=.5 ? 'Основа есть, но часть защиты держится на честном слове: перечитай справочник.' : 'Защита в городе пока дырявая: перечитай книгу в справочнике и попробуй ещё раз.'}</p>
+      <h3>По сценам</h3>${rows}</div>
+    <div><h3>Значки</h3><div>${badges.map(b=>`<span class="badge ${b[0]?'':'off'}">${b[1]}</span>`).join('')}</div>
+      ${errs}</div></div>
+    <button class="primary" id="again">Сыграть снова</button>
+    <button class="ghost" id="tores">Результаты</button>`, {wide:true, anim:true});
+  $('again').onclick = startSolo;
+  $('tores').onclick = results;
+  fx(pct >= 0.5);
+}
+
+/* ===== Дуэль ===== */
+const QUIZ = [
+  {title:'Какой порт используется по умолчанию для URL со схемой https://?', src:'RFC 9110, разд. 4.2.2',
+   opts:[
+    {t:'80', ok:false, why:'80 — порт по умолчанию для http, а не для https.'},
+    {t:'443', ok:true, why:'для схемы https по умолчанию используется TCP-порт 443.'},
+    {t:'22', ok:false, why:'22 — порт SSH, к HTTPS он не относится.'},
+    {t:'8080', ok:false, why:'8080 — лишь частый альтернативный порт http-серверов, а не порт по умолчанию для https.'}]},
+  {title:'Что подтверждает подпись центра сертификации (ЦС) в сертификате X.509?', src:'RFC 5280',
+   opts:[
+    {t:'Что на сайте нет вирусов', ok:false, why:'ЦС не проверяет содержимое сайта, сертификат лишь связывает имя и ключ.'},
+    {t:'Привязку имени владельца к его открытому ключу', ok:true, why:'именно эту связку имени и открытого ключа заверяет подпись ЦС.'},
+    {t:'Что трафик сжимается', ok:false, why:'сжатие данных не имеет отношения к сертификату.'},
+    {t:'Что пароль пользователя верен', ok:false, why:'пароли проверяет сам сайт, сертификат о них ничего не говорит.'}]},
+  {title:'Какой статус у SSL 3.0 согласно RFC 7568?', src:'RFC 7568',
+   opts:[
+    {t:'Рекомендован как основной протокол', ok:false, why:'RFC 7568 как раз запрещает его использование из-за известных уязвимостей.'},
+    {t:'Использовать SSL 3.0 нельзя', ok:true, why:'RFC 7568 объявляет SSL 3.0 устаревшим: его не следует использовать.'},
+    {t:'Входит в состав TLS 1.3', ok:false, why:'TLS 1.3 (RFC 8446) — самостоятельный протокол, SSL 3.0 в него не входит.'},
+    {t:'Обязателен для работы HTTPS', ok:false, why:'HTTPS работает поверх TLS, SSL 3.0 для этого не нужен.'}]},
+  {title:'Что делает заголовок Strict-Transport-Security (HSTS)?', src:'RFC 6797, разд. 6.1',
+   opts:[
+    {t:'Шифрует тело ответа', ok:false, why:'шифрованием занимается TLS, а заголовок HSTS только передаёт политику.'},
+    {t:'Требует от браузера обращаться к сайту только по HTTPS в течение max-age', ok:true, why:'браузер запоминает политику на срок max-age и не использует http для этого сайта.'},
+    {t:'Выдаёт сертификат сайту', ok:false, why:'сертификаты выдаёт ЦС, а не HTTP-заголовок.'},
+    {t:'Меняет порт сервера на 443', ok:false, why:'HSTS не меняет порты, он влияет на выбор схемы http/https в браузере.'}]},
+  {title:'Чем защищаются данные после завершения рукопожатия TLS?', src:'RFC 8446, разд. 1',
+   opts:[
+    {t:'Закрытым ключом ЦС', ok:false, why:'закрытый ключ ЦС служит только для подписи сертификатов и сайтам не передаётся.'},
+    {t:'Паролем пользователя', ok:false, why:'пароль относится к прикладному уровню и в защите канала не участвует.'},
+    {t:'Симметричными ключами, выработанными при рукопожатии', ok:true, why:'рукопожатие вырабатывает общие ключи, и по ним защищаются данные приложения.'},
+    {t:'Самим сертификатом', ok:false, why:'сертификат публичен и ключом шифрования трафика не является.'}]}
+];
+const DUEL_POOL = QUIZ.map(q => ({...q, fixed:false})).concat(TF.map(t => {
+  const why = `Утверждение ${t.a?'верно':'неверно'}, потому что ${t.why}`;
+  return {title:`Верно ли: ${t.q}`, src:t.src, fixed:true, opts:[{t:'Верно', ok:t.a, why}, {t:'Неверно', ok:!t.a, why}]};
+}));
+const DUEL_Q = 10;
+
+function duelSetup(names){
+  stopTimers(); toTop();
+  const nm = names || sget('names',['','']);
+  render(`<div class="gh"><button class="link" id="back">← Меню</button><span class="chip">${D().name}</span></div>
+    <div class="label">Режим</div><h2>Дуэль на время</h2>
+    <p class="mut">Два игрока по очереди отвечают на одни и те же ${DUEL_Q} вопросов на одном устройстве. На каждый вопрос — ${D().duel} с. Побеждает тот, у кого больше баллов; при равенстве — кто ответил быстрее.</p>
+    <p class="mut">Правильные ответы во время хода не показываются, разбор будет в конце. Отвечать можно клавишами 1–4.</p>
+    <label class="label" for="n1" style="display:block">Игрок 1</label><input type="text" id="n1" maxlength="16" placeholder="Игрок 1" value="${esc(nm[0]||'')}">
+    <label class="label" for="n2" style="display:block">Игрок 2</label><input type="text" id="n2" maxlength="16" placeholder="Игрок 2" value="${esc(nm[1]||'')}">
+    <button class="primary" id="start">Начать дуэль</button>`, {anim:true});
+  $('back').onclick = menu;
+  $('start').onclick = () => {
+    let a = ($('n1').value.trim() || 'Игрок 1').slice(0,16), b = ($('n2').value.trim() || 'Игрок 2').slice(0,16);
+    if(a === b) b = (b.slice(0,13) + ' (2)');
+    sset('names',[$('n1').value.trim(), $('n2').value.trim()]);
+    DU = {names:[a,b], set:shuffle(DUEL_POOL).slice(0,DUEL_Q), res:[null,null], diff, saved:false};
+    duelReady(0);
+  };
+}
+function duelReady(p){
+  stopTimers(); toTop();
+  render(`<div class="gh"><button class="link" id="quit">← Меню</button><span class="chip">Дуэль · ${DIFFS[DU.diff].name}</span></div>
+    <div class="label">Ход ${p+1} из 2</div>
+    <h2>${esc(DU.names[p])}, ваш ход</h2>
+    <p class="mut">${DUEL_Q} вопросов, по ${DIFFS[DU.diff].duel} с на каждый. Соперник пусть отвернётся. Время пойдёт сразу после нажатия.</p>
+    <button class="primary" id="go">Я готов</button>`, {anim:true});
+  $('go').onclick = () => duelPlay(p);
+}
+function duelPlay(p){
+  toTop();
+  const lim = DIFFS[DU.diff].duel * 1000;
+  const qs = shuffle(DU.set).map(q => ({base:q, title:q.title, opts: q.fixed ? q.opts : shuffle(q.opts)}));
+  const rec = [];
+  let i = 0;
+  function draw(){
+    stopTimers();
+    const q = qs[i];
+    render(`<div class="gh"><button class="link" id="quit">← Меню</button><span class="chip">Дуэль</span><span class="score"><b>${esc(DU.names[p])}</b></span></div>
+      <div class="steps" style="grid-template-columns:repeat(${qs.length},1fr)">${qs.map((_,k)=>`<i class="${k<i?'done':k===i?'cur':''}"></i>`).join('')}</div>
+      <div class="label">Вопрос ${i+1} из ${qs.length}</div>
+      <div class="tbar"><i id="tb"></i></div>
+      <h2>${q.title}</h2>
+      <div class="opts kb ${q.opts.length===2?'two':''}">${q.opts.map((o,k)=>`<button data-k="${k}">${o.t}</button>`).join('')}</div>`, {kb:true});
+    const t0 = performance.now();
+    app.querySelectorAll('.opts button').forEach(b => b.onclick = () => finish(+b.dataset.k, Math.min(lim, performance.now()-t0), b));
+    tick = setInterval(() => {
+      const f = 1 - (performance.now()-t0)/lim;
+      const tb = $('tb'); if(tb) tb.style.width = Math.max(0,f*100) + '%';
+      if(f <= 0) finish(null, lim, null);
+    }, 100);
+  }
+  function finish(k, ms, btn){
+    stopTimers();
+    const q = qs[i];
+    rec.push({base:q.base, pick: k===null ? null : q.opts[k], ok: k!==null && q.opts[k].ok, ms});
+    app.querySelectorAll('.opts button').forEach(b => b.disabled = true);
+    if(btn) btn.classList.add('sel');
+    tmo = setTimeout(() => { i++; i < qs.length ? draw() : end(); }, 350);
+  }
+  function end(){
+    DU.res[p] = {rec, pts: rec.filter(r=>r.ok).length, ms: rec.reduce((a,r)=>a+r.ms,0)};
+    p === 0 ? duelHandoff() : duelResult();
+  }
+  draw();
+}
+function duelHandoff(){
+  stopTimers(); toTop();
+  render(`<div class="gh"><button class="link" id="quit">← Меню</button><span class="chip">Дуэль</span></div>
+    <div class="label">Ход завершён</div>
+    <h2>${esc(DU.names[0])} закончил(а)</h2>
+    <p class="mut">Результат скрыт до конца дуэли. Передайте устройство: ${esc(DU.names[1])}.</p>
+    <button class="primary" id="go">Передать ход</button>`, {anim:true});
+  $('go').onclick = () => duelReady(1);
+}
+function duelResult(){
+  stopTimers(); toTop();
+  const [a,b] = DU.res, [na,nb] = DU.names;
+  let w = -1;
+  if(a.pts !== b.pts) w = a.pts > b.pts ? 0 : 1;
+  else if(Math.round(a.ms) !== Math.round(b.ms)) w = a.ms < b.ms ? 0 : 1;
+  const reason = w === -1 ? 'Баллы и время совпали: ничья.' : (a.pts !== b.pts ? 'Победа по баллам.' : 'Баллы равны, победа по времени.');
+  if(!DU.saved){
+    DU.saved = true;
+    const h = sget('hist',[]);
+    h.unshift({t:'duel', d:Date.now(), diff:DU.diff, n:DU.names, p:[a.pts,b.pts], ms:[Math.round(a.ms),Math.round(b.ms)], w});
+    sset('hist', h.slice(0,50));
+  }
+  const cell = r => `<td class="c ${r.ok?'y':'n'}">${r.ok?'✓':'✕'} ${(r.ms/1000).toFixed(1)}</td>`;
+  const rowsT = DU.set.map(q => {
+    const ra = a.rec.find(r => r.base === q), rb = b.rec.find(r => r.base === q);
+    return `<tr><td>${q.title.length>56 ? esc(q.title.slice(0,55))+'…' : q.title}</td>${cell(ra)}${cell(rb)}</tr>`;
+  }).join('');
+  const review = (r, name) => {
+    const bad = r.rec.filter(x => !x.ok);
+    if(!bad.length) return `<details><summary>${esc(name)}: ошибок нет</summary></details>`;
+    return `<details><summary>${esc(name)}: разбор ошибок (${bad.length})</summary>${bad.map(x => {
+      const right = x.base.opts.find(o => o.ok);
+      const own = x.pick && x.pick.why !== right.why ? `Это не так: ${x.pick.why}<br>` : '';
+      return `<div class="err"><b>${x.base.title}</b><br>Ответ: ${x.pick ? x.pick.t : 'время вышло'}<br>${own}Правильно: ${right.t}. ${cap(right.why)}<span class="src">Источник: ${x.base.src}</span></div>`;
+    }).join('')}</details>`;
+  };
+  render(`<div class="gh"><button class="link" id="quit">← Меню</button><span class="chip">Дуэль · ${DIFFS[DU.diff].name}</span></div>
+    <div class="label">Итог дуэли</div>
+    <h2>${w===-1 ? 'Ничья' : 'Победил(а) ' + esc(DU.names[w])}</h2>
+    <p class="mut">${reason}</p>
+    <div class="vs">
+      <div class="p ${w===0?'win':''}"><span>${esc(na)}</span><b>${a.pts}</b><span>${fmtMs(a.ms)}</span></div>
+      <div class="x">vs</div>
+      <div class="p ${w===1?'win':''}"><span>${esc(nb)}</span><b>${b.pts}</b><span>${fmtMs(b.ms)}</span></div>
+    </div>
+    <h3>По вопросам</h3>
+    <table><tr><th>Вопрос</th><th class="c">${esc(na.slice(0,8))}</th><th class="c">${esc(nb.slice(0,8))}</th></tr>${rowsT}</table>
+    ${review(a, na)}${review(b, nb)}
+    <button class="primary" id="re">Реванш</button>
+    <button class="ghost" id="tores">Результаты</button>`, {anim:true});
+  $('re').onclick = () => duelSetup(DU.names);
+  $('tores').onclick = results;
+  fx(true);
+}
+
+/* ===== Результаты ===== */
+function results(){
+  stopTimers(); toTop();
+  const h = sget('hist',[]);
+  const solo = h.filter(x => x.t === 'solo'), duels = h.filter(x => x.t === 'duel');
+  const ratio = x => x.pts / (x.tot || 33);
+  const best = k => {
+    const r = solo.filter(x => x.diff === k);
+    if(!r.length) return null;
+    return r.reduce((m,x) => (ratio(x) > ratio(m) || (ratio(x) === ratio(m) && x.sec < m.sec)) ? x : m);
+  };
+  const bests = Object.keys(DIFFS).map(k => {
+    const b = best(k);
+    return `<tr><td>${DIFFS[k].name}</td><td class="c">${b ? b.pts + ' / ' + (b.tot||33) : '—'}</td><td class="c">${b ? fmtSec(b.sec) : '—'}</td></tr>`;
+  }).join('');
+  const list = h.slice(0,20).map(x => x.t === 'solo'
+    ? `<div class="hist"><span>Приключение · ${DIFFS[x.diff] ? DIFFS[x.diff].name : x.diff}<br><span class="mut">${fmtDate(x.d)}</span></span><span class="r">${x.pts}/${x.tot||33}<br>${fmtSec(x.sec)}</span></div>`
+    : `<div class="hist"><span>Дуэль · ${DIFFS[x.diff] ? DIFFS[x.diff].name : x.diff}<br><span class="mut">${esc(x.n[0])} ${x.p[0]} : ${x.p[1]} ${esc(x.n[1])}</span><br><span class="mut">${fmtDate(x.d)}</span></span><span class="r">${x.w===-1?'ничья':'победа:<br>'+esc(x.n[x.w])}</span></div>`
+  ).join('');
+  render(`<div class="gh"><button class="link" id="back">← Меню</button><span class="chip">Результаты</span></div>
+    <h2>Результаты</h2>
+    <div class="stats">
+      <div class="stat"><b>${solo.length}</b><span>приключений</span></div>
+      <div class="stat"><b>${duels.length}</b><span>дуэлей</span></div>
+      <div class="stat"><b>${solo.length ? Math.round(Math.max(...solo.map(ratio))*100)+'%' : '—'}</b><span>лучший результат</span></div>
+    </div>
+    <div class="cols"><div>
+      <h3>Рекорды по сложности</h3>
+      <table><tr><th>Сложность</th><th class="c">Баллы</th><th class="c">Время</th></tr>${bests}</table></div>
+    <div><h3>История</h3>
+      ${list || '<p class="mut">Пока пусто. Пройдите приключение или сыграйте дуэль.</p>'}</div></div>
+    ${h.length ? '<button class="ghost" id="clr">Очистить историю</button>' : ''}`, {wide:true, anim:true});
+  $('back').onclick = menu;
+  const c = $('clr');
+  if(c){
+    let armed = false;
+    c.onclick = () => { if(!armed){ armed = true; c.textContent = 'Нажмите ещё раз, чтобы удалить всё'; } else { sset('hist',[]); results(); } };
+  }
+}
+
+addEventListener('resize', () => { if(relayout) relayout(); });
+menu();
+</script>
+</body>
+</html>
