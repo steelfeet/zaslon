@@ -1,6 +1,9 @@
 ﻿
 
 
+"Термин", фацйл контекста для проекта
+v.0.1.2.11 [termin] ✅ DONE
+
 context_review.md, prompt_review.md - отдельный контекст для автоматической проверки
 v.0.1.2.10 [context_review.md] ✅ DONE
 
