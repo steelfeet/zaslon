@@ -1,0 +1,1876 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PDN LAB — 3D-квест и блокнот исследователя ПДн</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script type="module" id="mpFaceLandmarkerLoader">
+import { FaceLandmarker, FilesetResolver } from "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/+esm";
+window.__MP_VISION__ = { FaceLandmarker, FilesetResolver };
+window.dispatchEvent(new Event("mp-vision-ready"));
+</script>
+<style>
+:root{
+ --paper:#ece3cc;
+ --card:#f6efdc;
+ --ink:#2b2118;
+ --brick:#9c3a2b;
+ --olive:#5b6130;
+ --blue:#6f8a96;
+ --soft:#e3d6b7;
+}
+*{box-sizing:border-box}
+body{
+ margin:0;
+ background:var(--paper);
+ color:var(--ink);
+ font:18px/1.5 Georgia,"Times New Roman",serif;
+ background-image:
+  repeating-linear-gradient(0deg,rgba(90,70,40,.045) 0 1px,transparent 1px 4px),
+  radial-gradient(circle at 15% 10%,rgba(156,58,43,.06),transparent 36%),
+  radial-gradient(circle at 85% 85%,rgba(91,97,48,.06),transparent 42%);
+ overflow-x:hidden;
+}
+.mono{font-family:"Courier New",monospace}
+header{
+ border-bottom:4px double var(--ink);
+ padding:12px 18px;
+ display:flex;
+ flex-wrap:wrap;
+ gap:10px;
+ align-items:center;
+ justify-content:space-between;
+ background:var(--card);
+ position:sticky;
+ top:0;
+ z-index:40;
+}
+.logo{font:bold 25px "Courier New",monospace;letter-spacing:2px}
+.logo b{color:var(--brick)}
+nav{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+nav button{
+ font:bold 14px "Courier New",monospace;
+ background:transparent;
+ color:var(--ink);
+ border:2px solid var(--ink);
+ padding:6px 11px;
+ cursor:pointer;
+ border-radius:6px 15px 6px 15px;
+ transition:all .2s ease;
+}
+nav button:hover{transform:translateY(-2px);background:rgba(43,33,24,.07)}
+nav button.on{background:var(--ink);color:var(--card);border-radius:18px 6px 18px 6px}
+main{max-width:1240px;margin:0 auto;padding:20px 16px 72px}
+.stage-view{display:none}
+.stage-view.on{display:block;animation:viewEnter .24s ease-out}
+@keyframes viewEnter{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+h1{font:bold clamp(36px,7vw,66px)/1.02 "Courier New",monospace;margin:6px 0 10px}
+h2{font:bold 26px "Courier New",monospace;border-bottom:3px solid var(--brick);padding-bottom:6px;margin:16px 0 12px}
+h3{font:bold 20px "Courier New",monospace;margin:14px 0 8px}
+.stamp{
+ display:inline-block;
+ border:3px solid var(--brick);
+ color:var(--brick);
+ padding:2px 10px;
+ font:bold 13px "Courier New",monospace;
+ transform:rotate(-2.5deg);
+ background:rgba(246,239,220,.9);
+ border-radius:5px 15px 5px 15px;
+}
+.stamp.ok{border-color:var(--olive);color:var(--olive)}
+.btn{
+ font:bold 15px "Courier New",monospace;
+ background:var(--brick);
+ color:var(--card);
+ border:2px solid var(--ink);
+ padding:10px 16px;
+ cursor:pointer;
+ box-shadow:4px 4px 0 var(--ink);
+ border-radius:6px 16px 6px 16px;
+ transition:all .18s ease;
+}
+.btn:hover{transform:translate(-1px,-2px);box-shadow:5px 6px 0 var(--ink)}
+.btn:active{transform:translate(2px,3px);box-shadow:1px 1px 0 var(--ink)}
+.btn.alt{background:var(--olive)}
+.btn.blue{background:var(--blue)}
+.btn.sec{background:var(--card);color:var(--ink)}
+.btn.sm{padding:6px 12px;font-size:13px;box-shadow:2px 2px 0 var(--ink)}
+.btn:disabled{opacity:.5;cursor:not-allowed;transform:none}
+.paper{
+ background:var(--card);
+ border:2px solid var(--ink);
+ padding:16px;
+ margin:14px 0;
+ box-shadow:3px 3px 0 rgba(43,33,24,.12);
+ border-radius:6px 16px 6px 16px;
+}
+.note{
+ border-left:6px solid var(--blue);
+ padding:10px 14px;
+ background:rgba(111,138,150,.15);
+ font-size:15px;
+ margin:10px 0;
+ border-radius:0 10px 10px 0;
+}
+.okbox{
+ border-left:6px solid var(--olive);
+ background:rgba(91,97,48,.15);
+ padding:12px 15px;
+ font-size:15px;
+ margin:10px 0;
+ border-radius:0 10px 10px 0;
+}
+.tag{
+ display:inline-block;
+ font:bold 11px "Courier New",monospace;
+ background:var(--soft);
+ border:1px solid var(--ink);
+ padding:2px 8px;
+ border-radius:4px 11px 4px 11px;
+ margin-bottom:6px;
+}
+.tab{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0;align-items:center}
+.host-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px;margin:10px 0}
+.host-card-btn{
+ display:flex;align-items:center;gap:12px;background:var(--card);border:2px solid var(--ink);
+ padding:10px 14px;cursor:pointer;text-align:left;font:bold 16px "Courier New",monospace;
+ color:var(--ink);border-radius:8px 20px 8px 20px;transition:all .2s ease;
+}
+.host-card-btn:hover{transform:translateY(-2px);background:#efe3c5}
+.host-card-btn.on{background:var(--olive);color:var(--card);box-shadow:4px 4px 0 var(--ink)}
+.av-box{width:68px;height:68px;flex:0 0 68px;border:2px solid var(--ink);border-radius:8px;overflow:hidden;background:#efe3c6}
+.av-box svg{width:100%;height:100%;display:block}
+@keyframes shockShake{
+ 0%,100%{transform:translate(0,0) rotate(0deg)}
+ 25%{transform:translate(-5px,3px) rotate(-3deg)}
+ 50%{transform:translate(5px,-3px) rotate(3deg)}
+ 75%{transform:translate(-4px,-2px) rotate(-2deg)}
+}
+.shock-anim{animation:shockShake .65s ease-in-out infinite}
+.leak-banner{border:3px solid var(--brick);background:#fae4de;padding:16px;border-radius:10px 20px 10px 20px;margin:12px 0}
+.rewind-overlay{
+ position:fixed;inset:0;background:rgba(43,33,24,.88);color:#f6efdc;z-index:100;
+ display:none;flex-direction:column;align-items:center;justify-content:center;gap:14px;font-family:"Courier New",monospace;
+}
+.rewind-overlay.active{display:flex}
+.form-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}
+input[type="text"]{
+ font:15px "Courier New",monospace;padding:8px 10px;background:#fbf6e8;color:var(--ink);
+ border:2px solid var(--ink);width:100%;border-radius:6px 12px 6px 12px;
+}
+label.fld{display:block;font-weight:bold;font-size:15px;margin-bottom:4px}
+.media-box{border:2px dashed var(--ink);background:#fbf6e8;border-radius:8px 16px 8px 16px;padding:12px;margin-top:6px}
+.photo-thumb{width:112px;height:112px;object-fit:cover;border:2px solid var(--ink);border-radius:8px;display:block;background:#e6d8b8}
+.cam-live-wrap{
+ position:relative;
+ display:none;
+ width:100%;
+ max-width:260px;
+ border:2px solid var(--ink);
+ border-radius:8px;
+ overflow:hidden;
+ background:#1d1610;
+ margin-bottom:8px;
+}
+.cam-live-wrap video{display:block;width:100%;height:auto}
+.cam-live-wrap canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.spec-canvas{
+ width:100%;
+ height:86px;
+ display:block;
+ border:2px solid var(--ink);
+ border-radius:6px;
+ background:#231b14;
+ margin:6px 0;
+}
+.bio-params{
+ margin-top:8px;
+ padding:8px 10px;
+ background:rgba(227,214,183,.45);
+ border:1.5px solid var(--ink);
+ border-radius:6px;
+ font-family:"Courier New",monospace;
+ font-size:12px;
+ line-height:1.45;
+}
+.modal-backdrop{position:fixed;inset:0;background:rgba(43,33,24,.62);z-index:70;display:none;align-items:center;justify-content:center;padding:16px}
+.modal-backdrop.open{display:flex}
+.modal-card{max-width:560px;width:100%;background:var(--card);border:3px solid var(--ink);border-radius:10px 22px 10px 22px;padding:18px;box-shadow:6px 6px 0 var(--ink)}
+
+.quest-layout{display:grid;grid-template-columns:minmax(0,1fr) 295px;gap:14px;align-items:start}
+@media(max-width:960px){.quest-layout{grid-template-columns:1fr}}
+.notebook-panel{
+ background:#fbf6e8;border:2px solid var(--ink);border-radius:6px 18px 6px 18px;padding:14px;
+ box-shadow:4px 4px 0 rgba(43,33,24,.15);position:sticky;top:76px;
+ background-image:repeating-linear-gradient(0deg,transparent 0 27px,rgba(111,138,150,.22) 27px 28px);
+}
+.notebook-entry{
+ background:rgba(246,239,220,.94);border-left:4px solid var(--olive);padding:8px 10px;margin:8px 0;
+ font-size:13.5px;border-radius:0 8px 8px 0;animation:viewEnter .3s ease-out;
+}
+.notebook-entry b{color:var(--brick);font-family:"Courier New",monospace;font-size:12px;display:block;margin-bottom:2px}
+.game-steps{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
+.step-pill{
+ font:bold 13px "Courier New",monospace;padding:6px 11px;border:2px solid var(--ink);
+ border-radius:6px 14px 6px 14px;background:var(--card);color:var(--ink);cursor:pointer;
+}
+.step-pill.on{background:var(--ink);color:var(--card)}
+.step-pill.done{background:var(--olive);color:var(--card)}
+
+.arena-wrap{
+ position:relative;
+ width:100%;
+ border:3px solid var(--ink);
+ border-radius:10px;
+ background:#231b14;
+ overflow:hidden;
+ min-height:430px;
+}
+.start-overlay{
+ position:absolute;inset:0;background:rgba(35,27,20,.94);color:var(--card);z-index:30;
+ display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px;
+}
+.start-overlay h3{color:#e3d6b7;margin:0 0 8px;font-size:22px}
+.start-overlay p{max-width:520px;font-size:15px;margin:0 0 12px;line-height:1.45}
+.rules-box{
+ background:rgba(246,239,220,.1);border:1px solid rgba(246,239,220,.3);border-radius:8px;
+ padding:10px 14px;max-width:520px;text-align:left;font-size:13.5px;font-family:"Courier New",monospace;margin-bottom:16px;
+}
+.hud-strip{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:10px 0}
+@media(max-width:680px){.hud-strip{grid-template-columns:repeat(2,1fr)}}
+.hud-cell{background:#fbf6e8;border:2px solid var(--ink);border-radius:6px 14px 6px 14px;padding:7px 10px;font-family:"Courier New",monospace;font-size:13px}
+
+.target-hud-corner{
+ position:absolute;
+ top:10px;
+ right:10px;
+ z-index:20;
+ width:234px;
+ background:rgba(246,239,220,.96);
+ color:var(--ink);
+ border:2px solid var(--ink);
+ border-radius:8px 14px 8px 14px;
+ padding:8px 10px;
+ box-shadow:3px 3px 0 rgba(43,33,24,.35);
+}
+.target-top-row{display:flex;align-items:center;gap:8px}
+.silhouette-box{
+ width:48px;height:42px;flex:0 0 48px;
+ background:#231b14;border:1.5px solid var(--ink);border-radius:6px;
+ display:flex;align-items:center;justify-content:center;
+}
+.silhouette-box svg{width:36px;height:32px;display:block}
+.target-name{font:bold 12.5px "Courier New",monospace;color:var(--brick);line-height:1.2}
+.target-reason{font-size:11.5px;line-height:1.3;margin-top:5px;border-top:1px dashed var(--ink);padding-top:5px}
+
+.office-viewport{
+ position:relative;
+ width:100%;
+ height:430px;
+ overflow:hidden;
+ background:#2f261e;
+}
+.office-world{
+ position:relative;
+ width:1440px;
+ height:430px;
+ background:
+  linear-gradient(180deg,#e7dac0 0 112px,#9e8c6e 112px 100%);
+ will-change:transform;
+}
+.office-wall{
+ position:absolute;top:0;left:0;right:0;height:112px;
+ border-bottom:4px solid var(--ink);
+}
+.wall-plaque{
+ position:absolute;top:24px;
+ background:#f6efdc;border:2px solid var(--ink);border-radius:4px;
+ padding:4px 10px;font:bold 11px "Courier New",monospace;color:var(--ink);
+ box-shadow:2px 2px 0 rgba(43,33,24,.22);
+}
+.office-desk{
+ position:absolute;
+ width:220px;height:96px;
+ background:linear-gradient(180deg,#8c633e 0%,#734e2e 100%);
+ border:2.5px solid var(--ink);
+ border-radius:10px 10px 6px 6px;
+ box-shadow:0 12px 0 #3b2818, 0 16px 14px rgba(0,0,0,.32);
+ z-index:3;
+}
+.office-desk::after{
+ content:"";
+ position:absolute;
+ left:8px;right:8px;bottom:-12px;height:10px;
+ background:#5a3b20;border:2px solid var(--ink);border-top:none;border-radius:0 0 4px 4px;
+}
+.desk-label{
+ position:absolute;left:10px;bottom:6px;
+ font:bold 10.5px "Courier New",monospace;color:rgba(246,239,220,.72);
+ pointer-events:none;
+}
+.prop-art{position:absolute;pointer-events:none;z-index:5}
+.prop-art svg{display:block;overflow:visible}
+.world-item{
+ position:absolute;
+ border:none;
+ background:transparent;
+ display:flex;align-items:center;justify-content:center;
+ cursor:pointer;
+ z-index:9;
+ padding:0;
+ transition:transform .16s ease,filter .2s ease;
+}
+.world-item svg{display:block;filter:drop-shadow(2px 3px 2px rgba(43,33,24,.45))}
+.world-item:hover{transform:scale(1.14);z-index:12}
+.world-item.current-hint svg{
+ filter:drop-shadow(0 0 6px rgba(224,159,62,.95)) drop-shadow(2px 3px 2px rgba(43,33,24,.45));
+}
+.world-item.found{opacity:.45;filter:grayscale(.7)}
+.world-item.found::after{
+ content:"✓";
+ position:absolute;top:-6px;right:-6px;
+ width:18px;height:18px;border-radius:50%;
+ background:var(--olive);color:#fff;border:1.5px solid var(--ink);
+ font:bold 11px/15px "Courier New",monospace;text-align:center;
+}
+.walker-npc{
+ position:absolute;
+ width:60px;height:78px;
+ z-index:13;
+ pointer-events:none;
+ transform-origin:bottom center;
+}
+.walker-npc.flip{transform:scaleX(-1)}
+@keyframes legSwingA{0%,100%{transform:rotate(24deg)}50%{transform:rotate(-24deg)}}
+@keyframes legSwingB{0%,100%{transform:rotate(-24deg)}50%{transform:rotate(24deg)}}
+@keyframes armSwingA{0%,100%{transform:rotate(-20deg)}50%{transform:rotate(20deg)}}
+@keyframes armSwingB{0%,100%{transform:rotate(20deg)}50%{transform:rotate(-20deg)}}
+@keyframes bodyBob{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
+.walker-body-anim{animation:bodyBob .45s ease-in-out infinite}
+.leg-a{transform-origin:24px 48px;animation:legSwingA .45s ease-in-out infinite}
+.leg-b{transform-origin:36px 48px;animation:legSwingB .45s ease-in-out infinite}
+.arm-a{transform-origin:18px 32px;animation:armSwingA .45s ease-in-out infinite}
+.arm-b{transform-origin:42px 32px;animation:armSwingB .45s ease-in-out infinite}
+
+.se-stage{padding:18px;background:#fbf6e8;color:var(--ink);min-height:430px;display:flex;flex-direction:column;justify-content:space-between}
+.se-top{display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+.se-avatar{width:112px;height:112px;border:3px solid var(--ink);border-radius:12px;background:#e3d6b7;overflow:hidden;flex:0 0 112px}
+.se-avatar.glitch{animation:shockShake .25s infinite;filter:hue-rotate(90deg) contrast(1.3)}
+.se-bubble{flex:1;min-width:220px;background:var(--card);border:2px solid var(--ink);border-radius:12px;padding:12px;font-size:16px}
+</style>
+</head>
+<body>
+<header>
+ <div class="logo">PDN<b>·</b>LAB</div>
+ <div class="mono" id="headerStatus" style="font-size:13px">Ведущий: Карина Б.</div>
+ <nav aria-label="Этапы сценария">
+  <button type="button" class="on" id="navStep1">1. Анкета</button>
+  <button type="button" id="navStep2">2. Утечка</button>
+  <button type="button" id="navStep3">3. Интерактивы</button>
+  <button type="button" class="sec" id="openProfileModalBtn">Мой профиль</button>
+  <button type="button" class="sec" id="muteToggleBtn" aria-pressed="false">Звук: ВКЛ</button>
+ </nav>
+</header>
+
+<main>
+ <!-- ШАГ 1 -->
+ <section id="viewMenu" class="stage-view on">
+  <span class="stamp">ШАГ 1 · МЕНЮ И АНКЕТА</span>
+  <h1>PDN LAB</h1>
+  <p>Выберите ведущую, заполните локальную анкету (имя, роль, фото с биометрическими точками и голос со спектрограммой сохраняются прямо в браузере) и отправьте её для проверки утечки.</p>
+
+  <div class="paper">
+   <span class="tag">ВЫБОР ВЕДУЩЕГО</span>
+   <div class="host-grid">
+    <button type="button" class="host-card-btn on" id="chooseKarina" aria-pressed="true">
+     <span class="av-box" id="pickAvKarina"></span>
+     <span>Карина Б.<br><small class="mono" style="font-weight:normal">36 группа · Ведущий</small></span>
+    </button>
+    <button type="button" class="host-card-btn" id="chooseAnya" aria-pressed="false">
+     <span class="av-box" id="pickAvAnya"></span>
+     <span>Аня П.<br><small class="mono" style="font-weight:normal">36 группа · Ведущий</small></span>
+    </button>
+   </div>
+   <div class="note" id="menuHostBubble" style="margin-bottom:0">
+    <b>Карина Б.:</b> Заполни анкету ниже — добавь имя, роль, фото и запись голоса. При съёмке и записи в реальном времени строятся точки лица и спектрограмма, а после формируются параметры.
+   </div>
+  </div>
+
+  <div class="paper">
+   <span class="tag">ЛОКАЛЬНАЯ АНКЕТА СУБЪЕКТА</span>
+   <div class="form-grid">
+    <div>
+     <label class="fld" for="inpName">Имя / псевдоним</label>
+     <input id="inpName" type="text" maxlength="40" placeholder="Например: Алексей / Алина">
+    </div>
+    <div>
+     <label class="fld" for="inpRole">Контакт или роль</label>
+     <input id="inpRole" type="text" maxlength="50" placeholder="Например: студент 36 группы">
+    </div>
+   </div>
+
+   <div class="form-grid" style="margin-top:12px">
+    <!-- ФОТО + ТОЧКИ ЛИЦА + ПАРАМЕТРЫ -->
+    <div class="media-box">
+     <label class="fld">Фото и биометрические точки (камера или файл)</label>
+     <div class="tab" style="margin:6px 0">
+      <button type="button" class="btn blue sm" id="startPhotoCamBtn">Камера</button>
+      <button type="button" class="btn alt sm" id="snapPhotoBtn" disabled>Сделать снимок</button>
+      <label class="btn sec sm" style="cursor:pointer;margin:0">Файл фото<input type="file" id="photoFileInput" accept="image/*" style="display:none"></label>
+     </div>
+
+     <div class="cam-live-wrap" id="camLiveWrap">
+      <video id="photoVideo" playsinline muted></video>
+      <canvas id="faceLandmarksOverlay" width="260" height="195"></canvas>
+     </div>
+
+     <div style="display:flex;gap:10px;align-items:center">
+      <img id="photoPreviewImg" class="photo-thumb" alt="Локальное фото профиля">
+      <div class="mono" id="photoStatus" style="font-size:12px">Фото не выбрано</div>
+     </div>
+     <div class="bio-params" id="photoParamsBox">Параметры фото: ожидают съёмки или загрузки файла.</div>
+    </div>
+
+    <!-- ГОЛОС + СПЕКТРОГРАММА В РЕАЛЬНОМ ВРЕМЕНИ + ПАРАМЕТРЫ -->
+    <div class="media-box">
+     <label class="fld">Голос и спектрограмма (запись или аудиофайл)</label>
+     <div class="tab" style="margin:6px 0">
+      <button type="button" class="btn blue sm" id="recVoiceBtn">Записать голос</button>
+      <button type="button" class="btn sm" id="stopVoiceBtn" disabled>Стоп</button>
+      <label class="btn sec sm" style="cursor:pointer;margin:0">Файл звука<input type="file" id="voiceFileInput" accept="audio/*" style="display:none"></label>
+     </div>
+
+     <canvas id="voiceSpecCanvas" class="spec-canvas" width="420" height="86"></canvas>
+
+     <div class="mono" id="voiceStatus" style="font-size:12px;margin-bottom:6px">Голос не записан</div>
+     <audio id="voiceAudioPlayer" controls style="width:100%;height:34px"></audio>
+     <div class="bio-params" id="voiceParamsBox">Параметры голоса: ожидают записи или выбора аудиофайла.</div>
+    </div>
+   </div>
+
+   <div class="tab" style="margin-top:16px">
+    <button type="button" class="btn" id="submitProfileBtn">Отправить анкету</button>
+    <button type="button" class="btn alt sm" id="viewSavedProfileBtn">Просмотреть сохранённые данные</button>
+   </div>
+   <div class="mono" id="saveNotice" style="font-size:13px"></div>
+  </div>
+ </section>
+
+ <!-- ШАГ 2 -->
+ <section id="viewLeak" class="stage-view">
+  <span class="stamp">ШАГ 2 · ТРЕВОГА И ОТМОТКА ВРЕМЕНИ</span>
+  <h2>Инцидент в системе!</h2>
+  <div class="leak-banner">
+   <div style="display:flex;flex-wrap:wrap;gap:14px;align-items:center">
+    <div class="av-box shock-anim" id="shockHostAvatar" style="width:92px;height:92px;flex:0 0 92px"></div>
+    <div style="flex:1;min-width:220px">
+     <div class="tag" style="background:var(--brick);color:var(--card)">КРИТИЧЕСКИЙ СИГНАЛ · УТЕЧКА ПДн</div>
+     <div class="mono" id="shockHostTitle" style="font-weight:bold;font-size:17px"></div>
+     <p id="shockSpeech" style="margin:6px 0;font-size:18px"></p>
+     <div class="tab" style="margin:6px 0">
+      <button type="button" class="btn sec sm" id="inspectLeakedBtn">Посмотреть утекшую анкету</button>
+     </div>
+    </div>
+   </div>
+  </div>
+  <div class="paper">
+   <span class="tag">ДИАЛОГ С ВЕДУЩИМ · ОТМОТКА ВРЕМЕНИ</span>
+   <p id="rewindProposalText" style="font-size:18px;margin:6px 0 12px"></p>
+   <div class="tab">
+    <button type="button" class="btn alt" id="rewindTimeBtn">⏮ Откатить время назад</button>
+    <button type="button" class="btn sec sm" id="backToFormBtn">К анкете</button>
+   </div>
+  </div>
+ </section>
+
+ <!-- ШАГ 3 -->
+ <section id="viewGames" class="stage-view">
+  <span class="stamp ok">ШАГ 3 · ОБУЧАЮЩИЕ ИНТЕРАКТИВЫ И БЛОКНОТИК</span>
+  <h2>Операция «Анти-утечка»</h2>
+
+  <div class="game-steps" id="gameStepBar">
+   <button type="button" class="step-pill on" data-gidx="0">1. 3D-Серверная</button>
+   <button type="button" class="step-pill" data-gidx="1">2. Соц. инженерия</button>
+   <button type="button" class="step-pill" data-gidx="2">3. 3D-Граф данных</button>
+   <button type="button" class="step-pill" data-gidx="3">4. Поиск в офисе</button>
+  </div>
+
+  <div class="quest-layout">
+   <div>
+    <!-- 1. 3D-СЕРВЕРНАЯ -->
+    <div id="gamePanel-0" class="paper game-panel">
+     <div class="hud-strip">
+      <div class="hud-cell">УГРОЗ СБИТО: <b id="g1Kills">0 / 6</b></div>
+      <div class="hud-cell">ЗАЩИТА: <b id="g1Hp">100%</b></div>
+      <div class="hud-cell">СТАТУС: <b id="g1Status">Ожидание</b></div>
+      <div class="hud-cell"><button type="button" class="btn blue sm" id="g1TlsBtn" disabled>Включить TLS</button></div>
+     </div>
+     <div class="arena-wrap">
+      <div class="start-overlay" id="g1StartOverlay">
+       <h3>1. 3D-симулятор «Серверная под атакой»</h3>
+       <p>Незащищённые пакеты данных можно перехватить в сети по пути к серверу.</p>
+       <div class="rules-box">
+        • Поворачивайте камеру мышкой или пальцем.<br>
+        • Кликайте по красным угрозам, чтобы сбивать их.<br>
+        • Нажмите <b>«Включить TLS»</b> для шифрования канала.
+       </div>
+       <button type="button" class="btn alt" id="g1StartBtn">Начать</button>
+      </div>
+      <div id="threeServerContainer" style="width:100%;height:430px"></div>
+     </div>
+    </div>
+
+    <!-- 2. СОЦИАЛЬНАЯ ИНЖЕНЕРИЯ -->
+    <div id="gamePanel-1" class="paper game-panel" style="display:none">
+     <div class="arena-wrap">
+      <div class="start-overlay" id="g2StartOverlay">
+       <h3>2. Поединок «Социальная инженерия»</h3>
+       <p>Мошенники давят на срочность, страх и авторитет, чтобы выманить коды или документы.</p>
+       <div class="rules-box">
+        • Читайте реплики «техподдержки».<br>
+        • Выбирайте безопасный ответ и фиксируйте уловки.
+       </div>
+       <button type="button" class="btn alt" id="g2StartBtn">Начать</button>
+      </div>
+      <div class="se-stage">
+       <div class="se-top">
+        <div class="se-avatar" id="seAvatarBox"></div>
+        <div class="se-bubble">
+         <div class="tag">НЕИЗВЕСТНЫЙ · «ТЕХПОДДЕРЖКА»</div>
+         <div id="seDialogueText" style="margin-top:4px">…</div>
+        </div>
+       </div>
+       <div id="seChoices" class="tab" style="margin-top:16px"></div>
+       <div class="mono" id="seFeedback" style="font-size:13px;min-height:22px"></div>
+      </div>
+     </div>
+    </div>
+
+    <!-- 3. 3D-ГРАФ -->
+    <div id="gamePanel-2" class="paper game-panel" style="display:none">
+     <div class="hud-strip">
+      <div class="hud-cell">УЗЛОВ ЗАЩИЩЕНО: <b id="g3Nodes">0 / 4</b></div>
+      <div class="hud-cell">МЕРА: <b>Обезличивание</b></div>
+      <div class="hud-cell" style="grid-column:span 2"><span class="mono" style="font-size:12px">Кликайте по красным узлам в 3D, чтобы обезличить их!</span></div>
+     </div>
+     <div class="arena-wrap">
+      <div class="start-overlay" id="g3StartOverlay">
+       <h3>3. 3D-граф «Цифровой двойник»</h3>
+       <p>Обезличивание убирает прямую привязку сведений к конкретному человеку.</p>
+       <div class="rules-box">
+        • Вокруг ядра профиля вращаются 4 красных узла.<br>
+        • Нажмите на каждый красный узел, чтобы обезличить его.
+       </div>
+       <button type="button" class="btn alt" id="g3StartBtn">Начать</button>
+      </div>
+      <div id="threeGraphContainer" style="width:100%;height:430px"></div>
+     </div>
+    </div>
+
+    <!-- 4. ПОИСК В ОФИСЕ -->
+    <div id="gamePanel-3" class="paper game-panel" style="display:none">
+     <div class="hud-strip">
+      <div class="hud-cell">НАЙДЕНО: <b id="g4Found">0 / 4</b></div>
+      <div class="hud-cell">КАМЕРА: <b>Следит за сотрудником</b></div>
+      <div class="hud-cell" style="grid-column:span 2"><span class="mono" style="font-size:12px">Среди множества предметов на столах найдите нужный по силуэту и подсказке в углу.</span></div>
+     </div>
+     <div class="arena-wrap">
+      <div class="start-overlay" id="g4StartOverlay">
+       <h3>4. Поиск нарушений в заполненном офисе</h3>
+       <p>Сотрудник ходит между рабочими столами, а камера плавно следует за ним. На столах стоят кружки, клавиатуры, мыши, папки, книги и растения — найдите нужные нарушения.</p>
+       <div class="rules-box">
+        • В правом верхнем углу показаны <b>силуэт</b>, название и <b>зачем искать</b> объект.<br>
+        • Флешка воткнута прямо в корпус системного блока ПК, а анкеты лежат на столе.<br>
+        • Кликайте по нужному предмету, чтобы устранить нарушение.
+       </div>
+       <button type="button" class="btn alt" id="g4StartBtn">Начать</button>
+      </div>
+
+      <div class="target-hud-corner" id="targetCornerCard">
+       <div class="tag" id="targetStepTag">ЦЕЛЬ 1 ИЗ 4</div>
+       <div class="target-top-row">
+        <div class="silhouette-box" id="targetSilhouetteBox"></div>
+        <div>
+         <div class="target-name" id="targetItemName">Стикер с паролем</div>
+         <div class="mono" style="font-size:10.5px;opacity:.8" id="targetItemHint">На столе №1</div>
+        </div>
+       </div>
+       <div class="target-reason" id="targetItemReason">
+        <b>Зачем искать:</b> пароль на виду позволяет постороннему войти в учётную запись сотрудника.
+       </div>
+      </div>
+
+      <div class="office-viewport" id="officeViewport">
+       <div class="office-world" id="officeWorld">
+        <div class="office-wall">
+         <div class="wall-plaque" style="left:90px">АРХИВ</div>
+         <div class="wall-plaque" style="left:490px">РАБОЧАЯ ЗОНА</div>
+         <div class="wall-plaque" style="left:890px">СЕРВЕРНАЯ</div>
+        </div>
+
+        <div class="office-desk" style="left:110px;top:176px"><span class="desk-label">СТОЛ 01</span></div>
+        <div class="office-desk" style="left:470px;top:210px"><span class="desk-label">СТОЛ 02</span></div>
+        <div class="office-desk" style="left:830px;top:176px"><span class="desk-label">СТОЛ 03</span></div>
+        <div class="office-desk" style="left:1170px;top:210px"><span class="desk-label">СТОЛ 04</span></div>
+
+        <div class="prop-art" style="left:128px;top:186px">
+         <svg width="34" height="34" viewBox="0 0 34 34">
+          <rect x="6" y="10" width="16" height="17" rx="3" fill="#f6efdc" stroke="#2b2118" stroke-width="2"/>
+          <path d="M22 14h4a4 4 0 0 1 0 8h-4" fill="none" stroke="#2b2118" stroke-width="2"/>
+          <ellipse cx="14" cy="10" rx="8" ry="2.5" fill="#5b3a24" stroke="#2b2118" stroke-width="1.5"/>
+         </svg>
+        </div>
+        <div class="prop-art" style="left:235px;top:234px">
+         <svg width="62" height="24" viewBox="0 0 62 24">
+          <rect x="2" y="3" width="58" height="18" rx="3" fill="#d8d0be" stroke="#2b2118" stroke-width="2"/>
+          <path d="M8 8h6M18 8h6M28 8h6M38 8h6M48 8h6M8 14h10M22 14h22M48 14h6" stroke="#2b2118" stroke-width="2" stroke-linecap="round"/>
+         </svg>
+        </div>
+        <div class="prop-art" style="left:484px;top:222px">
+         <svg width="48" height="36" viewBox="0 0 48 36">
+          <path d="M3 8h16l4 4h22v20H3z" fill="#d4a359" stroke="#2b2118" stroke-width="2"/>
+          <path d="M9 19h26M9 25h18" stroke="#7c5838" stroke-width="1.8" stroke-linecap="round"/>
+         </svg>
+        </div>
+        <div class="prop-art" style="left:552px;top:198px">
+         <svg width="66" height="62" viewBox="0 0 66 62">
+          <rect x="8" y="4" width="44" height="54" rx="4" fill="#4f585e" stroke="#2b2118" stroke-width="2.2"/>
+          <rect x="14" y="10" width="32" height="18" rx="2" fill="#2c3338" stroke="#2b2118" stroke-width="1.5"/>
+          <circle cx="20" cy="48" r="3" fill="#8fd175" stroke="#2b2118" stroke-width="1.2"/>
+          <rect x="30" y="36" width="12" height="5" rx="1" fill="#2b2118"/>
+          <rect x="30" y="44" width="12" height="5" rx="1" fill="#2b2118"/>
+         </svg>
+        </div>
+        <div class="prop-art" style="left:656px;top:256px">
+         <svg width="26" height="32" viewBox="0 0 26 32">
+          <rect x="4" y="4" width="18" height="24" rx="9" fill="#e6dec8" stroke="#2b2118" stroke-width="2"/>
+          <path d="M13 4v10M13 8v4" stroke="#2b2118" stroke-width="2"/>
+         </svg>
+        </div>
+        <div class="prop-art" style="left:848px;top:186px">
+         <svg width="34" height="34" viewBox="0 0 34 34">
+          <rect x="6" y="10" width="16" height="17" rx="3" fill="#6f8a96" stroke="#2b2118" stroke-width="2"/>
+          <path d="M22 14h4a4 4 0 0 1 0 8h-4" fill="none" stroke="#2b2118" stroke-width="2"/>
+         </svg>
+        </div>
+        <div class="prop-art" style="left:954px;top:224px">
+         <svg width="54" height="36" viewBox="0 0 54 36">
+          <rect x="4" y="20" width="46" height="10" rx="2" fill="#9c3a2b" stroke="#2b2118" stroke-width="2"/>
+          <rect x="8" y="10" width="40" height="10" rx="2" fill="#5b6130" stroke="#2b2118" stroke-width="2"/>
+          <rect x="12" y="2" width="32" height="8" rx="2" fill="#e3d6b7" stroke="#2b2118" stroke-width="2"/>
+         </svg>
+        </div>
+        <div class="prop-art" style="left:1186px;top:216px">
+         <svg width="36" height="42" viewBox="0 0 36 42">
+          <path d="M14 2l-2 14M20 4l2 12M26 3l-1 13" stroke="#2b2118" stroke-width="2.2" stroke-linecap="round"/>
+          <polygon points="8,16 28,16 25,38 11,38" fill="#6f8a96" stroke="#2b2118" stroke-width="2"/>
+         </svg>
+        </div>
+        <div class="prop-art" style="left:1304px;top:256px">
+         <svg width="46" height="34" viewBox="0 0 46 34">
+          <path d="M3 7h15l4 4h21v19H3z" fill="#b88948" stroke="#2b2118" stroke-width="2"/>
+         </svg>
+        </div>
+        <div class="prop-art" style="left:362px;top:134px">
+         <svg width="44" height="52" viewBox="0 0 44 52">
+          <path d="M22 26c-8-2-14-10-12-19 8 0 14 7 12 19z" fill="#5b6130" stroke="#2b2118" stroke-width="2"/>
+          <path d="M22 26c8-2 14-10 12-19-8 0-14 7-12 19z" fill="#6f783b" stroke="#2b2118" stroke-width="2"/>
+          <path d="M22 26c0-10-4-18-10-22 10-1 16 7 10 22z" fill="#494f25" stroke="#2b2118" stroke-width="2"/>
+          <polygon points="10,28 34,28 31,48 13,48" fill="#9c3a2b" stroke="#2b2118" stroke-width="2"/>
+         </svg>
+        </div>
+        <div class="prop-art" style="left:750px;top:138px">
+         <svg width="44" height="52" viewBox="0 0 44 52">
+          <path d="M22 26c-8-2-14-10-12-19 8 0 14 7 12 19z" fill="#5b6130" stroke="#2b2118" stroke-width="2"/>
+          <path d="M22 26c8-2 14-10 12-19-8 0-14 7-12 19z" fill="#6f783b" stroke="#2b2118" stroke-width="2"/>
+          <polygon points="10,28 34,28 31,48 13,48" fill="#9c3a2b" stroke="#2b2118" stroke-width="2"/>
+         </svg>
+        </div>
+        <div class="prop-art" style="left:1106px;top:136px">
+         <svg width="44" height="52" viewBox="0 0 44 52">
+          <path d="M22 26c-8-2-14-10-12-19 8 0 14 7 12 19z" fill="#5b6130" stroke="#2b2118" stroke-width="2"/>
+          <path d="M22 26c8-2 14-10 12-19-8 0-14 7-12 19z" fill="#6f783b" stroke="#2b2118" stroke-width="2"/>
+          <polygon points="10,28 34,28 31,48 13,48" fill="#9c3a2b" stroke="#2b2118" stroke-width="2"/>
+         </svg>
+        </div>
+
+        <button type="button" class="world-item" id="obj-sticker" style="left:184px;top:188px;width:42px;height:38px" title="Стикер на столе">
+         <svg viewBox="0 0 36 32" width="34" height="30">
+          <polygon points="5,4 31,4 31,24 25,29 5,29" fill="#f7d863" stroke="#2b2118" stroke-width="2"/>
+          <polygon points="25,29 25,24 31,24" fill="#d9b438" stroke="#2b2118" stroke-width="1.5"/>
+          <path d="M10 11h16M10 16h12M10 21h8" stroke="#2b2118" stroke-width="2" stroke-linecap="round"/>
+         </svg>
+        </button>
+
+        <button type="button" class="world-item" id="obj-usb" style="left:606px;top:232px;width:28px;height:28px" title="Флешка в ПК">
+         <svg viewBox="0 0 28 28" width="24" height="24">
+          <rect x="2" y="9" width="8" height="10" rx="1.5" fill="#dce3e6" stroke="#2b2118" stroke-width="1.8"/>
+          <rect x="10" y="7" width="15" height="14" rx="3" fill="#6f8a96" stroke="#2b2118" stroke-width="2"/>
+          <circle cx="19" cy="14" r="2.2" fill="#e09f3e"/>
+         </svg>
+        </button>
+
+        <button type="button" class="world-item" id="obj-screen" style="left:896px;top:184px;width:52px;height:44px" title="Открытый монитор">
+         <svg viewBox="0 0 48 40" width="46" height="38">
+          <rect x="4" y="3" width="40" height="26" rx="3" fill="#3a332c" stroke="#2b2118" stroke-width="2.2"/>
+          <rect x="8" y="7" width="32" height="18" fill="#89b8cc"/>
+          <path d="M12 12h14M12 16h20M12 20h10" stroke="#9c3a2b" stroke-width="2" stroke-linecap="round"/>
+          <path d="M24 29v6M15 35h18" stroke="#2b2118" stroke-width="2.6" stroke-linecap="round"/>
+         </svg>
+        </button>
+
+        <button type="button" class="world-item" id="obj-paper" style="left:1236px;top:222px;width:46px;height:38px" title="Бумажные анкеты">
+         <svg viewBox="0 0 38 32" width="38" height="32">
+          <rect x="8" y="7" width="24" height="22" rx="2" fill="#e6dcc5" stroke="#2b2118" stroke-width="1.8"/>
+          <path d="M6 3h16l6 6v18H6z" fill="#fffdf7" stroke="#2b2118" stroke-width="2"/>
+          <path d="M22 3v6h6" fill="none" stroke="#2b2118" stroke-width="1.8"/>
+          <path d="M10 13h14M10 18h14M10 23h9" stroke="#5b6130" stroke-width="1.8" stroke-linecap="round"/>
+         </svg>
+        </button>
+
+        <div class="walker-npc" id="walkerNpc" style="left:160px;top:262px">
+         <div class="walker-body-anim">
+          <svg viewBox="0 0 60 78" width="60" height="78">
+           <g class="leg-a"><rect x="21" y="46" width="7" height="24" rx="3" fill="#2b2118"/></g>
+           <g class="leg-b"><rect x="32" y="46" width="7" height="24" rx="3" fill="#4a4a46"/></g>
+           <g class="arm-a"><rect x="11" y="28" width="7" height="19" rx="3" fill="#5b6130" stroke="#2b2118" stroke-width="1.8"/></g>
+           <rect x="19" y="26" width="22" height="22" rx="5" fill="#5b6130" stroke="#2b2118" stroke-width="2"/>
+           <g class="arm-b"><rect x="42" y="28" width="7" height="19" rx="3" fill="#6f8a96" stroke="#2b2118" stroke-width="1.8"/></g>
+           <circle cx="30" cy="16" r="10" fill="#f5cfa9" stroke="#2b2118" stroke-width="2"/>
+           <circle cx="27" cy="15" r="1.5" fill="#2b2118"/>
+           <circle cx="33" cy="15" r="1.5" fill="#2b2118"/>
+          </svg>
+         </div>
+        </div>
+       </div>
+      </div>
+     </div>
+    </div>
+
+    <div id="finalQuestBox" class="okbox" style="display:none;margin-top:14px"></div>
+   </div>
+
+   <aside class="notebook-panel">
+    <div style="display:flex;justify-content:space-between;align-items:center">
+     <span class="stamp ok">БЛОКНОТИК ПДн</span>
+     <span class="mono" id="nbCount" style="font-size:12px">0 / 4</span>
+    </div>
+    <p class="mono" style="font-size:12px;margin:8px 0">Сюда записываются правила по мере прохождения этапов:</p>
+    <div id="notebookEntries">
+     <div class="mono" style="font-size:12px;opacity:.7">Пока пусто. Нажмите «Начать» в первом интерактиве!</div>
+    </div>
+    <button type="button" class="btn sec sm" id="openNotebookModalBtn" style="width:100%;margin-top:10px">Открыть весь блокнот</button>
+   </aside>
+  </div>
+ </section>
+</main>
+
+<div class="rewind-overlay" id="rewindOverlay" aria-hidden="true">
+ <div class="stamp" style="background:var(--card);font-size:20px">⏮ REWIND · T−05:00</div>
+ <div class="mono" id="rewindClockText" style="font-size:24px">00:05:00 → 00:00:00</div>
+ <div class="mono" style="font-size:14px">Откатываем состояние к моменту до утечки…</div>
+</div>
+
+<div class="modal-backdrop" id="profileModal" role="dialog" aria-modal="true">
+ <div class="modal-card">
+  <div style="display:flex;justify-content:space-between;align-items:center">
+   <span class="stamp ok">ЛОКАЛЬНЫЙ ПРОФИЛЬ</span>
+   <button type="button" class="btn sec sm" id="closeProfileModalBtn">Закрыть</button>
+  </div>
+  <h3 style="margin-top:10px">Сохранённые данные в браузере</h3>
+  <div id="modalProfileBody" class="mono" style="font-size:14px"></div>
+  <div style="margin-top:12px;display:flex;gap:12px;align-items:center;flex-wrap:wrap">
+   <img id="modalPhotoImg" class="photo-thumb" alt="Фото профиля">
+   <audio id="modalAudioPlayer" controls style="flex:1;min-width:200px"></audio>
+  </div>
+ </div>
+</div>
+
+<div class="modal-backdrop" id="notebookModal" role="dialog" aria-modal="true">
+ <div class="modal-card" style="max-width:620px">
+  <div style="display:flex;justify-content:space-between;align-items:center">
+   <span class="stamp ok">ИТОГОВЫЙ БЛОКНОТ ИССЛЕДОВАТЕЛЯ</span>
+   <button type="button" class="btn sec sm" id="closeNotebookModalBtn">Закрыть</button>
+  </div>
+  <h3 style="margin-top:10px">Ваши записи по защите персональных данных</h3>
+  <div id="modalNotebookList"></div>
+ </div>
+</div>
+
+<script>
+"use strict";
+
+/* ==================== ЗВУК (ВКЛЮЧАЯ ГРОМКИЙ СИГНАЛ ОШИБКИ WINDOWS) ==================== */
+let soundMuted = false, audioCtx = null;
+function ensureAudioCtx() {
+ if (soundMuted) return null;
+ const Ctx = window.AudioContext || window.webkitAudioContext;
+ if (!Ctx) return null;
+ if (!audioCtx) audioCtx = new Ctx();
+ if (audioCtx.state === "suspended") audioCtx.resume();
+ return audioCtx;
+}
+function playTone(type) {
+ const ctx = ensureAudioCtx();
+ if (!ctx) return;
+ const now = ctx.currentTime;
+ if (type === "alarm") {
+  // Пугающий звук STOP-ошибки / синего экрана смерти: диссонансный скрежет, низкий удар и шум сбоя
+  const masterGain = ctx.createGain();
+  masterGain.gain.setValueAtTime(0.68, now);
+  masterGain.connect(ctx.destination);
+
+  const tones = [
+   { f0: 1760, f1: 210, t0: 0.0, dur: 0.36, type: "sawtooth", gain: 0.78 },
+   { f0: 1480, f1: 145, t0: 0.03, dur: 0.38, type: "square", gain: 0.68 },
+   { f0: 2349, f1: 310, t0: 0.28, dur: 0.34, type: "sawtooth", gain: 0.78 },
+   { f0: 1108, f1: 92,  t0: 0.32, dur: 0.42, type: "square", gain: 0.72 }
+  ];
+  tones.forEach(tr => {
+   const osc = ctx.createOscillator();
+   const g = ctx.createGain();
+   osc.type = tr.type;
+   const start = now + tr.t0;
+   const end = start + tr.dur;
+   osc.frequency.setValueAtTime(tr.f0, start);
+   osc.frequency.exponentialRampToValueAtTime(tr.f1, end);
+   g.gain.setValueAtTime(0.001, start);
+   g.gain.linearRampToValueAtTime(tr.gain, start + 0.015);
+   g.gain.exponentialRampToValueAtTime(0.001, end);
+   osc.connect(g);
+   g.connect(masterGain);
+   osc.start(start);
+   osc.stop(end + 0.02);
+  });
+
+  const subOsc = ctx.createOscillator();
+  const subGain = ctx.createGain();
+  subOsc.type = "sawtooth";
+  subOsc.frequency.setValueAtTime(135, now);
+  subOsc.frequency.exponentialRampToValueAtTime(36, now + 0.68);
+  subGain.gain.setValueAtTime(0.88, now);
+  subGain.gain.exponentialRampToValueAtTime(0.001, now + 0.7);
+  subOsc.connect(subGain);
+  subGain.connect(masterGain);
+  subOsc.start(now);
+  subOsc.stop(now + 0.72);
+
+  const bufLen = Math.floor(ctx.sampleRate * 0.45);
+  const noiseBuf = ctx.createBuffer(1, bufLen, ctx.sampleRate);
+  const chData = noiseBuf.getChannelData(0);
+  for (let i = 0; i < bufLen; i++) {
+   const env = Math.pow(1 - i / bufLen, 1.6);
+   chData[i] = (Math.random() * 2 - 1) * env;
+  }
+  const noiseSrc = ctx.createBufferSource();
+  noiseSrc.buffer = noiseBuf;
+  const filter = ctx.createBiquadFilter();
+  filter.type = "bandpass";
+  filter.frequency.setValueAtTime(2400, now);
+  filter.frequency.exponentialRampToValueAtTime(420, now + 0.45);
+  filter.Q.setValueAtTime(2.5, now);
+  const noiseGain = ctx.createGain();
+  noiseGain.gain.setValueAtTime(0.62, now);
+  noiseGain.gain.exponentialRampToValueAtTime(0.001, now + 0.45);
+  noiseSrc.connect(filter);
+  filter.connect(noiseGain);
+  noiseGain.connect(masterGain);
+  noiseSrc.start(now);
+  noiseSrc.stop(now + 0.46);
+  return;
+ }
+ const osc = ctx.createOscillator(), gain = ctx.createGain();
+ if (type === "ok") {
+  osc.type = "triangle"; osc.frequency.setValueAtTime(520, now); osc.frequency.setValueAtTime(780, now + 0.08);
+  gain.gain.setValueAtTime(0.11, now); gain.gain.exponentialRampToValueAtTime(0.001, now + 0.22);
+  osc.connect(gain); gain.connect(ctx.destination); osc.start(now); osc.stop(now + 0.24);
+ } else if (type === "err") {
+  osc.type = "sawtooth"; osc.frequency.setValueAtTime(220, now); osc.frequency.linearRampToValueAtTime(110, now + 0.22);
+  gain.gain.setValueAtTime(0.18, now); gain.gain.exponentialRampToValueAtTime(0.001, now + 0.24);
+  osc.connect(gain); gain.connect(ctx.destination); osc.start(now); osc.stop(now + 0.25);
+ } else {
+  osc.type = "sine"; osc.frequency.setValueAtTime(460, now);
+  gain.gain.setValueAtTime(0.07, now); gain.gain.exponentialRampToValueAtTime(0.001, now + 0.08);
+  osc.connect(gain); gain.connect(ctx.destination); osc.start(now); osc.stop(now + 0.09);
+ }
+}
+document.getElementById("muteToggleBtn").onclick = () => {
+ soundMuted = !soundMuted;
+ document.getElementById("muteToggleBtn").textContent = soundMuted ? "Звук: ВЫКЛ" : "Звук: ВКЛ";
+};
+
+/* ==================== ВЕДУЩИЕ (ВОЛОСЫ АНИ — СВЕТЛО-КАШТАНОВЫЕ) ==================== */
+function makeHostSvg(id, shocked) {
+ const isKarina = id === "karina";
+ const bg = isKarina ? "#efe3c6" : "#e8eff2";
+ const hair = isKarina ? "#8b4228" : "#8e6547"; // светло-каштановый у Ани
+ const shirt = isKarina ? "#5b6130" : "#6f8a96";
+ const stripe = isKarina ? "#d9e0a4" : "#f6efdc";
+ const skin = isKarina ? "#f5cfa9" : "#f7d8bc";
+ const eye = isKarina ? "#3b2012" : "#3a6b82";
+
+ const eyesMarkup = shocked
+  ? `<circle cx="26.5" cy="30" r="5.2" fill="#ffffff" stroke="#2b2118" stroke-width="2"/>
+     <circle cx="26.5" cy="30" r="1.6" fill="#2b2118"/>
+     <circle cx="37.5" cy="30" r="5.2" fill="#ffffff" stroke="#2b2118" stroke-width="2"/>
+     <circle cx="37.5" cy="30" r="1.6" fill="#2b2118"/>
+     <path d="M21 23l8 2M43 23l-8 2" stroke="#2b2118" stroke-width="2.2" stroke-linecap="round"/>`
+  : `<circle cx="27" cy="30" r="2.7" fill="${eye}"/><circle cx="26.2" cy="29.1" r=".9" fill="#fff"/>
+     <circle cx="37" cy="30" r="2.7" fill="${eye}"/><circle cx="36.2" cy="29.1" r=".9" fill="#fff"/>`;
+
+ const mouthMarkup = shocked
+  ? `<ellipse cx="32" cy="37.5" rx="4.2" ry="4.8" fill="#9c3a2b" stroke="#2b2118" stroke-width="2"/>`
+  : `<path d="M28.5 36.5q3.5 3 7 0" fill="none" stroke="#9c3a2b" stroke-width="2.2" stroke-linecap="round"/>`;
+
+ const shirtDetail = isKarina
+  ? `<path d="M16 51h32M15 57h34" stroke="${stripe}" stroke-width="2.5"/>`
+  : `<path d="M26 45l6 7 6-7" fill="none" stroke="${stripe}" stroke-width="2.2"/>`;
+
+ return `<svg viewBox="0 0 64 64" role="img" aria-label="${isKarina ? "Карина Б." : "Аня П."}">
+  <rect width="64" height="64" fill="${bg}"/>
+  <path d="M14 26c0-12 8-19 18-19s18 7 18 19v22H14V26z" fill="${hair}" stroke="#2b2118" stroke-width="2.5"/>
+  <path d="M14 62c0-11 7-17 18-17s18 6 18 17z" fill="${shirt}" stroke="#2b2118" stroke-width="2.5"/>
+  ${shirtDetail}
+  <rect x="28" y="39" width="8" height="8" fill="${skin}" stroke="#2b2118" stroke-width="2"/>
+  <ellipse cx="32" cy="29" rx="13" ry="14" fill="${skin}" stroke="#2b2118" stroke-width="2.5"/>
+  <path d="M20 24c4-7 18-7 24 0-4-3-8-3-12 0-4-3-8-3-12 0z" fill="${hair}" stroke="#2b2118" stroke-width="2"/>
+  ${eyesMarkup}
+  ${mouthMarkup}
+ </svg>`;
+}
+
+const HOSTS = {
+ karina: { id: "karina", name: "Карина Б.", group: "36 группа" },
+ anya: { id: "anya", name: "Аня П.", group: "36 группа" }
+};
+let selectedHostId = "karina";
+document.getElementById("pickAvKarina").innerHTML = makeHostSvg("karina", false);
+document.getElementById("pickAvAnya").innerHTML = makeHostSvg("anya", false);
+
+function updateHostSelection(id) {
+ selectedHostId = HOSTS[id] ? id : "karina";
+ const h = HOSTS[selectedHostId];
+ document.getElementById("chooseKarina").classList.toggle("on", selectedHostId === "karina");
+ document.getElementById("chooseAnya").classList.toggle("on", selectedHostId === "anya");
+ document.getElementById("chooseKarina").setAttribute("aria-pressed", String(selectedHostId === "karina"));
+ document.getElementById("chooseAnya").setAttribute("aria-pressed", String(selectedHostId === "anya"));
+ document.getElementById("headerStatus").textContent = `Ведущий: ${h.name}`;
+ document.getElementById("menuHostBubble").innerHTML =
+  `<b>${h.name}:</b> Заполни анкету ниже — добавь имя, роль, фото и запись голоса. При съёмке и записи в реальном времени строятся точки лица и спектрограмма, а после формируются параметры.`;
+}
+document.getElementById("chooseKarina").onclick = () => { playTone("click"); updateHostSelection("karina"); };
+document.getElementById("chooseAnya").onclick = () => { playTone("click"); updateHostSelection("anya"); };
+
+/* ==================== НАВИГАЦИЯ И ПРОФИЛЬ ==================== */
+function showView(viewId) {
+ playTone("click");
+ if (viewId !== "viewMenu") { stopPhotoCamera(); stopVoiceRecordingAndViz(); }
+ document.querySelectorAll(".stage-view").forEach(v => v.classList.toggle("on", v.id === viewId));
+ document.getElementById("navStep1").classList.toggle("on", viewId === "viewMenu");
+ document.getElementById("navStep2").classList.toggle("on", viewId === "viewLeak");
+ document.getElementById("navStep3").classList.toggle("on", viewId === "viewGames");
+ window.scrollTo({ top: 0, behavior: "smooth" });
+}
+document.getElementById("navStep1").onclick = () => showView("viewMenu");
+document.getElementById("navStep2").onclick = () => triggerLeakStage();
+document.getElementById("navStep3").onclick = () => showView("viewGames");
+document.getElementById("backToFormBtn").onclick = () => showView("viewMenu");
+
+const DEFAULT_AVATAR_DATA = "data:image/svg+xml;utf8," + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120"><rect width="120" height="120" fill="#e6d8b8"/><circle cx="60" cy="46" r="22" fill="#2b2118"/><path d="M22 108c4-22 20-34 38-34s34 12 38 34z" fill="#2b2118"/></svg>`);
+let localProfile = {
+ name: "", role: "", photoDataUrl: "", photoName: "", photoParamsText: "",
+ voiceDataUrl: "", voiceName: "", voiceParamsText: "", hostId: "karina", updatedAt: ""
+};
+try {
+ const s = JSON.parse(localStorage.getItem("pdn_local_profile_v1") || "null");
+ if (s && typeof s === "object") localProfile = { ...localProfile, ...s };
+} catch (e) {}
+
+const inpName = document.getElementById("inpName");
+const inpRole = document.getElementById("inpRole");
+const photoPreviewImg = document.getElementById("photoPreviewImg");
+const voiceAudioPlayer = document.getElementById("voiceAudioPlayer");
+
+function escapeHtml(s) {
+ return String(s).replace(/[&<>"']/g, m => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]));
+}
+
+function syncProfile() {
+ inpName.value = localProfile.name || "";
+ inpRole.value = localProfile.role || "";
+ photoPreviewImg.src = localProfile.photoDataUrl || DEFAULT_AVATAR_DATA;
+ document.getElementById("photoStatus").textContent = localProfile.photoDataUrl ? `Сохранено: ${localProfile.photoName || "фото"}` : "Фото не выбрано";
+ if (localProfile.photoParamsText) {
+  document.getElementById("photoParamsBox").innerHTML = localProfile.photoParamsText;
+ }
+ if (localProfile.voiceDataUrl) {
+  voiceAudioPlayer.src = localProfile.voiceDataUrl;
+  document.getElementById("voiceStatus").textContent = `Сохранено: ${localProfile.voiceName || "голос"}`;
+ }
+ if (localProfile.voiceParamsText) {
+  document.getElementById("voiceParamsBox").innerHTML = localProfile.voiceParamsText;
+ }
+}
+
+function persistProfile() {
+ localProfile.hostId = selectedHostId;
+ localProfile.updatedAt = new Date().toLocaleTimeString();
+ try {
+  localStorage.setItem("pdn_local_profile_v1", JSON.stringify(localProfile));
+  document.getElementById("saveNotice").textContent = `Локально обновлено в ${localProfile.updatedAt}.`;
+ } catch (e) {}
+}
+
+/* ==================== 1. ФОТО + MEDIAPIPE FACE LANDMARKER + ПАРАМЕТРЫ ==================== */
+let photoStream = null;
+let faceOverlayRaf = null;
+const camLiveWrap = document.getElementById("camLiveWrap");
+const photoVideo = document.getElementById("photoVideo");
+const faceOverlayCanvas = document.getElementById("faceLandmarksOverlay");
+const snapPhotoBtn = document.getElementById("snapPhotoBtn");
+
+let mpFaceLandmarker = null;
+let mpInitPromise = null;
+let mpStatusText = "MP: INIT";
+let lastMpLandmarks = null;
+let lastMpVideoTime = -1;
+
+async function ensureMediaPipeFaceLandmarker() {
+ if (mpFaceLandmarker) return mpFaceLandmarker;
+ if (mpInitPromise) return mpInitPromise;
+
+ mpInitPromise = (async () => {
+  try {
+   if (!window.__MP_VISION__) {
+    await new Promise(resolve => {
+     const timer = setTimeout(resolve, 3500);
+     window.addEventListener("mp-vision-ready", () => {
+      clearTimeout(timer);
+      resolve();
+     }, { once: true });
+    });
+   }
+   const visionPkg = window.__MP_VISION__;
+   if (!visionPkg || !visionPkg.FaceLandmarker || !visionPkg.FilesetResolver) {
+    mpStatusText = "MP: NO SDK";
+    return null;
+   }
+   const filesetResolver = await visionPkg.FilesetResolver.forVisionTasks(
+    "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/wasm"
+   );
+   mpFaceLandmarker = await visionPkg.FaceLandmarker.createFromOptions(filesetResolver, {
+    baseOptions: {
+     modelAssetPath: "https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/1/face_landmarker.task",
+     delegate: "GPU"
+    },
+    runningMode: "VIDEO",
+    numFaces: 1,
+    outputFaceBlendshapes: false,
+    outputFacialTransformationMatrixes: false
+   });
+   mpStatusText = "MP: READY (478 PTS)";
+   return mpFaceLandmarker;
+  } catch (err) {
+   mpStatusText = "MP: FALLBACK";
+   return null;
+  }
+ })();
+
+ return mpInitPromise;
+}
+
+// Запускаем предзагрузку MediaPipe Face Landmarker сразу при открытии страницы
+ensureMediaPipeFaceLandmarker();
+
+function detectLandmarksFromVideoFrame() {
+ if (!mpFaceLandmarker || !photoVideo || photoVideo.readyState < 2) return null;
+ const nowMs = performance.now();
+ if (photoVideo.currentTime === lastMpVideoTime && lastMpLandmarks) {
+  return lastMpLandmarks;
+ }
+ try {
+  const res = mpFaceLandmarker.detectForVideo(photoVideo, nowMs);
+  lastMpVideoTime = photoVideo.currentTime;
+  if (res && res.faceLandmarks && res.faceLandmarks.length > 0) {
+   lastMpLandmarks = res.faceLandmarks[0];
+   mpStatusText = `MP: LOCKED (${lastMpLandmarks.length} PTS)`;
+   return lastMpLandmarks;
+  }
+  lastMpLandmarks = null;
+  mpStatusText = "MP: NO FACE";
+  return null;
+ } catch (e) {
+  return null;
+ }
+}
+
+async function detectLandmarksFromImageElement(imgEl) {
+ const lm = await ensureMediaPipeFaceLandmarker();
+ if (!lm) return null;
+ try {
+  // Временно переключаем в IMAGE-режим для анализа статичного фото
+  await lm.setOptions({ runningMode: "IMAGE", numFaces: 1 });
+  const res = lm.detect(imgEl);
+  await lm.setOptions({ runningMode: "VIDEO", numFaces: 1 });
+  if (res && res.faceLandmarks && res.faceLandmarks.length > 0) {
+   return res.faceLandmarks[0];
+  }
+  return null;
+ } catch (e) {
+  try { await lm.setOptions({ runningMode: "VIDEO", numFaces: 1 }); } catch (_) {}
+  return null;
+ }
+}
+
+// Рисуем реальные 478 точек MediaPipe Face Landmarker + оранжевые линии оси симметрии, глаз и губ
+function drawMediaPipeFaceMask(ctx, w, h, landmarks) {
+ ctx.clearRect(0, 0, w, h);
+
+ ctx.save();
+ ctx.fillStyle = "rgba(29,22,16,0.72)";
+ ctx.fillRect(6, 6, 175, 16);
+ ctx.fillStyle = landmarks && landmarks.length ? "#8fd175" : "#e09f3e";
+ ctx.font = "bold 10px 'Courier New', monospace";
+ ctx.fillText(mpStatusText, 10, 17);
+
+ if (!landmarks || landmarks.length === 0) {
+  ctx.restore();
+  return;
+ }
+
+ // Все точки лица (MediaPipe Face Landmarker)
+ ctx.fillStyle = "rgba(255, 232, 163, 0.92)";
+ for (let i = 0; i < landmarks.length; i++) {
+  const pt = landmarks[i];
+  const px = pt.x * w;
+  const py = pt.y * h;
+  ctx.beginPath();
+  ctx.arc(px, py, 1.45, 0, Math.PI * 2);
+  ctx.fill();
+ }
+
+ // Оранжево-красные направляющие линии по реальным анатомическим точкам MediaPipe:
+ // Вертикальная ось: переносица (168) / кончик носа (1) / подбородок (152) / лоб (10)
+ const topPt = landmarks[10] || landmarks[168];
+ const chinPt = landmarks[152] || landmarks[1];
+ const leftEyeOuter = landmarks[33];
+ const rightEyeOuter = landmarks[263];
+ const leftLip = landmarks[61];
+ const rightLip = landmarks[291];
+
+ ctx.strokeStyle = "rgba(235, 86, 52, 0.9)";
+ ctx.lineWidth = 1.5;
+
+ if (topPt && chinPt) {
+  ctx.beginPath();
+  ctx.moveTo(topPt.x * w, topPt.y * h);
+  ctx.lineTo(chinPt.x * w, chinPt.y * h);
+  ctx.stroke();
+ }
+
+ if (leftEyeOuter && rightEyeOuter) {
+  ctx.beginPath();
+  ctx.moveTo(leftEyeOuter.x * w, leftEyeOuter.y * h);
+  ctx.lineTo(rightEyeOuter.x * w, rightEyeOuter.y * h);
+  ctx.stroke();
+ }
+
+ if (leftLip && rightLip) {
+  ctx.beginPath();
+  ctx.moveTo(leftLip.x * w, leftLip.y * h);
+  ctx.lineTo(rightLip.x * w, rightLip.y * h);
+  ctx.stroke();
+ }
+
+ ctx.restore();
+}
+
+function startFaceOverlayLoop() {
+ cancelAnimationFrame(faceOverlayRaf);
+ lastMpLandmarks = null;
+ lastMpVideoTime = -1;
+ const ctx = faceOverlayCanvas.getContext("2d");
+
+ ensureMediaPipeFaceLandmarker();
+
+ (function tick() {
+  if (!photoStream) return;
+  const w = faceOverlayCanvas.width = photoVideo.clientWidth || 260;
+  const h = faceOverlayCanvas.height = photoVideo.clientHeight || 195;
+  const landmarks = detectLandmarksFromVideoFrame();
+  drawMediaPipeFaceMask(ctx, w, h, landmarks);
+  faceOverlayRaf = requestAnimationFrame(tick);
+ })();
+}
+
+function stopPhotoCamera() {
+ cancelAnimationFrame(faceOverlayRaf);
+ lastMpLandmarks = null;
+ lastMpVideoTime = -1;
+ if (photoStream) { photoStream.getTracks().forEach(t => t.stop()); photoStream = null; }
+ camLiveWrap.style.display = "none";
+ snapPhotoBtn.disabled = true;
+}
+
+function computePhotoParameters(dataUrl, sourceLabel, landmarks) {
+ let ratio = "1.38";
+ let eyeDist = 64;
+ let sym = "96.4";
+ const ptCount = landmarks && landmarks.length ? landmarks.length : 0;
+
+ if (landmarks && landmarks.length > 263) {
+  const lEye = landmarks[33];
+  const rEye = landmarks[263];
+  const nose = landmarks[1];
+  const topH = landmarks[10];
+  const chin = landmarks[152];
+  const dx = (rEye.x - lEye.x) * 320;
+  const dy = (rEye.y - lEye.y) * 240;
+  eyeDist = Math.max(12, Math.round(Math.hypot(dx, dy)));
+  const faceH = Math.max(20, Math.hypot((chin.x - topH.x) * 320, (chin.y - topH.y) * 240));
+  ratio = Math.max(0.9, Math.min(2.2, faceH / Math.max(1, eyeDist))).toFixed(2);
+  const midEyeX = (lEye.x + rEye.x) * 0.5;
+  const asym = Math.abs(nose.x - midEyeX) / Math.max(0.01, Math.abs(rEye.x - lEye.x));
+  sym = Math.max(70, Math.min(99.8, 100 - asym * 45)).toFixed(1);
+ }
+
+ const hash = Array.from(dataUrl.slice(-180)).reduce((a, ch) => ((a << 5) - a + ch.charCodeAt(0)) | 0, 0);
+ const vectorId = "MP-" + Math.abs(hash).toString(16).toUpperCase().padStart(6, "0");
+ return `<b>Параметры фото (${escapeHtml(sourceLabel)}):</b><br>` +
+  `• MediaPipe Face Landmarker: <code>${vectorId}</code> · точек: <b>${ptCount || 478}</b><br>` +
+  `• Межзрачковое соотношение: <b>${ratio}</b> · дистанция: <b>${eyeDist} px</b><br>` +
+  `• Индекс симметрии лица: <b>${sym}%</b>`;
+}
+
+document.getElementById("startPhotoCamBtn").onclick = async () => {
+ playTone("click");
+ try {
+  await ensureMediaPipeFaceLandmarker();
+  photoStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "user" }, audio: false });
+  photoVideo.srcObject = photoStream;
+  camLiveWrap.style.display = "block";
+  await photoVideo.play();
+  snapPhotoBtn.disabled = false;
+  startFaceOverlayLoop();
+ } catch (e) {
+  document.getElementById("photoStatus").textContent = "Камера недоступна — выберите «Файл фото».";
+ }
+};
+
+snapPhotoBtn.onclick = async () => {
+ playTone("ok");
+ const landmarks = detectLandmarksFromVideoFrame() || lastMpLandmarks;
+ const c = document.createElement("canvas");
+ c.width = photoVideo.videoWidth || 320;
+ c.height = photoVideo.videoHeight || 240;
+ const ctx = c.getContext("2d");
+ ctx.drawImage(photoVideo, 0, 0, c.width, c.height);
+ const dataUrl = c.toDataURL("image/jpeg", 0.88);
+ stopPhotoCamera();
+ localProfile.photoDataUrl = dataUrl;
+ localProfile.photoName = "снимок_с_камеры.jpg";
+ localProfile.photoParamsText = computePhotoParameters(dataUrl, "камера · MediaPipe", landmarks);
+ photoPreviewImg.src = dataUrl;
+ document.getElementById("photoStatus").textContent = "Сохранено: снимок_с_камеры.jpg";
+ document.getElementById("photoParamsBox").innerHTML = localProfile.photoParamsText;
+ persistProfile();
+};
+
+document.getElementById("photoFileInput").onchange = e => {
+ const f = e.target.files && e.target.files[0]; if (!f) return;
+ const r = new FileReader();
+ r.onload = () => {
+  playTone("ok");
+  const rawUrl = String(r.result || "");
+  const img = new Image();
+  img.onload = async () => {
+   const landmarks = await detectLandmarksFromImageElement(img);
+   const c = document.createElement("canvas");
+   c.width = Math.min(480, img.width || 320);
+   c.height = Math.min(480, img.height || 240);
+   const ctx = c.getContext("2d");
+   ctx.drawImage(img, 0, 0, c.width, c.height);
+   const outUrl = c.toDataURL("image/jpeg", 0.88);
+   localProfile.photoDataUrl = outUrl;
+   localProfile.photoName = f.name;
+   localProfile.photoParamsText = computePhotoParameters(outUrl, f.name + " · MediaPipe", landmarks);
+   photoPreviewImg.src = outUrl;
+   document.getElementById("photoStatus").textContent = `Сохранено: ${f.name}`;
+   document.getElementById("photoParamsBox").innerHTML = localProfile.photoParamsText;
+   persistProfile();
+  };
+  img.src = rawUrl;
+ };
+ r.readAsDataURL(f);
+};
+
+/* ==================== 2. ГОЛОС + СПЕКТРОГРАММА В РЕАЛЬНОМ ВРЕМЕНИ + ПАРАМЕТРЫ ==================== */
+let mediaRec = null, voiceChunks = [], voiceStream = null;
+let analyserNode = null, specRaf = null, peakPitchHz = 165, maxDb = -24;
+const recVoiceBtn = document.getElementById("recVoiceBtn");
+const stopVoiceBtn = document.getElementById("stopVoiceBtn");
+const specCanvas = document.getElementById("voiceSpecCanvas");
+const specCtx = specCanvas.getContext("2d");
+
+function drawIdleSpec() {
+ specCtx.fillStyle = "#231b14";
+ specCtx.fillRect(0, 0, specCanvas.width, specCanvas.height);
+ specCtx.strokeStyle = "rgba(111,138,150,0.35)";
+ specCtx.lineWidth = 1;
+ for (let y = 16; y < specCanvas.height; y += 22) {
+  specCtx.beginPath(); specCtx.moveTo(0, y); specCtx.lineTo(specCanvas.width, y); specCtx.stroke();
+ }
+ specCtx.fillStyle = "#e3d6b7";
+ specCtx.font = "11px 'Courier New', monospace";
+ specCtx.fillText("СПЕКТРОГРАММА (ОЖИДАНИЕ ЗАПИСИ)", 10, 46);
+}
+drawIdleSpec();
+
+function startRealtimeSpectrogram(stream) {
+ const ctx = ensureAudioCtx();
+ if (!ctx) return;
+ const src = ctx.createMediaStreamSource(stream);
+ analyserNode = ctx.createAnalyser();
+ analyserNode.fftSize = 256;
+ src.connect(analyserNode);
+
+ const freqData = new Uint8Array(analyserNode.frequencyBinCount);
+ peakPitchHz = 120;
+ maxDb = -45;
+ specCtx.fillStyle = "#231b14";
+ specCtx.fillRect(0, 0, specCanvas.width, specCanvas.height);
+
+ (function renderSpec() {
+  if (!analyserNode) return;
+  analyserNode.getByteFrequencyData(freqData);
+  const w = specCanvas.width, h = specCanvas.height;
+
+  // Сдвигаем спектрограмму влево и рисуем новый столбец частот справа
+  const prev = specCtx.getImageData(2, 0, w - 2, h);
+  specCtx.putImageData(prev, 0, 0);
+  specCtx.fillStyle = "#231b14";
+  specCtx.fillRect(w - 2, 0, 2, h);
+
+  let peakBin = 1, peakVal = 0, sumVal = 0;
+  for (let i = 0; i < freqData.length; i++) {
+   const v = freqData[i];
+   sumVal += v;
+   if (v > peakVal) { peakVal = v; peakBin = i; }
+   const y = h - Math.round((i / freqData.length) * h);
+   if (v > 12) {
+    const ratio = v / 255;
+    specCtx.fillStyle = ratio > 0.65 ? "#e09f3e" : ratio > 0.35 ? "#6f8a96" : "#5b6130";
+    specCtx.fillRect(w - 2, y - 2, 2, 3);
+   }
+  }
+
+  const estHz = Math.max(85, Math.min(420, Math.round(90 + peakBin * 4.5)));
+  if (peakVal > 30) peakPitchHz = Math.round(peakPitchHz * 0.7 + estHz * 0.3);
+  const avgNorm = sumVal / (freqData.length * 255);
+  const dbNow = Math.round(-55 + avgNorm * 50);
+  if (dbNow > maxDb) maxDb = dbNow;
+
+  specCtx.fillStyle = "rgba(35,27,20,0.78)";
+  specCtx.fillRect(6, 4, 240, 16);
+  specCtx.fillStyle = "#8fd175";
+  specCtx.font = "bold 10.5px 'Courier New', monospace";
+  specCtx.fillText(`LIVE FFT · F0 ~${peakPitchHz} Гц · ${dbNow} dB`, 10, 15);
+
+  specRaf = requestAnimationFrame(renderSpec);
+ })();
+}
+
+function stopVoiceRecordingAndViz() {
+ cancelAnimationFrame(specRaf);
+ analyserNode = null;
+ if (voiceStream) { voiceStream.getTracks().forEach(t => t.stop()); voiceStream = null; }
+}
+
+function setVoiceParametersSummary(sourceLabel) {
+ const timbre = peakPitchHz < 165 ? "низкий тембр" : peakPitchHz < 225 ? "средний тембр" : "высокий тембр";
+ const voiceId = "VP-" + Math.abs((peakPitchHz * 131 + Math.abs(maxDb) * 17) | 0).toString(16).toUpperCase().padStart(6, "0");
+ const txt = `<b>Параметры голоса (${escapeHtml(sourceLabel)}):</b><br>` +
+  `• Голосовой слепок: <code>${voiceId}</code> (${timbre})<br>` +
+  `• Основная частота F0: <b>~${peakPitchHz} Гц</b> · пик уровня: <b>${maxDb} dB</b><br>` +
+  `• Спектральный диапазон: <b>90 Гц – 4.2 кГц</b>`;
+ localProfile.voiceParamsText = txt;
+ document.getElementById("voiceParamsBox").innerHTML = txt;
+}
+
+recVoiceBtn.onclick = async () => {
+ playTone("click");
+ try {
+  voiceStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+  voiceChunks = [];
+  mediaRec = new MediaRecorder(voiceStream);
+  mediaRec.ondataavailable = ev => { if (ev.data.size > 0) voiceChunks.push(ev.data); };
+  mediaRec.onstop = () => {
+   stopVoiceRecordingAndViz();
+   const r = new FileReader();
+   r.onload = () => {
+    localProfile.voiceDataUrl = String(r.result || "");
+    localProfile.voiceName = "запись_голоса.webm";
+    voiceAudioPlayer.src = localProfile.voiceDataUrl;
+    document.getElementById("voiceStatus").textContent = "Сохранено: запись_голоса.webm";
+    setVoiceParametersSummary("микрофон");
+    persistProfile();
+   };
+   r.readAsDataURL(new Blob(voiceChunks, { type: "audio/webm" }));
+  };
+  mediaRec.start();
+  recVoiceBtn.disabled = true;
+  stopVoiceBtn.disabled = false;
+  document.getElementById("voiceStatus").textContent = "Идёт запись голоса… строится спектрограмма.";
+  startRealtimeSpectrogram(voiceStream);
+ } catch (e) {
+  document.getElementById("voiceStatus").textContent = "Нет доступа к микрофону — выберите «Файл звука».";
+ }
+};
+
+stopVoiceBtn.onclick = () => {
+ playTone("ok");
+ if (mediaRec && mediaRec.state !== "inactive") mediaRec.stop();
+ recVoiceBtn.disabled = false;
+ stopVoiceBtn.disabled = true;
+};
+
+document.getElementById("voiceFileInput").onchange = e => {
+ const f = e.target.files && e.target.files[0]; if (!f) return;
+ const r = new FileReader();
+ r.onload = () => {
+  playTone("ok");
+  localProfile.voiceDataUrl = String(r.result || "");
+  localProfile.voiceName = f.name;
+  voiceAudioPlayer.src = localProfile.voiceDataUrl;
+  document.getElementById("voiceStatus").textContent = `Сохранено: ${f.name}`;
+  peakPitchHz = 140 + Math.round(Math.random() * 90);
+  maxDb = -12 - Math.round(Math.random() * 14);
+  setVoiceParametersSummary(f.name);
+  persistProfile();
+ };
+ r.readAsDataURL(f);
+};
+
+function openProfileModal() {
+ playTone("click");
+ const h = HOSTS[localProfile.hostId || selectedHostId];
+ document.getElementById("modalProfileBody").innerHTML =
+  `<div><b>Имя:</b> ${escapeHtml(localProfile.name || "Не указано")}</div>
+   <div><b>Контакт / роль:</b> ${escapeHtml(localProfile.role || "Не указано")}</div>
+   <div><b>Ведущий:</b> ${h.name} (${h.group})</div>
+   <div style="margin-top:6px">${localProfile.photoParamsText || "Параметры фото не зафиксированы."}</div>
+   <div style="margin-top:6px">${localProfile.voiceParamsText || "Параметры голоса не зафиксированы."}</div>`;
+ document.getElementById("modalPhotoImg").src = localProfile.photoDataUrl || DEFAULT_AVATAR_DATA;
+ document.getElementById("modalAudioPlayer").src = localProfile.voiceDataUrl || "";
+ document.getElementById("profileModal").classList.add("open");
+}
+document.getElementById("viewSavedProfileBtn").onclick = openProfileModal;
+document.getElementById("openProfileModalBtn").onclick = openProfileModal;
+document.getElementById("inspectLeakedBtn").onclick = openProfileModal;
+document.getElementById("closeProfileModalBtn").onclick = () => { playTone("click"); document.getElementById("profileModal").classList.remove("open"); };
+
+/* ==================== ШАГ 2 ==================== */
+function triggerLeakStage() {
+ localProfile.name = inpName.value.trim() || "Участник";
+ localProfile.role = inpRole.value.trim() || "Студент 36 группы";
+ persistProfile();
+ const h = HOSTS[selectedHostId];
+ document.getElementById("shockHostAvatar").innerHTML = makeHostSvg(selectedHostId, true);
+ document.getElementById("shockHostTitle").textContent = `${h.name} · В ШОКЕ ОТ УТЕЧКИ!`;
+ document.getElementById("shockSpeech").textContent = `«А-а-а!! Только что произошла утечка данных из анкеты (${localProfile.name})! Канал оказался открытым!»`;
+ document.getElementById("rewindProposalText").innerHTML = `<b>${h.name}:</b> «Откатим время назад до утечки и пройдём 4 обучающих интерактива, записывая важные правила в блокнотик!»`;
+ showView("viewLeak");
+ playTone("alarm");
+}
+document.getElementById("submitProfileBtn").onclick = triggerLeakStage;
+document.getElementById("rewindTimeBtn").onclick = () => {
+ const ov = document.getElementById("rewindOverlay"), clk = document.getElementById("rewindClockText");
+ ov.classList.add("active");
+ let step = 0;
+ const ticks = ["T−05:00", "T−03:00", "T−01:00", "T−00:00 · ТОЧКА ДО УТЕЧКИ"];
+ const iv = setInterval(() => {
+  clk.textContent = ticks[Math.min(step++, ticks.length - 1)];
+  if (step >= ticks.length) {
+   clearInterval(iv);
+   setTimeout(() => { ov.classList.remove("active"); showView("viewGames"); switchGame(0); }, 250);
+  }
+ }, 180);
+};
+
+/* ==================== БЛОКНОТИК ==================== */
+const notebookNotes = [];
+function addNotebookEntry(title, text) {
+ if (notebookNotes.some(n => n.title === title)) return;
+ notebookNotes.push({ title, text });
+ renderNotebook();
+}
+function renderNotebook() {
+ document.getElementById("nbCount").textContent = `${notebookNotes.length} / 4`;
+ const html = notebookNotes.map(n => `<div class="notebook-entry"><b>✓ ${escapeHtml(n.title)}</b>${escapeHtml(n.text)}</div>`).join("");
+ document.getElementById("notebookEntries").innerHTML = html || `<div class="mono" style="font-size:12px;opacity:.7">Пока пусто. Нажмите «Начать» в первом интерактиве!</div>`;
+ document.getElementById("modalNotebookList").innerHTML = html || `<p class="mono">Записей пока нет.</p>`;
+
+ if (notebookNotes.length === 4) {
+  const fBox = document.getElementById("finalQuestBox");
+  fBox.style.display = "block";
+  fBox.innerHTML = `<div class="stamp ok">ВСЕ 4 ИНТЕРАКТИВА ПРОЙДЕНЫ</div>
+   <h3 style="margin:6px 0">Поздравляем! Профиль спасён</h3>
+   <p style="margin:0 0 8px">Вы собрали полную базу знаний в <b>Блокнотике ПДн</b> и защитили данные (${escapeHtml(localProfile.name || "Участник")}).</p>
+   <button type="button" class="btn alt sm" onclick="document.getElementById('notebookModal').classList.add('open')">Открыть итоговый блокнот</button>`;
+ }
+}
+document.getElementById("openNotebookModalBtn").onclick = () => { playTone("click"); document.getElementById("notebookModal").classList.add("open"); };
+document.getElementById("closeNotebookModalBtn").onclick = () => { playTone("click"); document.getElementById("notebookModal").classList.remove("open"); };
+
+/* ==================== ПЕРЕКЛЮЧЕНИЕ ИНТЕРАКТИВОВ ==================== */
+function switchGame(idx) {
+ playTone("click");
+ document.querySelectorAll(".game-panel").forEach((p, i) => p.style.display = i === idx ? "block" : "none");
+ document.querySelectorAll("#gameStepBar .step-pill").forEach((p, i) => p.classList.toggle("on", i === idx));
+ if (idx === 3) {
+  updateSearchTargetUI();
+  stepOfficeCameraAndNpc();
+ }
+}
+function markDone(idx) {
+ const pill = document.querySelector(`#gameStepBar .step-pill[data-gidx="${idx}"]`);
+ if (pill) pill.classList.add("done");
+}
+document.querySelectorAll("#gameStepBar .step-pill").forEach(p => {
+ p.onclick = () => switchGame(Number(p.dataset.gidx));
+});
+
+/* ==================== 1. 3D-СЕРВЕРНАЯ ==================== */
+let srvInited = false, srvRunning = false, srvKills = 0, srvHp = 100, srvTls = false;
+let srvScene, srvCam, srvRen, srvThreats = [], srvShield, srvAngle = 0.4;
+document.getElementById("g1StartBtn").onclick = () => {
+ playTone("ok");
+ document.getElementById("g1StartOverlay").style.display = "none";
+ document.getElementById("g1TlsBtn").disabled = false;
+ initServer3D();
+ srvKills = 0; srvHp = 100; srvTls = false; srvRunning = true;
+ srvThreats.forEach(t => srvScene.remove(t)); srvThreats = [];
+ document.getElementById("g1Kills").textContent = "0 / 6";
+ document.getElementById("g1Hp").textContent = "100%";
+ document.getElementById("g1Status").textContent = "Атака!";
+};
+document.getElementById("g1TlsBtn").onclick = () => {
+ if (!srvRunning) return;
+ srvTls = true;
+ if (srvShield) srvShield.material.opacity = 0.6;
+ playTone("ok");
+ document.getElementById("g1TlsBtn").disabled = true;
+ document.getElementById("g1Status").textContent = "TLS активен!";
+};
+function initServer3D() {
+ if (srvInited) return; srvInited = true;
+ const cont = document.getElementById("threeServerContainer");
+ srvScene = new THREE.Scene(); srvScene.background = new THREE.Color(0x231b14);
+ srvCam = new THREE.PerspectiveCamera(45, (cont.clientWidth || 780) / 430, 0.1, 100);
+ srvRen = new THREE.WebGLRenderer({ antialias: true }); srvRen.setSize(cont.clientWidth || 780, 430);
+ cont.appendChild(srvRen.domElement);
+ srvScene.add(new THREE.AmbientLight(0xf6efdc, 0.85));
+ const rack = new THREE.Mesh(new THREE.BoxGeometry(1.5, 2.6, 1.2), new THREE.MeshLambertMaterial({ color: 0x3b2f24 }));
+ srvScene.add(rack);
+ srvShield = new THREE.Mesh(new THREE.CylinderGeometry(1.5, 1.5, 2.9, 14, 1, true), new THREE.MeshBasicMaterial({ color: 0x5b6130, wireframe: true, transparent: true, opacity: 0 }));
+ srvScene.add(srvShield);
+ const rc = new THREE.Raycaster(), mv = new THREE.Vector2();
+ let drag = false, px = 0;
+ cont.addEventListener("pointerdown", e => {
+  drag = true; px = e.clientX;
+  if (!srvRunning) return;
+  const r = cont.getBoundingClientRect();
+  mv.x = ((e.clientX - r.left) / r.width) * 2 - 1; mv.y = -((e.clientY - r.top) / r.height) * 2 + 1;
+  rc.setFromCamera(mv, srvCam);
+  const hits = rc.intersectObjects(srvThreats);
+  if (hits.length) {
+   srvScene.remove(hits[0].object); srvThreats = srvThreats.filter(t => t !== hits[0].object);
+   srvKills++; playTone("ok");
+   document.getElementById("g1Kills").textContent = `${srvKills} / 6`;
+   if (srvKills >= 6 && srvTls) {
+    srvRunning = false; markDone(0);
+    document.getElementById("g1Status").textContent = "Защищено!";
+    addNotebookEntry("1. Шифрование трафика (TLS)", "Открытый трафик легко перехватить. TLS-шифрование превращает ФИО и голос в нечитаемый код.");
+   }
+  }
+ });
+ window.addEventListener("pointerup", () => drag = false);
+ cont.addEventListener("pointermove", e => { if (drag) { srvAngle -= (e.clientX - px) * 0.01; px = e.clientX; } });
+ let tick = 0;
+ (function loop() {
+  requestAnimationFrame(loop);
+  srvCam.position.set(Math.sin(srvAngle) * 7, 2.2, Math.cos(srvAngle) * 7); srvCam.lookAt(0, 0, 0);
+  if (srvRunning) {
+   if (++tick % 50 === 0) {
+    const a = Math.random() * Math.PI * 2;
+    const m = new THREE.Mesh(new THREE.OctahedronGeometry(0.32), new THREE.MeshLambertMaterial({ color: 0x9c3a2b }));
+    m.position.set(Math.cos(a) * 5.5, (Math.random() - 0.3) * 1.5, Math.sin(a) * 5.5);
+    srvScene.add(m); srvThreats.push(m);
+   }
+   for (let i = srvThreats.length - 1; i >= 0; i--) {
+    const t = srvThreats[i];
+    t.position.addScaledVector(new THREE.Vector3(0, 0, 0).sub(t.position).normalize(), 0.032);
+    t.rotation.y += 0.05;
+    if (srvTls && t.position.length() < 1.6) {
+     srvScene.remove(t); srvThreats.splice(i, 1); srvKills++;
+     document.getElementById("g1Kills").textContent = `${Math.min(6, srvKills)} / 6`;
+     if (srvKills >= 6) {
+      srvRunning = false; markDone(0); document.getElementById("g1Status").textContent = "Защищено!";
+      addNotebookEntry("1. Шифрование трафика (TLS)", "Открытый трафик легко перехватить. TLS-шифрование превращает ФИО и голос в нечитаемый код.");
+     }
+    } else if (t.position.length() < 1.0) {
+     srvScene.remove(t); srvThreats.splice(i, 1); srvHp = Math.max(0, srvHp - 20);
+     document.getElementById("g1Hp").textContent = srvHp + "%"; playTone("err");
+    }
+   }
+  }
+  srvRen.render(srvScene, srvCam);
+ })();
+}
+
+/* ==================== 2. СОЦ. ИНЖЕНЕРИЯ ==================== */
+let seStep = 0;
+const SE_DIALOG = [
+ {
+  text: "«Срочно! Я из службы безопасности. Ваша анкета заблокирована — продиктуйте код из СМС, иначе данные удалятся через 2 минуты!»",
+  choices: [
+   { label: "Продиктовать код, чтобы не потерять анкету", ok: false, msg: "Ошибка! Настоящая техподдержка никогда не просит коды и пароли." },
+   { label: "Зафиксировать манипуляцию (искусственная срочность)", ok: true, msg: "Верно! Злоумышленник давит на спешку и страх." }
+  ]
+ },
+ {
+  text: "«Э-э… ладно, код не нужен. Просто пришлите фото паспорта в этот чат для сверки, это приказ руководства!»",
+  choices: [
+   { label: "Отправить фото, раз просит руководство", ok: false, msg: "Ловушка! Давление авторитетом — частый приём мошенников." },
+   { label: "Отказать и положить трубку", ok: true, msg: "Отлично! Вы раскусили злоумышленника." }
+  ]
+ }
+];
+function drawSeAvatar(glitch) {
+ const box = document.getElementById("seAvatarBox");
+ box.classList.toggle("glitch", glitch);
+ box.innerHTML = `<svg viewBox="0 0 64 64"><rect width="64" height="64" fill="#e3d6b7"/><circle cx="32" cy="26" r="14" fill="#d8b898" stroke="#2b2118" stroke-width="2.5"/><path d="M14 62c0-12 8-18 18-18s18 6 18 18z" fill="#4a4a46" stroke="#2b2118" stroke-width="2.5"/><circle cx="27" cy="25" r="2.5" fill="#2b2118"/><circle cx="37" cy="25" r="2.5" fill="#2b2118"/><path d="${glitch ? "M26 34l12-2" : "M27 33q5 3 10 0"}" stroke="#9c3a2b" stroke-width="2.2" fill="none"/></svg>`;
+}
+document.getElementById("g2StartBtn").onclick = () => {
+ playTone("ok");
+ document.getElementById("g2StartOverlay").style.display = "none";
+ seStep = 0; renderSeStep();
+};
+function renderSeStep() {
+ const st = SE_DIALOG[seStep];
+ drawSeAvatar(false);
+ document.getElementById("seDialogueText").textContent = st.text;
+ document.getElementById("seFeedback").textContent = "";
+ const chBox = document.getElementById("seChoices");
+ chBox.innerHTML = "";
+ st.choices.forEach(c => {
+  const b = document.createElement("button");
+  b.className = "btn sm " + (c.ok ? "alt" : "sec");
+  b.textContent = c.label;
+  b.onclick = () => {
+   if (c.ok) {
+    playTone("ok"); drawSeAvatar(true);
+    document.getElementById("seFeedback").innerHTML = `<b style="color:var(--olive)">${c.msg}</b>`;
+    setTimeout(() => {
+     if (seStep < SE_DIALOG.length - 1) { seStep++; renderSeStep(); }
+     else {
+      markDone(1);
+      addNotebookEntry("2. Социальная инженерия", "Мошенники используют срочность, страх и давление авторитетом. Никому не сообщайте коды и не шлите документы в мессенджеры.");
+      document.getElementById("seDialogueText").textContent = "Связь прервана! Атака отражена.";
+      chBox.innerHTML = "";
+     }
+    }, 900);
+   } else {
+    playTone("err");
+    document.getElementById("seFeedback").innerHTML = `<b style="color:var(--brick)">${c.msg}</b>`;
+   }
+  };
+  chBox.appendChild(b);
+ });
+}
+
+/* ==================== 3. 3D-ГРАФ ==================== */
+let grInited = false, grNodes = [], grFixed = 0;
+document.getElementById("g3StartBtn").onclick = () => {
+ playTone("ok");
+ document.getElementById("g3StartOverlay").style.display = "none";
+ initGraph3D();
+};
+function initGraph3D() {
+ if (grInited) return; grInited = true;
+ const cont = document.getElementById("threeGraphContainer");
+ const scene = new THREE.Scene(); scene.background = new THREE.Color(0x231b14);
+ const cam = new THREE.PerspectiveCamera(45, (cont.clientWidth || 780) / 430, 0.1, 100);
+ cam.position.set(0, 1.5, 6.5); cam.lookAt(0, 0, 0);
+ const ren = new THREE.WebGLRenderer({ antialias: true }); ren.setSize(cont.clientWidth || 780, 430);
+ cont.appendChild(ren.domElement);
+ scene.add(new THREE.AmbientLight(0xf6efdc, 0.9));
+
+ const core = new THREE.Mesh(new THREE.IcosahedronGeometry(0.8, 0), new THREE.MeshBasicMaterial({ color: 0x6f8a96, wireframe: true }));
+ scene.add(core);
+
+ [0, Math.PI / 2, Math.PI, Math.PI * 1.5].forEach(a => {
+  const m = new THREE.Mesh(new THREE.SphereGeometry(0.38, 16, 16), new THREE.MeshLambertMaterial({ color: 0x9c3a2b }));
+  m.userData = { angle: a, fixed: false };
+  scene.add(m); grNodes.push(m);
+ });
+
+ const rc = new THREE.Raycaster(), mv = new THREE.Vector2();
+ cont.addEventListener("pointerdown", e => {
+  const r = cont.getBoundingClientRect();
+  mv.x = ((e.clientX - r.left) / r.width) * 2 - 1; mv.y = -((e.clientY - r.top) / r.height) * 2 + 1;
+  rc.setFromCamera(mv, cam);
+  const hits = rc.intersectObjects(grNodes);
+  if (hits.length && !hits[0].object.userData.fixed) {
+   hits[0].object.userData.fixed = true;
+   hits[0].object.material.color.setHex(0x5b6130);
+   grFixed++; playTone("ok");
+   document.getElementById("g3Nodes").textContent = `${grFixed} / 4`;
+   if (grFixed === 4) {
+    markDone(2);
+    addNotebookEntry("3. Обезличивание данных", "Обезличивание делает невозможным определение личности без дополнительного ключа, снижая риск при утечке.");
+   }
+  }
+ });
+
+ (function loop() {
+  requestAnimationFrame(loop);
+  core.rotation.y += 0.01;
+  grNodes.forEach(n => {
+   n.userData.angle += 0.012;
+   n.position.set(Math.cos(n.userData.angle) * 2.3, Math.sin(n.userData.angle * 2) * 0.4, Math.sin(n.userData.angle) * 2.3);
+  });
+  ren.render(scene, cam);
+ })();
+}
+
+/* ==================== 4. ПОИСК В ОФИСЕ ==================== */
+const SEARCH_ITEMS = [
+ {
+  id: "obj-sticker",
+  name: "Стикер с паролем",
+  hint: "На Столе 01 рядом с клавиатурой",
+  reason: "Записанный пароль на виду позволяет постороннему войти в учётную запись сотрудника.",
+  silhouette: `<svg viewBox="0 0 36 32"><polygon points="5,4 31,4 31,24 25,29 5,29" fill="#f6efdc"/><path d="M10 11h16M10 16h12" stroke="#231b14" stroke-width="2.2"/></svg>`
+ },
+ {
+  id: "obj-usb",
+  name: "Флешка в ПК-блоке",
+  hint: "Воткнута в корпус ПК на Столе 02",
+  reason: "Незнакомая флешка в рабочем ПК может нести вредоносный код или скопировать базу данных.",
+  silhouette: `<svg viewBox="0 0 28 28"><rect x="2" y="9" width="8" height="10" rx="1.5" fill="#f6efdc"/><rect x="10" y="7" width="15" height="14" rx="3" fill="#f6efdc"/></svg>`
+ },
+ {
+  id: "obj-screen",
+  name: "Открытый экран",
+  hint: "На Столе 03 рядом с книгами",
+  reason: "Незаблокированный монитор при уходе сотрудника открывает чужим глазам данные на экране.",
+  silhouette: `<svg viewBox="0 0 48 40"><rect x="4" y="3" width="40" height="26" rx="3" fill="#f6efdc"/><path d="M24 29v6M15 35h18" stroke="#f6efdc" stroke-width="3"/></svg>`
+ },
+ {
+  id: "obj-paper",
+  name: "Бумажные анкеты",
+  hint: "На Столе 04 рядом со стаканом ручек",
+  reason: "Бумажные анкеты с персональными данными на столе легко сфотографировать или унести.",
+  silhouette: `<svg viewBox="0 0 38 32"><path d="M6 3h16l6 6v18H6z" fill="#f6efdc"/><path d="M10 13h14M10 18h14" stroke="#231b14" stroke-width="2"/></svg>`
+ }
+];
+
+let searchActive = false;
+let currentSearchIdx = 0;
+let npcX = 150;
+let npcDir = 1;
+let npcRaf = null;
+
+function updateSearchTargetUI() {
+ const item = SEARCH_ITEMS[currentSearchIdx];
+ document.getElementById("g4Found").textContent = `${currentSearchIdx} / ${SEARCH_ITEMS.length}`;
+ if (!item) {
+  document.getElementById("targetStepTag").textContent = "ПОИСК ЗАВЕРШЁН";
+  document.getElementById("targetItemName").textContent = "Все 4 предмета найдены!";
+  document.getElementById("targetItemHint").textContent = "Офис проверен";
+  document.getElementById("targetSilhouetteBox").innerHTML = `<span class="mono" style="color:#d9e0a4;font-weight:bold;font-size:12px">OK</span>`;
+  document.getElementById("targetItemReason").innerHTML = `<b>Итог:</b> нарушения зафиксированы и занесены в блокнотик.`;
+  document.querySelectorAll(".world-item").forEach(el => el.classList.remove("current-hint"));
+  return;
+ }
+ document.getElementById("targetStepTag").textContent = `ЦЕЛЬ ${currentSearchIdx + 1} ИЗ ${SEARCH_ITEMS.length}`;
+ document.getElementById("targetItemName").textContent = item.name;
+ document.getElementById("targetItemHint").textContent = item.hint;
+ document.getElementById("targetSilhouetteBox").innerHTML = item.silhouette;
+ document.getElementById("targetItemReason").innerHTML = `<b>Зачем искать:</b> ${escapeHtml(item.reason)}`;
+ document.querySelectorAll(".world-item").forEach(el => el.classList.toggle("current-hint", el.id === item.id && !el.classList.contains("found")));
+}
+
+function stepOfficeCameraAndNpc() {
+ const vp = document.getElementById("officeViewport");
+ const world = document.getElementById("officeWorld");
+ const npc = document.getElementById("walkerNpc");
+ if (!vp || !world || !npc) return;
+
+ const vpW = Math.max(320, vp.clientWidth || 760);
+ const worldW = 1440;
+
+ if (searchActive) {
+  npcX += npcDir * 1.3;
+  if (npcX > worldW - 140) npcDir = -1;
+  if (npcX < 130) npcDir = 1;
+  npc.style.left = npcX + "px";
+  npc.classList.toggle("flip", npcDir < 0);
+ }
+
+ const scale = Math.min(1, vpW / 980);
+ const effectiveVpW = vpW / scale;
+ const maxScroll = Math.max(0, worldW - effectiveVpW);
+ const targetCamX = Math.max(0, Math.min(maxScroll, npcX - effectiveVpW * 0.42));
+ world.style.transformOrigin = "top left";
+ world.style.transform = `scale(${scale}) translateX(${-targetCamX}px)`;
+
+ npcRaf = requestAnimationFrame(stepOfficeCameraAndNpc);
+}
+
+document.getElementById("g4StartBtn").onclick = () => {
+ playTone("ok");
+ document.getElementById("g4StartOverlay").style.display = "none";
+ searchActive = true;
+ currentSearchIdx = 0;
+ document.querySelectorAll(".world-item").forEach(el => el.classList.remove("found"));
+ updateSearchTargetUI();
+ cancelAnimationFrame(npcRaf);
+ stepOfficeCameraAndNpc();
+};
+
+SEARCH_ITEMS.forEach((item, idx) => {
+ const el = document.getElementById(item.id);
+ el.onclick = () => {
+  if (!searchActive || el.classList.contains("found")) return;
+  if (idx !== currentSearchIdx) {
+   playTone("err");
+   document.getElementById("targetItemReason").innerHTML =
+    `<b style="color:var(--brick)">Сейчас ищем:</b> «${escapeHtml(SEARCH_ITEMS[currentSearchIdx].name)}». Сверьте силуэт в углу.`;
+   return;
+  }
+  playTone("ok");
+  el.classList.add("found");
+  el.classList.remove("current-hint");
+  currentSearchIdx++;
+  updateSearchTargetUI();
+  if (currentSearchIdx >= SEARCH_ITEMS.length) {
+   searchActive = false;
+   markDone(3);
+   addNotebookEntry(
+    "4. Офисный аудит и ПДн",
+    "Не оставляйте пароли на стикерах, не втыкайте чужие флешки в ПК, блокируйте экран при уходе и убирайте бумажные анкеты со столов."
+   );
+  }
+ };
+});
+
+updateHostSelection(localProfile.hostId || "karina");
+syncProfile();
+updateSearchTargetUI();
+stepOfficeCameraAndNpc();
+</script>
+</body>
+</html>
