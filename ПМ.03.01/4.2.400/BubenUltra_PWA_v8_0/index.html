@@ -1,0 +1,1383 @@
+<!DOCTYPE html>
+<html lang="ru" data-theme="book">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="theme-color" content="#1e5f74">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <title>Buben-Ultra (BU-24/8M) — Interactive Acoustic & Ultrasonic Suppressor App</title>
+    <link rel="icon" type="image/svg+xml" href="assets/logo.svg">
+    <link rel="apple-touch-icon" href="assets/logo.svg">
+    <link rel="manifest" href="manifest.json">
+    <link rel="stylesheet" href="css/themes.css">
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <!-- ЖИВОЙ ПЕРЕЛИВАЮЩИЙСЯ ФОН ГЛАВНОГО ОКНА -->
+    <div class="app-aurora" aria-hidden="true">
+        <div class="aurora-orb orb-a"></div>
+        <div class="aurora-orb orb-b"></div>
+        <div class="aurora-orb orb-c"></div>
+    </div>
+
+    <!-- ПРИВЛЕКАТЕЛЬНАЯ ШИРОКОФОРМАТНАЯ ОБЛОЖКА-ФОЛИАНТ (v8.0 — БЕЗ ВХОДА АДМИНА) -->
+    <div id="splash-overlay" class="splash-overlay">
+        <div class="splash-aurora-orb s-orb-1"></div>
+        <div class="splash-aurora-orb s-orb-2"></div>
+        <div class="splash-aurora-orb s-orb-3"></div>
+        <div class="splash-folio-shell v75">
+            <div class="splash-folio-left">
+                <div class="splash-top-meta">
+                    <div class="splash-badge mono">PWA v8.0 • МОДЕЛЬ БУ-24/8М</div>
+                    <div class="lang-switch-bar" role="group" aria-label="Language" style="margin-bottom:0;">
+                        <button type="button" class="lang-pill active" data-set-lang="ru"><svg class="flag-svg" viewBox="0 0 24 16" aria-hidden="true"><rect width="24" height="5.33" fill="#ffffff"/><rect y="5.33" width="24" height="5.34" fill="#0039a6"/><rect y="10.67" width="24" height="5.33" fill="#d52b1e"/></svg><span>RU</span></button>
+                        <button type="button" class="lang-pill" data-set-lang="en"><svg class="flag-svg" viewBox="0 0 24 16" aria-hidden="true"><rect width="24" height="16" fill="#012169"/><path d="M0,0 L24,16 M24,0 L0,16" stroke="#ffffff" stroke-width="3.2"/><path d="M0,0 L24,16 M24,0 L0,16" stroke="#c8102e" stroke-width="1.6"/><path d="M12,0 V16 M0,8 H24" stroke="#ffffff" stroke-width="5"/><path d="M12,0 V16 M0,8 H24" stroke="#c8102e" stroke-width="3"/></svg><span>EN</span></button>
+                    </div>
+                </div>
+                <div class="splash-emblem-row">
+                    <div class="logo-ring-wrap large" style="margin:0;">
+                        <img src="assets/logo.svg" alt="Buben-Ultra Logo">
+                    </div>
+                    <div>
+                        <div class="splash-folio-kicker mono" data-i18n="splash_kicker">§ ПМ.03 • ТЕХНИЧЕСКАЯ ЗАЩИТА ИНФОРМАЦИИ</div>
+                        <h1><span class="brand-gradient-text">Buben-Ultra</span></h1>
+                        <div class="splash-folio-sub" data-i18n="splash_sub">Акустический и ультразвуковой подавитель диктофонов</div>
+                    </div>
+                </div>
+                <p class="splash-desc" data-i18n="splash_desc" style="text-align:left; margin:0 0 18px; max-width:none;">
+                    Интерактивное учебное приложение и 2D-симулятор ультразвукового и акустического подавителя диктофонов «Бубен-Ультра» (БУ-24/8М) для изучения конструкции, физики подавления и методики защиты речевой информации.
+                </p>
+                <div class="splash-specs-strip">
+                    <div class="sp-spec-chip"><small data-i18n="splash_spec_uz">УЗ-канал</small><strong class="mono">24–26 кГц</strong></div>
+                    <div class="sp-spec-chip"><small data-i18n="splash_spec_sec">Сектор</small><strong class="mono">60° (±30°)</strong></div>
+                    <div class="sp-spec-chip"><small data-i18n="splash_spec_gost">Норма ГОСТ</small><strong class="mono">W &lt; 15%</strong></div>
+                </div>
+            </div>
+
+            <div class="splash-folio-right v75">
+                <div class="splash-ornament" aria-hidden="true"><span></span><i>❧</i><span></span></div>
+                <div class="splash-ready-list">
+                    <div data-i18n="splash_feat_1">✦ 3 вида корпуса: передняя, задняя панель и плата PCB (16 узлов)</div>
+                    <div data-i18n="splash_feat_2">✦ План стола 60°, «УЗ-тень», живой речевой спектр и аудио</div>
+                    <div data-i18n="splash_feat_3">✦ Физика мембраны, калькулятор, Справочник ГОСТ и тест 33+</div>
+                </div>
+                <button id="btn-enter-app" class="splash-start-btn" data-i18n="splash_start">Запустить приложение →</button>
+                <div class="splash-beta-note" data-i18n="splash_beta_note">
+                    ℹ️ По умолчанию открывается профиль Студента (Оператор). Функция входа Администратора (Beta) доступна внутри приложения через кнопку профиля в верхней панели.
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ЭКРАН БЫСТРОЙ ИНИЦИАЛИЗАЦИИ ПРИ ЗАПУСКЕ ПРИЛОЖЕНИЯ (v8.0) -->
+    <div id="app-boot-overlay" class="app-boot-overlay" aria-hidden="true">
+        <div class="boot-card">
+            <div class="boot-ring"></div>
+            <div class="mono" style="font-size:11px; color:#d4af37; letter-spacing:1.2px; margin-bottom:4px;">BUBEN-ULTRA • БУ-24/8М</div>
+            <div id="boot-status-txt" style="font-size:15px; font-weight:800; color:#f8fafc; margin-bottom:12px;">Инициализация стенда...</div>
+            <div class="boot-bar-track"><div id="boot-bar-fill" class="boot-bar-fill"></div></div>
+        </div>
+    </div>
+
+    <!-- ПЛАВАЮЩАЯ ВЕРХНЯЯ ПАНЕЛЬ В СТИЛЕ iOS / TELEGRAM СО ВСТРОЕННОЙ ПОЛОСОЙ СКРОЛЛА -->
+    <div class="app-bar-wrap">
+        <header class="app-bar">
+            <div class="app-left-group">
+                <button id="btn-open-sidebar" class="glass-btn sidebar-trigger" title="Открыть боковое меню навигации" aria-label="Меню">☰</button>
+                <a href="#sec-hero" class="app-brand">
+                    <span class="logo-ring-wrap"><img src="assets/logo.svg" alt="Logo"></span>
+                    <div>
+                        <span class="brand-gradient-text" style="font-size:16px;">Buben-Ultra</span>
+                        <small data-i18n="bar_subtitle">Мод. БУ-24/8М • v8.0</small>
+                    </div>
+                </a>
+            </div>
+
+            <div id="bar-section-pill" class="bar-section-pill" title="Текущий раздел">
+                <span class="dot-live"></span>
+                <span id="bar-section-txt">00 • Главная</span>
+            </div>
+
+            <div class="app-actions">
+                <button id="btn-open-admin" class="glass-btn" title="Профиль и права доступа">🔐 <span>Вход</span></button>
+                <button id="btn-open-settings" class="glass-btn" title="Настройки, темы и производительность">⚙️</button>
+                <button class="glass-btn primary" onclick="BubenApp.Quiz.open()" data-i18n="bar_quiz">🎓 Тест</button>
+                <button id="btn-lock-app" class="glass-btn" title="Выйти на экран приветствия / Заблокировать">🚪</button>
+            </div>
+
+            <!-- Умная полоска прогресса скролла, влитая внутрь верхней панели -->
+            <div class="bar-scroll-track"><div id="bar-scroll-fill" class="bar-scroll-fill"></div></div>
+        </header>
+    </div>
+
+    
+    <!-- БОКОВОЕ СТЕКЛЯННОЕ МЕНЮ (СЛЕВА, РЯДОМ С ЛОГОТИПОМ) -->
+    <div id="sidebar-backdrop" class="sidebar-backdrop"></div>
+    <aside id="app-sidebar" class="app-sidebar" aria-label="Командное боковое меню приложения">
+        <div class="sidebar-head">
+            <div style="display:flex; align-items:center; gap:10px;">
+                <span class="logo-ring-wrap"><img src="assets/logo.svg" alt="Logo" style="width:34px; height:34px;"></span>
+                <div>
+                    <b class="brand-gradient-text" style="font-size:16px; display:block; line-height:1.1;">Buben-Ultra</b>
+                    <div id="sb-live-pill" class="sb-live-pill mono"><span class="sb-live-dot"></span><span id="sb-live-txt">БУ-24/8М • ВЫКЛ</span></div>
+                </div>
+            </div>
+            <button id="btn-close-sidebar" class="glass-btn" style="padding:6px 10px;" title="Закрыть меню (Esc)">✕</button>
+        </div>
+
+        <div class="sb-search-wrap">
+            <span class="sb-search-ic">🔍</span>
+            <input type="text" id="sb-search-inp" data-i18n-ph="sb_search_ph" placeholder="Быстрый поиск раздела..." autocomplete="off">
+        </div>
+
+        <!-- Отдельная кнопка открытия Справочника в полноразмерном окне -->
+        <button type="button" id="btn-open-ref-modal" class="sb-ref-launch-btn">
+            <span data-i18n="sb_ref_btn">📚 Справочник оператора и ГОСТ</span>
+            <span class="sb-ref-arrow mono" data-i18n="sb_ref_win">Окно ↗</span>
+        </button>
+
+        <!-- 2 чистые вкладки: Меню и Пульт -->
+        <div class="sb-tabs cols-2" role="tablist">
+            <button type="button" class="sb-tab-btn active" data-sb-tab="nav" data-i18n="sb_tab_nav">🧭 Меню</button>
+            <button type="button" class="sb-tab-btn" data-sb-tab="ctrl" data-i18n="sb_tab_ctrl">⚡ Пульт</button>
+        </div>
+
+        <!-- ВКЛАДКА 1: НАВИГАЦИЯ + ПРОГРЕСС + ЭЛЕГАНТНЫЙ ДОК ИНСТРУМЕНТОВ -->
+        <div id="sb-panel-nav" class="sb-panel active">
+            <div class="sb-progress-card">
+                <div class="sb-progress-head">
+                    <span data-i18n="sb_prog_lbl">Освоение руководства</span>
+                    <span id="sb-prog-pct" class="mono" style="color:var(--accent);">0%</span>
+                </div>
+                <div class="overall-track" style="height:6px;"><div id="sb-prog-fill" class="overall-fill"></div></div>
+            </div>
+
+            <div class="sidebar-group-title mono" data-i18n="sb_grp_sections">Разделы комплекса</div>
+            <div id="sb-nav-links" class="sidebar-links">
+                <a href="#sec-hero" class="sidebar-link active" data-sec="sec-hero"><span class="sb-num mono">00</span><span data-i18n="sb_00">Главная и обзор</span></a>
+                <a href="#sec-device" class="sidebar-link" data-sec="sec-device"><span class="sb-num mono">01</span><span data-i18n="sb_01">Корпус, PCB и запуск</span></a>
+                <a href="#sec-placement" class="sidebar-link" data-sec="sec-placement"><span class="sb-num mono">02</span><span data-i18n="sb_02">Диаграмма 60° и спектр</span></a>
+                <a href="#sec-physics" class="sidebar-link" data-sec="sec-physics"><span class="sb-num mono">03</span><span data-i18n="sb_03">Физика подавления УЗ</span></a>
+                <a href="#sec-calc" class="sidebar-link" data-sec="sec-calc"><span class="sb-num mono">04</span><span data-i18n="sb_04">Калькулятор зоны</span></a>
+                <a href="#sec-diag" class="sidebar-link" data-sec="sec-diag"><span class="sb-num mono">05</span><span data-i18n="sb_05">Диагностика сбоев</span></a>
+                <a href="#sec-protocol" class="sidebar-link" data-sec="sec-protocol"><span class="sb-num mono">06</span><span data-i18n="sb_06">Протокол лаборатории</span></a>
+                <a href="#sec-advisor" class="sidebar-link" data-sec="sec-advisor"><span class="sb-num mono">07</span><span data-i18n="sb_07">Подборщик СЗИ</span></a>
+                <a href="#sec-recorders" class="sidebar-link" data-sec="sec-recorders"><span class="sb-num mono">08</span><span data-i18n="sb_08">Тест диктофонов</span></a>
+                <a href="#sec-specs" class="sidebar-link" data-sec="sec-specs"><span class="sb-num mono">09</span><span data-i18n="sb_09">ТТХ, глоссарий и ГОСТ</span></a>
+            </div>
+
+            <div class="sidebar-group-title mono" data-i18n="sb_grp_tools">Инструменты</div>
+            <div class="sb-dock v75">
+                <button type="button" class="sb-dock-tile" onclick="BubenApp.Quiz.open()" title="Итоговое тестирование"><span>🎓</span><small data-i18n="sb_dock_quiz">Тест</small></button>
+                <button type="button" class="sb-dock-tile" id="sb-open-settings" title="Настройки и темы"><span>⚙️</span><small data-i18n="sb_dock_themes">Темы</small></button>
+                <button type="button" class="sb-dock-tile" id="sb-open-admin" title="Профиль и Админ"><span>🔐</span><small data-i18n="sb_dock_profile">Профиль</small></button>
+                <button type="button" class="sb-dock-tile" id="sb-btn-fullscreen" title="Полноэкранный режим (проектор)"><span>⛶</span><small data-i18n="sb_dock_full">Экран</small></button>
+                <button type="button" class="sb-dock-tile" onclick="window.print()" title="Печать отчёта"><span>🖨️</span><small data-i18n="sb_dock_print">Печать</small></button>
+            </div>
+        </div>
+
+        <!-- ВКЛАДКА 2: УЛУЧШЕННЫЙ АППАРАТНЫЙ ПУЛЬТ УПРАВЛЕНИЯ -->
+        <div id="sb-panel-ctrl" class="sb-panel">
+            <div class="sb-remote-shell">
+                <div style="display:flex; justify-content:space-between; align-items:center; font-size:10.5px; color:#94a3b8;" class="mono">
+                    <span>ПДУ • БУ-24/8М</span><span>LIVE TELEMETRY</span>
+                </div>
+                <div class="sb-remote-oled">
+                    <div><small>Мощность</small><strong id="sb-tele-pwr" class="mono">80%</strong></div>
+                    <div><small>Разборчивость</small><strong id="sb-tele-w" class="mono">90%</strong></div>
+                    <div><small>Дистанция</small><strong id="sb-tele-dist" class="mono">2.00 м</strong></div>
+                    <div><small>Режим</small><strong id="sb-tele-mode" class="mono">OFF</strong></div>
+                </div>
+                <button type="button" id="sb-btn-pwr" class="hw-btn pwr-btn" style="width:100%;">⏻ Питание: ВЫКЛ</button>
+                <div class="btn-grid">
+                    <button type="button" id="sb-btn-uz" class="hw-btn" style="font-size:11.5px; padding:8px;">УЗ 24 кГц</button>
+                    <button type="button" id="sb-btn-ac" class="hw-btn" style="font-size:11.5px; padding:8px;">Акуст. шум</button>
+                </div>
+            </div>
+
+            <div class="sidebar-group-title mono" style="margin-top:2px;">Оформление и язык</div>
+            <div class="sb-quick-themes">
+                <button type="button" class="sb-quick-btn active" data-set-theme="book">📜 Книга</button>
+                <button type="button" class="sb-quick-btn" data-set-theme="light">☀️ Светлая</button>
+                <button type="button" class="sb-quick-btn" data-set-theme="dark">🌙 Тёмная</button>
+            </div>
+            <div style="display:grid; grid-template-columns:1fr 1fr; gap:6px;">
+                <button type="button" class="sb-quick-btn active" data-set-lang="ru"><svg class="flag-svg" viewBox="0 0 24 16" aria-hidden="true"><rect width="24" height="5.33" fill="#ffffff"/><rect y="5.33" width="24" height="5.34" fill="#0039a6"/><rect y="10.67" width="24" height="5.33" fill="#d52b1e"/></svg><span>Русский</span></button>
+                <button type="button" class="sb-quick-btn" data-set-lang="en"><svg class="flag-svg" viewBox="0 0 24 16" aria-hidden="true"><rect width="24" height="16" fill="#012169"/><path d="M0,0 L24,16 M24,0 L0,16" stroke="#ffffff" stroke-width="3.2"/><path d="M0,0 L24,16 M24,0 L0,16" stroke="#c8102e" stroke-width="1.6"/><path d="M12,0 V16 M0,8 H24" stroke="#ffffff" stroke-width="5"/><path d="M12,0 V16 M0,8 H24" stroke="#c8102e" stroke-width="3"/></svg><span>English</span></button>
+            </div>
+
+            <div class="sb-toggle-row">
+                <span data-i18n="sb_eco">⚡ Эко-режим (слабый ПК)</span>
+                <label class="ios-switch"><input type="checkbox" id="sb-eco-cb"><span class="ios-slider"></span></label>
+            </div>
+            <div class="sb-toggle-row">
+                <span data-i18n="sb_sound">🔊 Звуки интерфейса</span>
+                <label class="ios-switch"><input type="checkbox" id="sb-sound-cb"><span class="ios-slider"></span></label>
+            </div>
+            <div class="sb-toggle-row">
+                <span data-i18n="sb_paged">📖 Листание вбок (страницы)</span>
+                <label class="ios-switch"><input type="checkbox" id="sb-paged-cb"><span class="ios-slider"></span></label>
+            </div>
+
+            <div class="sb-widget-card">
+                <div class="sb-widget-head" data-i18n="sb_sw_title">⏱️ Секундомер эксперимента</div>
+                <div class="sb-sw-row">
+                    <span id="sb-sw-display" class="mono">00:00.0</span>
+                    <div style="display:flex; gap:5px;">
+                        <button type="button" id="sb-sw-toggle" class="sb-mini-act">▶</button>
+                        <button type="button" id="sb-sw-reset" class="sb-mini-act">↺</button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="sb-widget-card">
+                <div class="sb-widget-head" data-i18n="sb_notes_title">📝 Быстрые заметки оператора</div>
+                <textarea id="sb-quick-notes" class="sb-quick-notes" rows="2" data-i18n-ph="sb_notes_ph" placeholder="Запишите замеры С/Ш, W% или вывод..."></textarea>
+            </div>
+        </div>
+
+        <div class="sidebar-status-box">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px;">
+                <b style="color:var(--text);">Стенд: БУ-24/8М</b>
+                <span class="mono" style="font-size:10.5px; color:var(--accent); font-weight:800;">v8.0</span>
+            </div>
+            <div>Роль: <span id="sb-role-label" class="mono" style="color:var(--accent); font-weight:700;">Гость</span> • Тема: <span id="sb-theme-label" class="mono" style="color:var(--accent); font-weight:700;">Старинная книжная</span></div>
+            <button id="sb-lock-app" class="glass-btn" style="width:100%; justify-content:center; margin-top:10px; font-size:12px;" data-i18n="sb_exit">🚪 Выйти на экран приветствия</button>
+        </div>
+    </aside>
+
+    <!-- УЛУЧШЕННАЯ СТЕКЛЯННАЯ БОКОВАЯ ПОЛОСА КРУЖОЧКОВ -->
+    <aside class="side-rail" aria-label="Навигация по разделам">
+        <button class="rail-dot active" data-target="sec-hero" data-label="0. Главная"></button>
+        <button class="rail-dot" data-target="sec-device" data-label="1. Корпус, PCB и запуск"></button>
+        <button class="rail-dot" data-target="sec-placement" data-label="2. Диаграмма 60° и спектр"></button>
+        <button class="rail-dot" data-target="sec-physics" data-label="3. Физика подавления"></button>
+        <button class="rail-dot" data-target="sec-calc" data-label="4. Калькулятор зоны"></button>
+        <button class="rail-dot" data-target="sec-diag" data-label="5. Диагностика неисправностей"></button>
+        <button class="rail-dot" data-target="sec-protocol" data-label="6. Протокол и заметки"></button>
+        <button class="rail-dot" data-target="sec-advisor" data-label="7. Подбор СЗИ"></button>
+        <button class="rail-dot" data-target="sec-recorders" data-label="8. Тест диктофонов"></button>
+        <button class="rail-dot" data-target="sec-specs" data-label="9. ТТХ, глоссарий и ГОСТ"></button>
+    </aside>
+
+    <main class="page-wrap">
+        <div id="admin-broadcast-banner" class="admin-broadcast-banner"><span id="admin-broadcast-text"></span><button class="glass-btn" style="padding:3px 9px; font-size:11px;" onclick="this.parentElement.style.display='none'">✕</button></div>
+        <!-- РАЗДЕЛ 0: ГЛАВНЫЙ ЭКРАН -->
+        <section id="sec-hero" class="hero reveal visible">
+            <div class="hero-card-main glass-surface">
+                <div class="hero-top-row">
+                    <span class="logo-ring-wrap"><img src="assets/logo.svg" alt="Buben-Ultra" style="width:46px; height:46px;"></span>
+                    <div class="hero-eyebrow" data-i18n="hero_eyebrow">ПМ.03 • Техническая защита информации • Интерактивное приложение (PWA v8.0)</div>
+                </div>
+                <h1><span class="brand-gradient-text">Buben-Ultra (BU-24/8M)</span> — Acoustic &amp; Ultrasonic Suppressor</h1>
+
+                <div class="bilingual-desc">
+                    <div class="en-line">An interactive manual and 2D simulator for the Buben-Ultra (model BU-24/8M) ultrasonic and acoustic suppressor designed to protect confidential speech from covert voice recorders.</div>
+                    <div class="ru-line">Интерактивное руководство и 2D-симулятор ультразвукового и акустического подавителя «Бубен-Ультра» (модель БУ-24/8М), предназначенного для защиты конфиденциальной речи от негласной записи на диктофоны.</div>
+                </div>
+
+                <div class="overall-progress-box">
+                    <span style="font-size:13px; font-weight:700;" data-i18n="hero_progress">Прогресс освоения руководства:</span>
+                    <div class="overall-track"><div id="overall-fill" class="overall-fill"></div></div>
+                    <strong id="overall-pct" class="mono" style="color:var(--accent); font-size:13.5px;">0%</strong>
+                </div>
+
+                <div class="hero-actions">
+                    <a href="#sec-device" class="btn-primary" data-i18n="hero_start_btn">Начать работу с прибором ↓</a>
+                </div>
+
+                <div class="hero-nav-grid">
+                    <a href="#sec-device" class="nav-tile">
+                        <div class="nav-tile-num mono">01 / УСТРОЙСТВО</div>
+                        <h3 data-i18n="tile_1_h">Корпус и плата PCB</h3>
+                        <p data-i18n="tile_1_p">3 вида (спереди, сзади, внутри), 16 узлов, питание и пульт ДУ.</p>
+                    </a>
+                    <a href="#sec-placement" class="nav-tile">
+                        <div class="nav-tile-num mono">02 / РАССТАНОВКА</div>
+                        <h3 data-i18n="tile_2_h">Диаграмма 60° и спектр</h3>
+                        <p data-i18n="tile_2_p">Перетаскивание диктофона, УЗ-тень, ввод угла и микрофон ПК.</p>
+                    </a>
+                    <a href="#sec-physics" class="nav-tile">
+                        <div class="nav-tile-num mono">03–05 / ЛАБОРАТОРИЯ</div>
+                        <h3 data-i18n="tile_3_h">Физика, расчёт и ремонт</h3>
+                        <p data-i18n="tile_3_p">Анимация мембраны, калькулятор зоны и диагност неисправностей.</p>
+                    </a>
+                    <a href="#sec-protocol" class="nav-tile">
+                        <div class="nav-tile-num mono">06–08 / ПРАКТИКУМ</div>
+                        <h3 data-i18n="tile_4_h">Протокол, подбор и ГОСТ</h3>
+                        <p data-i18n="tile_4_p">Экспорт отчёта, подборщик СЗИ, глоссарий, чеклист ТО и тест.</p>
+                    </a>
+                </div>
+            </div>
+        </section>
+
+        <!-- РАЗДЕЛ 1: ИНТЕРАКТИВНЫЙ 2D-КОРПУС -->
+        <section id="sec-device" class="lab-section reveal">
+            <div class="section-head">
+                <div class="section-index mono" data-i18n="sec1_idx">Раздел 01 • Устройство, внутренняя схема и порядок запуска</div>
+                <h2 data-i18n="sec1_h2">Интерактивная модель прибора «Бубен-Ультра» (модель БУ-24/8М)</h2>
+                <p class="section-sub">Переключайте виды корпуса (Передняя панель / Задняя панель / Внутри PCB), кликайте по узлам, регулируйте мощность ползунком или точным вводом числа.</p>
+            </div>
+
+            <div class="bench-grid">
+                <div class="device-stage glass-surface">
+                    <div class="stage-bar">
+                        <span class="mono" style="font-size:12px; color:var(--text-muted);">ВИД КОРПУСА ПРИБОРА</span>
+                        <div class="panel-switch">
+                            <button id="btn-face-front" class="seg-btn active">Передняя панель</button>
+                            <button id="btn-face-rear" class="seg-btn">Задняя панель</button>
+                            <button id="btn-face-pcb" class="seg-btn">Внутри (Схема PCB)</button>
+                        </div>
+                    </div>
+
+                    <div id="buben-chassis" class="buben-body">
+                        <div class="buben-top-strip">
+                            <span class="buben-brand mono">БУБЕН-УЛЬТРА • БУ-24/8М</span>
+                            <span class="buben-serial mono">СЗИ ФСТЭК • Мод. БУ-24/8М • S/N 2026-046-001</span>
+                        </div>
+
+                        <div id="face-front" class="buben-face active">
+                            <div class="buben-front-grid">
+                                <div>
+                                    <div id="uz-matrix" class="uz-matrix" data-part="uz_matrix">
+                                        <div class="uz-emitters">
+                                            <div class="uz-cell"></div><div class="uz-cell"></div><div class="uz-cell"></div><div class="uz-cell"></div>
+                                            <div class="uz-cell"></div><div class="uz-cell"></div><div class="uz-cell"></div><div class="uz-cell"></div>
+                                        </div>
+                                        <div class="mono" style="font-size:10px; color:#94a3b8; text-align:center;">УЗ-МАТРИЦА 24–26 кГц (60°)</div>
+                                    </div>
+                                    <div id="speaker-grille" class="speaker-grille mono" data-part="speaker">
+                                        АКУСТИЧЕСКИЙ ДИФФУЗОР (БАББЛ-ШУМ)
+                                    </div>
+                                </div>
+
+                                <div class="buben-controls">
+                                    <div id="mini-oled" class="oled-mini mono off"><span>ОЖИДАНИЕ (DC 12В)</span><span>OFF</span></div>
+                                    <div class="led-strip" data-part="leds">
+                                        <div class="led-item"><i id="led-pwr" class="led"></i>СЕТЬ</div>
+                                        <div class="led-item"><i id="led-uz" class="led"></i>УЗ</div>
+                                        <div class="led-item"><i id="led-ac" class="led"></i>ШУМ</div>
+                                        <div class="led-item"><i id="led-err" class="led"></i>АВАР</div>
+                                    </div>
+                                    <button id="btn-hw-pwr" class="hw-btn pwr-btn" data-part="power_btn">⏻ ПИТАНИЕ: ВЫКЛ</button>
+                                    <div class="btn-grid">
+                                        <button id="btn-hw-uz" class="hw-btn" data-part="uz_btn" disabled>УЗ 24 кГц: ВЫКЛ</button>
+                                        <button id="btn-hw-ac" class="hw-btn" data-part="ac_btn" disabled>АКУСТ. ШУМ: ВЫКЛ</button>
+                                    </div>
+                                    <div class="ctrl" data-part="power_knob">
+                                        <div class="ctrl-row">
+                                            <span>Мощность (%)</span>
+                                            <input type="number" id="hw-power-num" class="num-pill mono" min="10" max="100" value="80" title="Введите мощность от 10 до 100%">
+                                        </div>
+                                        <input type="range" id="hw-power-range" min="10" max="100" value="80">
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div id="face-rear" class="buben-face">
+                            <div class="rear-chassis-plate">
+                                <div class="rear-top-deck">
+                                    <div class="rear-vent-grille" title="Вентиляционные жалюзи охлаждения усилителя класса D">
+                                        <span></span><span></span><span></span><span></span><span></span><span></span>
+                                    </div>
+                                    <div class="rear-nameplate" data-part="rear_plate">
+                                        <div class="mono" style="font-size:10px; color:#cbd5e1; font-weight:800; letter-spacing:0.8px;">ПОДАВИТЕЛЬ «БУБЕН-УЛЬТРА» • БУ-24/8М</div>
+                                        <div class="mono" style="font-size:9px; color:#94a3b8;">АБВГ.468214.001 • DC 12В/2А • Li-Ion 11.1В • УХЛ 4.2</div>
+                                    </div>
+                                    <button type="button" id="rear-seal-btn" class="rear-seal-sticker" data-part="rear_seal" title="Гарантийная пломба ОТК">
+                                        <span class="mono">ОТК</span>
+                                        <small>ПЛОМБА</small>
+                                    </button>
+                                </div>
+
+                                <div class="rear-grid v78">
+                                    <!-- Порт 1: DC 12V с подключаемым кабелем -->
+                                    <div id="port-dc" class="rear-port v78 connected" data-part="port_dc" title="Кликните, чтобы подключить или вынуть штекер DC 12 В">
+                                        <div class="port-visual">
+                                            <div class="barrel-jack"><span class="barrel-pin"></span></div>
+                                            <div class="plug-cable dc-cable"><span>12V</span></div>
+                                        </div>
+                                        <span class="rp-name">Питание DC 12 В</span>
+                                        <small id="port-dc-st" class="mono">Сеть 12.0 В</small>
+                                    </div>
+
+                                    <!-- Порт 2: ИК / ПДУ с подключаемым датчиком -->
+                                    <div id="port-ir" class="rear-port v78 connected" data-part="port_ir" title="Кликните, чтобы подключить/отключить выносной ИК-датчик">
+                                        <div class="port-visual">
+                                            <div class="trs-jack"><i id="ir-rx-led" class="ir-rx-led"></i></div>
+                                            <div class="plug-cable ir-cable"><span>IR</span></div>
+                                        </div>
+                                        <span class="rp-name">Выносной ИК / ПДУ</span>
+                                        <small id="port-ir-st" class="mono">Датчик активен</small>
+                                    </div>
+
+                                    <!-- Порт 3: Байонетный держатель предохранителя 2 А -->
+                                    <div id="port-fuse" class="rear-port v78 connected" data-part="port_fuse" title="Кликните, чтобы проверить/заменить плавкий предохранитель 2 А">
+                                        <div class="port-visual">
+                                            <div class="fuse-cartridge">
+                                                <div class="fuse-glass"><span class="fuse-filament"></span></div>
+                                            </div>
+                                        </div>
+                                        <span class="rp-name">Предохранитель 2 А</span>
+                                        <small id="port-fuse-st" class="mono">Исправен (ВП1)</small>
+                                    </div>
+
+                                    <!-- Порт 4: Латунная клемма заземления GND с проводом -->
+                                    <div id="port-gnd" class="rear-port v78" data-part="port_gnd" title="Кликните, чтобы прикрутить/снять провод заземления GND">
+                                        <div class="port-visual">
+                                            <div class="gnd-nut"><span>⏚</span></div>
+                                            <div class="plug-cable gnd-cable"><span>GND</span></div>
+                                        </div>
+                                        <span class="rp-name">Заземление GND</span>
+                                        <small id="port-gnd-st" class="mono">Отключено</small>
+                                    </div>
+                                </div>
+
+                                <!-- Живая сервисная телеметрия задней панели -->
+                                <div class="rear-meter-bar mono">
+                                    <div><small>ВХОД</small><strong id="rm-volt">12.0 В</strong></div>
+                                    <div><small>ТОК</small><strong id="rm-amp">0.00 А</strong></div>
+                                    <div><small>ЗАЗЕМЛЕНИЕ</small><strong id="rm-gnd">НЕТ</strong></div>
+                                    <div><small>АКБ</small><strong id="rm-bat">96%</strong></div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div id="face-pcb" class="buben-face">
+                            <!-- Панель инженерных режимов платы PCB -->
+                            <div class="pcb-toolbar">
+                                <div class="pcb-mode-group" role="group" aria-label="Режим платы PCB">
+                                    <button type="button" class="pcb-mode-btn active" data-pcb-view="normal">🔬 Схема</button>
+                                    <button type="button" class="pcb-mode-btn" data-pcb-view="thermal">🌡️ Тепловизор</button>
+                                    <button type="button" class="pcb-mode-btn" data-pcb-view="probe">⚡ Щуп (Тест)</button>
+                                </div>
+                                <span id="pcb-bus-badge" class="pcb-bus-badge mono">ШИНЫ: ОЖИДАНИЕ</span>
+                            </div>
+
+                            <div id="pcb-board-el" class="pcb-board v78">
+                                <!-- Медные дорожки и анимированные сигнальные шины (SVG) -->
+                                <svg class="pcb-traces-svg" viewBox="0 0 600 230" preserveAspectRatio="none" aria-hidden="true">
+                                    <!-- Шина питания (АКБ -> Контроллер -> Усилитель D) -->
+                                    <path id="trace-pwr-1" class="pcb-trace trace-pwr" d="M 100 175 L 100 65" />
+                                    <path id="trace-pwr-2" class="pcb-trace trace-pwr" d="M 165 60 L 210 60 L 210 175 L 250 175" />
+                                    <!-- Шина УЗ 24 кГц (Синтезатор УЗ -> Усилитель D) -->
+                                    <path id="trace-uz-1" class="pcb-trace trace-uz" d="M 300 95 L 300 140 L 340 140" />
+                                    <path id="trace-uz-2" class="pcb-trace trace-uz" d="M 175 45 L 230 45" />
+                                    <!-- Шина DSP Баббл-шум (DSP -> Усилитель D) -->
+                                    <path id="trace-ac-1" class="pcb-trace trace-ac" d="M 495 95 L 495 140 L 450 140" />
+                                    <path id="trace-ac-2" class="pcb-trace trace-ac" d="M 370 45 L 420 45" />
+                                </svg>
+
+                                <!-- Монтажные отверстия платы по углам -->
+                                <i class="pcb-hole tl"></i><i class="pcb-hole tr"></i><i class="pcb-hole bl"></i><i class="pcb-hole br"></i>
+
+                                <div id="pcb-ctrl" class="pcb-chip v78" data-part="pcb_ctrl">
+                                    <div class="chip-top-row mono"><span>U1 • MCU</span><i class="smd-led" id="smd-ctrl"></i></div>
+                                    <strong class="mono">КОНТРОЛЛЕР</strong>
+                                    <span>Питание + ИК + Защита</span>
+                                    <div class="chip-temp mono" id="temp-ctrl">24°C</div>
+                                </div>
+
+                                <div id="pcb-uz" class="pcb-chip v78" data-part="pcb_uz">
+                                    <div class="chip-top-row mono"><span>U2 • DDS</span><i class="smd-led" id="smd-uz"></i></div>
+                                    <strong class="mono">СИНТЕЗАТОР УЗ</strong>
+                                    <span id="pcb-uz-freq-lbl">24.8 кГц (Модуляция)</span>
+                                    <div class="chip-temp mono" id="temp-uz">24°C</div>
+                                </div>
+
+                                <div id="pcb-dsp" class="pcb-chip v78" data-part="pcb_dsp">
+                                    <div class="chip-top-row mono"><span>U3 • DSP</span><i class="smd-led" id="smd-dsp"></i></div>
+                                    <strong class="mono">DSP БАББЛ-ШУМ</strong>
+                                    <span>0.3–4.5 кГц (Речь)</span>
+                                    <div class="chip-temp mono" id="temp-dsp">24°C</div>
+                                </div>
+
+                                <div id="pcb-bat" class="pcb-chip v78" data-part="pcb_bat">
+                                    <div class="chip-top-row mono"><span>BT1 • Li-Ion</span><span id="pcb-bat-pct" style="color:#34d399;">96%</span></div>
+                                    <strong class="mono">АКБ Li-Ion 12В</strong>
+                                    <div class="pcb-bat-bar"><div id="pcb-bat-fill" style="width:96%;"></div></div>
+                                    <div class="chip-temp mono" id="temp-bat">23°C</div>
+                                </div>
+
+                                <div id="pcb-amp" class="pcb-chip v78" style="grid-column: span 2;" data-part="pcb_amp">
+                                    <div class="chip-top-row mono"><span>U4 • CLASS-D AMP (2 CH)</span><i class="smd-led" id="smd-amp"></i></div>
+                                    <strong class="mono">УСИЛИТЕЛЬ КЛАССА D (8×УЗ + ДИФФУЗОР)</strong>
+                                    <span>КПД &gt; 88% • Выход до 120 дБ на 1 м</span>
+                                    <div class="chip-temp mono" id="temp-amp">25°C</div>
+                                </div>
+
+                                <!-- Интерактивные контрольные точки для режима «Щуп (Мультиметр)» -->
+                                <button type="button" class="pcb-tp" style="left:17%; top:47%;" data-tp="tp1" data-part="pcb_tp1" title="TP1: Вход +12 В">TP1</button>
+                                <button type="button" class="pcb-tp" style="left:36%; top:24%;" data-tp="tp2" data-part="pcb_tp2" title="TP2: Логика +3.3 В">TP2</button>
+                                <button type="button" class="pcb-tp" style="left:56%; top:50%;" data-tp="tp3" data-part="pcb_tp3" title="TP3: Несущая УЗ">TP3</button>
+                                <button type="button" class="pcb-tp" style="left:79%; top:52%;" data-tp="tp4" data-part="pcb_tp4" title="TP4: Силовой выход">TP4</button>
+                            </div>
+
+                            <!-- Встроенный цифровой мультиметр / термомонитор платы PCB -->
+                            <div class="pcb-meter-bar mono">
+                                <span id="pcb-probe-ic">⚡</span>
+                                <span id="pcb-probe-readout">Выберите узел платы или включите «🌡️ Тепловизор» / «⚡ Щуп» для замеров</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="remote-bar">
+                        <span><b>Дистанционное управление:</b> скрытное включение через выносной ИК-порт</span>
+                        <button id="btn-ir-remote" class="hw-btn" style="padding:7px 14px;">📡 Пульт ДУ: Вкл/Выкл</button>
+                    </div>
+
+                    <!-- ЭКСКЛЮЗИВНАЯ ПАНЕЛЬ АДМИНИСТРАТОРА (RBAC: ТОЛЬКО ADMIN) -->
+                    <div id="admin-overdrive-box" class="admin-overdrive-box">
+                        <h4>
+                            <span>⚡ Инженерный режим Администратора (Overdrive)</span>
+                            <span class="mono" style="font-size:10.5px;">ADMIN ONLY</span>
+                        </h4>
+                        <div class="grid-2-eq" style="gap:10px; align-items:center;">
+                            <div class="ctrl">
+                                <div class="ctrl-row light-txt">
+                                    <span>Несущая частота УЗ (кГц)</span>
+                                    <span id="adm-freq-val" class="mono" style="color:var(--accent); font-weight:800;">24.8 кГц</span>
+                                </div>
+                                <input type="range" id="adm-freq-range" min="22.0" max="28.0" step="0.2" value="24.8">
+                            </div>
+                            <div style="display:flex; gap:6px; flex-wrap:wrap;">
+                                <button id="btn-adm-turbo" class="glass-btn" style="flex:1; justify-content:center;">🔥 Турбо 130%</button>
+                                <button id="btn-adm-fault" class="glass-btn" title="Смоделировать сбой предохранителя">⚡ Сбой</button>
+                                <button id="btn-adm-reset-hw" class="glass-btn" style="color:var(--danger);">↺ Сброс</button>
+                            </div>
+                        </div>
+                        <div style="display:flex; gap:6px; margin-top:10px;">
+                            <input type="text" id="adm-broadcast-inp" placeholder="Системное объявление для стенда..." style="flex:1; padding:7px 10px; border-radius:9px; border:1px solid var(--border); background:var(--bg-card); color:var(--text); font-size:12px;">
+                            <button id="btn-adm-broadcast" class="glass-btn primary" style="padding:6px 12px; font-size:12px;">📢 Вывести</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="inspector-card glass-surface">
+                    <div class="part-info-box">
+                        <div id="insp-tag" class="part-tag mono">Инспектор конструкции</div>
+                        <h3 id="insp-title">Матрица УЗ-излучателей (8 пьезоэлементов)</h3>
+                        <p id="insp-desc">Формирует направленный пучок ультразвука 24–26 кГц (конус 60°, дальность до 2.5 м). Кликните на любой узел корпуса или платы слева, чтобы увидеть его назначение.</p>
+                    </div>
+
+                    <div style="font-size:12px; font-weight:800; color:var(--accent); text-transform:uppercase;" class="mono">
+                        Чеклист запуска оператора:
+                    </div>
+                    <div class="step-list">
+                        <div id="step-1" class="step-item">
+                            <div class="step-num">1</div>
+                            <div><b>Включите питание прибора</b><span>Нажмите «⏻ ПИТАНИЕ» на корпусе (или «Пульт ДУ»).</span></div>
+                        </div>
+                        <div id="step-2" class="step-item">
+                            <div class="step-num">2</div>
+                            <div><b>Активируйте УЗ-канал (24 кГц)</b><span>Нажмите «УЗ 24 кГц» — матрица излучателей начнёт работу.</span></div>
+                        </div>
+                        <div id="step-3" class="step-item">
+                            <div class="step-num">3</div>
+                            <div><b>Включите речеподобную помеху</b><span>Нажмите «АКУСТ. ШУМ» для защиты от диктофонов с УЗ-фильтром.</span></div>
+                        </div>
+                        <div id="step-4" class="step-item">
+                            <div class="step-num">4</div>
+                            <div><b>Настройте расстановку на столе</b><span>Поверните корпус ниже или проверьте перекрытие папкой.</span></div>
+                        </div>
+                        <div id="step-5" class="step-item">
+                            <div class="step-num">5</div>
+                            <div><b>Проведите контрольное прослушивание</b><span>Сравните звук для уха человека и для диктофона.</span></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- РАЗДЕЛ 2: РАССТАНОВКА И СПЕКТР -->
+        <section id="sec-placement" class="lab-section reveal">
+            <div class="section-head">
+                <div class="section-index mono" data-i18n="sec2_idx">Раздел 02 • Методика расстановки и спектральный контроль</div>
+                <h2 data-i18n="sec2_h2">Диаграмма направленности (60°), УЗ-тень и живой спектр</h2>
+                <p class="section-sub">Перетаскивайте диктофон мышкой или пальцем по столу, вводите точный угол поворота прибора (`-90°…+90°`), ставьте преграду или включите микрофон ПК.</p>
+            </div>
+
+            <div class="scenario-bar">
+                <button id="scen-1" class="scen-btn">✅ Сценарий 1: Штатное УЗ-подавление</button>
+                <button id="scen-2" class="scen-btn">📁 Сценарий 2: Диктофон за папкой (УЗ-тень)</button>
+                <button id="scen-3" class="scen-btn">📐 Сценарий 3: Диктофон вне конуса 60°</button>
+                <button id="scen-4" class="scen-btn">⚡ Сценарий 4: Авария предохранителя 2 А</button>
+            </div>
+
+            <div class="bench-grid">
+                <div class="scope-card">
+                    <div class="scope-topbar mono">
+                        <span>ПЛАН СТОЛА (ПЕРЕТАЩИТЕ ДИКТОФОН)</span>
+                        <div class="scope-tools">
+                            <button class="mini-btn" onclick="BubenApp.Canvas.exportPng('canvas-placement', 'buben_placement.png')">PNG</button>
+                            <span id="scope-pill" class="status-pill pill-alert">ПРИБОР ВЫКЛЮЧЕН</span>
+                        </div>
+                    </div>
+                    <div class="scope-canvas-wrap draggable"><canvas id="canvas-placement"></canvas></div>
+                </div>
+
+                <div class="scope-card">
+                    <div class="scope-topbar mono">
+                        <span>ВХОД ДИКТОФОНА + СПЕКТР 0–28 кГц</span>
+                        <div class="scope-tools">
+                            <button id="btn-mic-live" class="mini-btn">🎙️ Микрофон ПК</button>
+                            <button id="btn-pause-scope" class="mini-btn">⏸ Пауза</button>
+                            <button class="mini-btn" onclick="BubenApp.Canvas.exportPng('canvas-scope', 'buben_spectrum.png')">PNG</button>
+                        </div>
+                    </div>
+                    <div class="scope-canvas-wrap"><canvas id="canvas-scope"></canvas></div>
+                </div>
+            </div>
+
+            <div class="buben-body" style="margin-top:16px;">
+                <div class="bench-grid" style="align-items:center;">
+                    <div class="oled-screen">
+                        <div class="oled-metric"><label>Дистанция</label><strong id="oled-dist" class="mono">2.00 м</strong></div>
+                        <div class="oled-metric"><label>Отношение С/Ш</label><strong id="oled-snr" class="mono alert">+18 дБ</strong></div>
+                        <div class="oled-metric"><label>Разборчивость W</label><strong id="oled-w" class="mono alert">90%</strong></div>
+                    </div>
+
+                    <div style="display:flex; flex-direction:column; gap:10px;">
+                        <div class="ctrl">
+                            <div class="ctrl-row">
+                                <span>Поворот корпуса (°)</span>
+                                <input type="number" id="angle-num" class="num-pill mono" min="-90" max="90" value="0" title="Введите угол поворота от -90 до +90°">
+                            </div>
+                            <input type="range" id="angle-range" min="-90" max="90" step="1" value="0">
+                        </div>
+                        <div class="btn-grid">
+                            <button id="btn-toggle-obs" class="hw-btn">Поставить преграду (папку)</button>
+                            <button id="btn-listen-mode" class="hw-btn">Слух: Ухо человека</button>
+                        </div>
+                        <button id="btn-listen-audio" class="hw-btn">Контрольное прослушивание</button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- РАЗДЕЛ 3: ФИЗИКА ПРОЦЕССА -->
+        <section id="sec-physics" class="lab-section reveal">
+            <div class="section-head">
+                <div class="section-index mono" data-i18n="sec3_idx">Раздел 03 • Физический принцип работы</div>
+                <h2 data-i18n="sec3_h2">Как ультразвук 24 кГц подавляет микрофон диктофона</h2>
+                <p class="section-sub">Человеческое ухо не воспринимает частоты выше 20 кГц, но мощное УЗ-давление перегружает мембрану и нелинейный усилитель диктофона, превращая запись в интермодуляционный шум.</p>
+            </div>
+
+            <div class="bench-grid">
+                <div class="scope-card">
+                    <div class="scope-topbar mono">
+                        <span>РАЗРЕЗ ВХОДНОГО ТРАКТА ДИКТОФОНА</span>
+                        <span class="status-pill pill-info">АНИМАЦИЯ ФИЗИКИ</span>
+                    </div>
+                    <div class="scope-canvas-wrap"><canvas id="canvas-physics"></canvas></div>
+                </div>
+
+                <div class="panel-card glass-surface">
+                    <h3>Управление экспериментом</h3>
+                    <p style="font-size:13.5px; color:var(--text-muted);">
+                        Отключите УЗ-помеху, чтобы увидеть чистую запись речи в памяти диктофона, а затем включите её снова и задайте точную мощность.
+                    </p>
+                    <div class="phys-mic-switch">
+                        <button type="button" class="seg-btn active" data-phys-mic="mems">📱 МЭМС-микрофон</button>
+                        <button type="button" class="seg-btn" data-phys-mic="filtered">🛡️ С УЗ-фильтром</button>
+                        <button type="button" class="seg-btn" data-phys-mic="high">🎙️ Студийный</button>
+                    </div>
+                    <div class="oled-screen cols-2" style="padding:9px 12px;">
+                        <div class="oled-metric"><label>Искажения (THD)</label><strong id="phys-thd-val" class="mono">0%</strong></div>
+                        <div class="oled-metric"><label>Режим усилителя</label><strong id="phys-stage-val" class="mono" style="font-size:12px;">ЛИНЕЙНЫЙ</strong></div>
+                    </div>
+                    <button id="btn-phys-uz" class="hw-btn active-cyan">УЗ-помеха 24 кГц: ВКЛ</button>
+                    <div class="ctrl">
+                        <div class="ctrl-row light-txt">
+                            <span>Мощность УЗ-излучения (%)</span>
+                            <input type="number" id="phys-power-num" class="num-pill light-pill mono" min="10" max="100" value="80">
+                        </div>
+                        <input type="range" id="phys-power-range" min="10" max="100" value="80">
+                    </div>
+                    <div style="font-size:13px; color:var(--text-muted); padding-top:6px; border-top:1px solid var(--border);">
+                        <b>Физический вывод:</b> из-за нелинейности входного каскада микрофона высокочастотные колебания 24–26 кГц детектируются в слышимый диапазон, вызывая жёсткое ограничение (клиппинг) и разрушая полезный речевой сигнал.
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- РАЗДЕЛ 4: КАЛЬКУЛЯТОР -->
+        <section id="sec-calc" class="lab-section reveal">
+            <div class="section-head">
+                <div class="section-index mono" data-i18n="sec4_idx">Раздел 04 • Инженерный расчёт</div>
+                <h2 data-i18n="sec4_h2">Калькулятор эффективности подавления в помещении</h2>
+                <p class="section-sub">Рассчитайте ожидаемое отношение сигнал/шум (С/Ш) и словесную разборчивость W (%) для конкретной дистанции и параметров кабинета.</p>
+            </div>
+
+            <div class="panel-card glass-surface">
+                <div class="grid-2-eq" style="align-items:center;">
+                    <div class="calc-inputs">
+                        <div class="calc-field">
+                            <label>Уровень речи L₀ на 1 м (дБ)</label>
+                            <input type="number" id="calc-l0" value="70" min="45" max="95">
+                        </div>
+                        <div class="calc-field">
+                            <label>Дистанция до диктофона (м)</label>
+                            <input type="number" id="calc-r" value="1.8" min="0.3" max="10" step="0.1">
+                        </div>
+                        <div class="calc-field">
+                            <label>Мощность «Бубен-Ультра» (%)</label>
+                            <input type="number" id="calc-pwr" value="80" min="10" max="100" step="5">
+                        </div>
+                        <div class="calc-field">
+                            <label>Акустика переговорной</label>
+                            <select id="calc-env">
+                                <option value="0">Стандартный кабинет (0 дБ)</option>
+                                <option value="4">Стеклянные стены (+4 дБ)</option>
+                                <option value="-6">Акустическая отделка (-6 дБ)</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div style="display:flex; flex-direction:column; gap:10px;">
+                        <div class="oled-screen cols-2">
+                            <div class="oled-metric"><label>Речь у диктофона</label><strong id="calc-out-spl" class="mono">64.9 дБ</strong></div>
+                            <div class="oled-metric"><label>Эффективн. помеха</label><strong id="calc-out-jam" class="mono">70.9 дБ</strong></div>
+                            <div class="oled-metric"><label>Итоговое С/Ш</label><strong id="calc-out-snr" class="mono warn">-6.0 дБ</strong></div>
+                            <div class="oled-metric"><label>Разборчивость W</label><strong id="calc-out-w" class="mono ok">12%</strong></div>
+                        </div>
+                        <div class="calc-presets-row">
+                            <button type="button" class="mini-preset-btn" data-calc-preset="68,1.5,80,0">🏛️ Переговорная</button>
+                            <button type="button" class="mini-preset-btn" data-calc-preset="74,2.2,90,4">🪟 Стекло</button>
+                            <button type="button" class="mini-preset-btn" data-calc-preset="65,1.2,70,-6">🎧 Акуст. отделка</button>
+                        </div>
+                    </div>
+                </div>
+                <div class="scope-card" style="min-height:220px; margin-top:4px;">
+                    <div class="scope-topbar mono">
+                        <span>ГРАФИК РАЗБОРЧИВОСТИ W (%) ПО ДИСТАНЦИИ (0.5 – 6.0 М)</span>
+                        <span class="status-pill pill-info">ЖИВАЯ КРИВАЯ</span>
+                    </div>
+                    <div class="scope-canvas-wrap" style="min-height:190px;"><canvas id="canvas-calc-graph"></canvas></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- РАЗДЕЛ 5: ДИАГНОСТИКА НЕИСПРАВНОСТЕЙ -->
+        <section id="sec-diag" class="lab-section reveal">
+            <div class="section-head">
+                <div class="section-index mono" data-i18n="sec5_idx">Раздел 05 • Интерактивная диагностика</div>
+                <h2 data-i18n="sec5_h2">Тренажёр поиска и устранения неисправностей</h2>
+                <p class="section-sub">Выберите признак неисправности слева, чтобы получить пошаговый алгоритм проверки и устранения согласно инструкции по эксплуатации.</p>
+            </div>
+
+            <div class="diag-grid">
+                <div id="diag-list" class="diag-list"></div>
+                <div class="diag-detail glass-surface">
+                    <h3 id="diag-title"></h3>
+                    <div class="diag-row"><b>Вероятная причина:</b> <span id="diag-cause"></span></div>
+                    <div class="diag-row"><b>Что проверить оператору:</b> <span id="diag-check"></span></div>
+                    <div class="diag-row"><b>Способ устранения:</b> <span id="diag-fix"></span></div>
+                    <div style="display:flex; align-items:center; gap:10px; margin-top:14px; flex-wrap:wrap;">
+                        <button type="button" id="btn-diag-apply-fix" class="btn-primary" style="padding:9px 16px; font-size:13px;">🔧 Устранить неисправность на стенде</button>
+                        <span id="diag-fix-status" class="mono" style="font-size:12px; color:var(--success); font-weight:800;"></span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- РАЗДЕЛ 6: ПРОТОКОЛ ЛАБОРАТОРНОЙ ПРОВЕРКИ -->
+        <section id="sec-protocol" class="lab-section reveal">
+            <div class="section-head">
+                <div class="section-index mono" data-i18n="sec6_idx">Раздел 06 • Практикум и фиксация результатов</div>
+                <h2 data-i18n="sec6_h2">Протокол лабораторной проверки</h2>
+                <p class="section-sub">Заполните поля по итогам экспериментов на стенде — приложение автоматически подставит текущие параметры прибора и сформирует отчёт (.txt).</p>
+            </div>
+
+            <div class="panel-card glass-surface">
+                <div class="calc-inputs">
+                    <div class="calc-field">
+                        <label>Оператор / Студент и группа</label>
+                        <input type="text" id="rep-operator" value="" placeholder="Введите ФИО оператора и группу">
+                    </div>
+                    <div class="calc-field">
+                        <label>Объект / Помещение проверки</label>
+                        <input type="text" id="rep-room" value="Учебная лаборатория ТЗИ, каб. 204" placeholder="Название кабинета">
+                    </div>
+                </div>
+                <div class="calc-field">
+                    <label>Наблюдения и выводы по проверке УЗ-конуса и УЗ-тени</label>
+                    <textarea id="rep-notes" rows="3" placeholder="Опишите результаты проверки разборчивости W и влияния преграды..."></textarea>
+                </div>
+                <div class="proto-snap-box">
+                    <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:8px;">
+                        <b style="font-size:13px; color:var(--accent);">📊 Таблица замеров со стенда</b>
+                        <div style="display:flex; gap:6px;">
+                            <button type="button" id="btn-proto-snap" class="glass-btn primary" style="padding:6px 12px; font-size:12px;">➕ Снять замер</button>
+                            <button type="button" id="btn-proto-clear" class="glass-btn" style="padding:6px 10px; font-size:12px; color:var(--danger);">Очистить</button>
+                        </div>
+                    </div>
+                    <div id="proto-log-list" class="proto-log-list mono">Замеров пока нет — нажмите «➕ Снять замер», чтобы зафиксировать текущие С/Ш и W% со стенда.</div>
+                </div>
+                <div style="display:flex; gap:10px; flex-wrap:wrap;">
+                    <button id="btn-export-report" class="btn-primary">💾 Скачать протокол (.txt)</button>
+                    <button class="btn-ghost" onclick="window.print()">🖨️ Печать страницы</button>
+                </div>
+
+            </div>
+        </section>
+
+        <!-- РАЗДЕЛ 7: НОВЫЙ — ИНТЕРАКТИВНЫЙ ПОДБОРЩИК СЗИ И РЕЖИМОВ -->
+        <section id="sec-advisor" class="lab-section reveal">
+            <div class="section-head">
+                <div class="section-index mono" data-i18n="sec7_idx">Раздел 07 • Инженерный выбор конфигурации</div>
+                <h2 data-i18n="sec7_h2">Интерактивный подборщик режима и комплекса СЗИ</h2>
+                <p class="section-sub">Выберите типовые условия переговоров, чтобы получить рекомендованный режим работы «Бубен-Ультра» (БУ-24/8М) и состав дополнительных мер защиты.</p>
+            </div>
+
+            <div id="advisor-grid" class="advisor-grid"></div>
+            <div class="panel-card glass-surface">
+                <div class="diag-row"><b>Рекомендуемый режим:</b> <span id="adv-mode" style="color:var(--accent); font-weight:700;"></span></div>
+                <div class="diag-row"><b>Методика установки:</b> <span id="adv-setup"></span></div>
+                <div class="diag-row"><b>Дополнительные меры:</b> <span id="adv-extra"></span></div>
+                <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+                    <button type="button" id="btn-adv-apply" class="btn-primary" style="padding:9px 16px; font-size:13px;">⚡ Применить режим на 2D-стенде</button>
+                    <span id="adv-apply-status" class="mono" style="font-size:12px; color:var(--success); font-weight:800;"></span>
+                </div>
+            </div>
+        </section>
+
+                <!-- РАЗДЕЛ 8: НОВЫЙ — СРАВНИТЕЛЬНЫЙ СТЕНД ДИКТОФОНОВ -->
+        <section id="sec-recorders" class="lab-section reveal">
+            <div class="section-head">
+                <div class="section-index mono" data-i18n="sec8_idx">Раздел 08 • Испытания на реальных устройствах</div>
+                <h2 data-i18n="sec8_h2">Сравнительный стенд устойчивости диктофонов</h2>
+                <p class="section-sub">Выберите тип скрытого диктофона, чтобы сравнить остаточную разборчивость речи W (%) при работе УЗ-канала, акустического баббл-шума и комбинированного режима.</p>
+            </div>
+
+            <div id="recorder-grid" class="advisor-grid"></div>
+            <div class="panel-card glass-surface">
+                <p id="rec-desc" style="font-size:13.5px; color:var(--text-muted);"></p>
+                <div class="ctrl" style="padding:10px 14px; border-radius:12px; background:var(--bg-soft); border:1px solid var(--border);">
+                    <div class="ctrl-row light-txt">
+                        <span>📏 Дистанция испытания диктофона (м):</span>
+                        <strong id="rec-dist-val" class="mono" style="color:var(--accent);">1.5 м</strong>
+                    </div>
+                    <input type="range" id="rec-dist-range" min="0.5" max="4.0" step="0.1" value="1.5">
+                </div>
+                <div style="display:flex; flex-direction:column; gap:10px; margin:6px 0;">
+                    <div>
+                        <div style="display:flex; justify-content:space-between; font-size:12.5px; font-weight:700; margin-bottom:4px;">
+                            <span>Только УЗ 24 кГц</span><span id="rec-val-uz" class="mono"></span>
+                        </div>
+                        <div class="overall-track"><div id="rec-bar-uz" class="overall-fill"></div></div>
+                    </div>
+                    <div>
+                        <div style="display:flex; justify-content:space-between; font-size:12.5px; font-weight:700; margin-bottom:4px;">
+                            <span>Только Акустический шум (Баббл)</span><span id="rec-val-ac" class="mono"></span>
+                        </div>
+                        <div class="overall-track"><div id="rec-bar-ac" class="overall-fill"></div></div>
+                    </div>
+                    <div>
+                        <div style="display:flex; justify-content:space-between; font-size:12.5px; font-weight:700; margin-bottom:4px;">
+                            <span>Комбинированный режим (УЗ + Шум)</span><span id="rec-val-both" class="mono"></span>
+                        </div>
+                        <div class="overall-track"><div id="rec-bar-both" class="overall-fill"></div></div>
+                    </div>
+                </div>
+                <div class="diag-row" style="margin-bottom:0;"><b>Рекомендация оператора:</b> <span id="rec-tip" style="color:var(--accent); font-weight:700;"></span></div>
+            </div>
+        </section>
+
+        <!-- РАЗДЕЛ 8: ТТХ, ГЛОССАРИЙ, ЧЕКЛИСТ ТО И ЛИТЕРАТУРА -->
+        <section id="sec-specs" class="lab-section reveal">
+            <div class="section-head">
+                <div class="section-index mono" data-i18n="sec9_idx">Раздел 09 • Паспорт, глоссарий, ТО и литература</div>
+                <h2 data-i18n="sec9_h2">Эксплуатационная документация прибора</h2>
+            </div>
+
+            <div class="ref-tabs">
+                <button class="ref-tab active" data-panel="tab-ttx">Технические характеристики (ТТХ)</button>
+                <button class="ref-tab" data-panel="tab-gloss">Интерактивный глоссарий</button>
+                <button class="ref-tab" data-panel="tab-to">Регламент ТО и безопасность</button>
+                <button class="ref-tab" data-panel="tab-lit">Нормативы и литература (ГОСТ)</button>
+            </div>
+
+            <div id="tab-ttx" class="ref-panel active">
+                <table class="data-table">
+                    <thead><tr><th>Параметр</th><th>Паспортное значение («Бубен-Ультра», мод. БУ-24/8М)</th></tr></thead>
+                    <tbody>
+                        <tr><td>Модель / модификация изделия</td><td class="mono">«Бубен-Ультра», модель БУ-24/8М (АБВГ.468214.001)</td></tr>
+                        <tr><td>Частота ультразвукового канала</td><td class="mono">24 – 26 кГц (модулированный)</td></tr>
+                        <tr><td>Частота акустической речеподобной помехи</td><td class="mono">0.3 – 4.5 кГц («баббл-шум»)</td></tr>
+                        <tr><td>Уровень УЗ-давления на расстоянии 1 м</td><td class="mono">до 120 дБ</td></tr>
+                        <tr><td>Дальность подавления диктофонов</td><td class="mono">до 2.5 м (УЗ) / до 4 м (акустика)</td></tr>
+                        <tr><td>Ширина диаграммы направленности УЗ</td><td class="mono">~60° по горизонтали и вертикали</td></tr>
+                        <tr><td>Питание / Защита цепей</td><td class="mono">DC 12 В (адаптер) или Li-Ion АКБ 2600 мАч / предохранитель 2 А</td></tr>
+                        <tr><td>Время автономной работы</td><td class="mono">до 2 часов (при мощности 80%)</td></tr>
+                        <tr><td>Условия эксплуатации</td><td class="mono">+5 °C … +40 °C, влажность до 80%</td></tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <div id="tab-gloss" class="ref-panel">
+                <div class="panel-card glass-surface">
+                    <div class="calc-field">
+                        <label>Поиск по терминам ТЗИ и акустической защиты</label>
+                        <input type="text" id="glossary-search" placeholder="Введите термин (например: УЗ-тень, баббл-шум, интермодуляция)...">
+                    </div>
+                    <div id="glossary-grid" class="glossary-grid"></div>
+                </div>
+            </div>
+
+            <div id="tab-to" class="ref-panel">
+                <div class="info-cards">
+                    <div class="info-card glass-surface">
+                        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+                            <h4 style="margin:0;">Чеклист предэксплуатационной проверки</h4>
+                            <span id="to-ready-badge" class="mono" style="font-size:11px; font-weight:800; color:var(--warning);">0 / 4</span>
+                        </div>
+                        <div class="overall-track" style="height:6px; margin-bottom:8px;"><div id="to-ready-fill" class="overall-fill"></div></div>
+                        <label class="to-check"><input type="checkbox"> Проверить отсутствие механических повреждений корпуса и решётки УЗ</label>
+                        <label class="to-check"><input type="checkbox"> Проверить целостность предохранителя 2 А и подключение адаптера 12 В</label>
+                        <label class="to-check"><input type="checkbox"> Убедиться, что перед УЗ-матрицей нет папок, сумок и плотных преград</label>
+                        <label class="to-check"><input type="checkbox"> Выполнить пробную запись на смартфон/диктофон для контроля W &lt; 15%</label>
+                    </div>
+                    <div class="info-card glass-surface">
+                        <h4>Требования безопасности</h4>
+                        <ul>
+                            <li>Не направлять работающую УЗ-матрицу ближе 0.5 м в лицо и органы слуха.</li>
+                            <li>Не перекрывать вентиляционные отверстия корпуса во время работы.</li>
+                            <li>Использовать только штатный блок питания DC 12 В / 2 А.</li>
+                            <li>Для защиты телефонных линий дополнительно применять УЗТЛ («Гранит-8»).</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <div id="tab-lit" class="ref-panel">
+                <div class="info-cards">
+                    <div class="info-card glass-surface">
+                        <h4>Нормативная база</h4>
+                        <ul>
+                            <li><b>ФЗ № 149-ФЗ</b> «Об информации, информационных технологиях и о защите информации».</li>
+                            <li><b>ГОСТ Р 50840-95</b> «Передача речи по трактам связи. Методы оценки разборчивости».</li>
+                            <li><b>ГОСТ Р 53114-2008</b> «Защита информации. Основные термины и определения».</li>
+                            <li>Методика оценки защищённости речевой информации ФСТЭК России.</li>
+                        </ul>
+                    </div>
+                    <div class="info-card glass-surface">
+                        <h4>Учебная литература (ГОСТ Р 7.0.100-2018)</h4>
+                        <ul>
+                            <li><b>Хорев, А. А.</b> Техническая защита информации. Т. 1. Технические каналы утечки информации. — Москва : НПЦ «Аналитика», 2008. — 436 с.</li>
+                            <li><b>Бузов, Г. А.</b> Защита от утечки информации по техническим каналам. — Москва : Горячая линия — Телеком, 2005. — 416 с.</li>
+                            <li><b>Зайцев, А. П.</b> Технические средства и методы защиты информации. — Москва : Горячая линия — Телеком, 2012. — 442 с.</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+
+        </section>
+    </main>
+
+        <!-- НИЖНЯЯ ПЛАВАЮЩАЯ ПАНЕЛЬ ГОРИЗОНТАЛЬНОГО ПЕРЕЛИСТЫВАНИЯ (v8.0) -->
+    <nav id="page-nav-dock" class="page-nav-dock" aria-label="Постраничная навигация">
+        <button type="button" id="btn-page-prev" class="page-arrow-btn" title="Предыдущий раздел (←)">
+            <span class="pa-ic">←</span>
+            <span class="pa-lbl" data-i18n="pager_prev">Назад</span>
+        </button>
+        <div class="page-nav-center">
+            <div class="page-nav-meta">
+                <span id="page-num-badge" class="mono">01 / 10</span>
+                <span id="page-title-label">Главная</span>
+            </div>
+            <div id="page-nav-dots" class="page-nav-dots" aria-label="Страницы"></div>
+        </div>
+        <button type="button" id="btn-page-next" class="page-arrow-btn next" title="Следующий раздел (→)">
+            <span class="pa-lbl" data-i18n="pager_next">Далее</span>
+            <span class="pa-ic">→</span>
+        </button>
+    </nav>
+
+    <!-- ПОЛНОЦЕННЫЙ FOOTER ПРИЛОЖЕНИЯ -->
+    <footer class="app-footer">
+        <div class="footer-card glass-surface">
+            <div class="footer-col">
+                <div style="display:flex; align-items:center; gap:10px; margin-bottom:10px;">
+                    <span class="logo-ring-wrap"><img src="assets/logo.svg" alt="Logo" style="width:32px; height:32px;"></span>
+                    <div>
+                        <b class="brand-gradient-text" style="font-size:16px;">Buben-Ultra (BU-24/8M)</b>
+                        <div style="font-size:11.5px; color:var(--text-muted);">Интерактивное руководство и 2D-симулятор</div>
+                    </div>
+                </div>
+                <p style="font-size:12.5px; color:var(--text-muted); line-height:1.5;">
+                    Локальное кроссплатформенное PWA-приложение (Windows, Linux, macOS, iOS, Android) с комплектом эксплуатационной документации по ГОСТ.
+                </p>
+            </div>
+            <div class="footer-col">
+                <h4>Разделы</h4>
+                <div class="footer-links">
+                    <a href="#sec-device">1. Корпус, PCB и запуск</a>
+                    <a href="#sec-placement">2. Диаграмма 60° и спектр</a>
+                    <a href="#sec-physics">3. Физика подавления УЗ</a>
+                    <a href="#sec-calc">4. Калькулятор зоны</a>
+                </div>
+            </div>
+            <div class="footer-col">
+                <h4>Инструменты и защита</h4>
+                <div class="footer-links">
+                    <a href="#sec-diag">5. Диагностика неисправностей</a>
+                    <a href="#sec-protocol">6. Протокол лаборатории</a>
+                    <a href="#sec-advisor">7. Подборщик СЗИ</a>
+                    <a href="#sec-specs">8. ТТХ, глоссарий и ГОСТ</a>
+                </div>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <span>© 2026–2027 <b>Buben-Ultra Interactive App</b> • Модель <b>БУ-24/8М</b> • Версия <span class="mono">v8.0</span></span>
+            <a href="#sec-hero" class="glass-btn" style="padding:6px 12px; font-size:12px; text-decoration:none;">Наверх ↑</a>
+        </div>
+    </footer>
+
+    <!-- ОКНО СОГЛАСИЯ С COOKIE / ЛОКАЛЬНЫМ ХРАНИЛИЩЕМ -->
+    <div id="cookie-banner" class="cookie-banner" role="dialog" aria-label="Согласие на использование локальных данных">
+        <div class="cookie-text">
+            <b data-i18n="cookie_title">🍪 Локальное хранилище и Cookie</b>
+            Приложение использует локальное хранилище браузера (localStorage) для сохранения вашей темы, настроек стекла, прогресса и результатов тестирования. Данные не передаются третьим лицам.
+        </div>
+        <div class="cookie-btns">
+            <button id="btn-cookie-ess" class="glass-btn" data-i18n="cookie_ess">Только необходимые</button>
+            <button id="btn-cookie-all" class="glass-btn primary" data-i18n="cookie_all">Принять всё</button>
+        </div>
+    </div>
+
+    <!-- МОДАЛЬНОЕ ОКНО АДМИНИСТРАТОРА И ПРОФИЛЯ (v8.0 RBAC, БЕЗ ПОДСКАЗОК ПАРОЛЯ) -->
+    <div id="admin-modal" class="modal-backdrop">
+        <div class="modal-card" style="max-width:650px;">
+            <button id="btn-close-admin" class="modal-close">&times;</button>
+
+            <div id="admin-login-view">
+                <div class="section-index mono">Система разграничения прав доступа (RBAC)</div>
+                <h2 style="font-size:22px; margin-bottom:6px;" data-i18n="adm_title">🔐 Вход Администратора (Beta)</h2>
+                <p style="font-size:13px; color:var(--text-muted); margin-bottom:14px;">
+                    Введите ваши учётные данные для активации привилегий роли, управления устройствами и просмотра журнала аудита.
+                </p>
+                <div class="calc-inputs" style="margin-bottom:12px;">
+                    <div class="calc-field">
+                        <label>Логин</label>
+                        <input type="text" id="adm-login-inp" placeholder="Введите логин" autocomplete="username">
+                    </div>
+                    <div class="calc-field">
+                        <label>Пароль</label>
+                        <div class="pass-wrap"><input type="password" id="adm-pass-inp" data-i18n-ph="splash_pass_ph" placeholder="Введите пароль" autocomplete="current-password"><button type="button" class="eye-btn" data-toggle-pass="adm-pass-inp" title="Показать/скрыть пароль">👁️</button></div>
+                    </div>
+                </div>
+                <div id="adm-login-err" style="color:var(--danger); font-size:12.5px; font-weight:700; margin-bottom:10px; min-height:18px;"></div>
+                <button id="btn-admin-login" class="btn-primary" style="width:100%; justify-content:center;">Войти в систему →</button>
+            </div>
+
+            <div id="admin-dash-view" style="display:none;">
+                <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap; margin-bottom:8px;">
+                    <div style="display:flex; align-items:center; gap:10px;">
+                        <span id="adm-cur-avatar" style="font-size:34px;">🛡️</span>
+                        <div>
+                            <h3 id="adm-cur-name" style="font-size:18px;"></h3>
+                            <div id="adm-cur-role" style="font-size:12px; color:var(--accent); font-weight:700;"></div>
+                        </div>
+                    </div>
+                    <button id="btn-admin-logout" class="glass-btn" style="color:var(--danger);">Выйти из профиля</button>
+                </div>
+
+                <div id="adm-perms-badges" class="perms-wrap"></div>
+
+                <div style="font-size:11.5px; font-weight:800; color:var(--text-muted); text-transform:uppercase;">Иконка профиля:</div>
+                <div id="adm-avatar-picker" class="avatar-picker"></div>
+
+                <!-- Создание нового пользователя (только для Администратора) -->
+                <div id="adm-create-user-wrap" style="display:none; margin-bottom:14px; padding:12px; border-radius:14px; background:var(--bg-soft); border:1px solid var(--border);">
+                    <div style="font-size:11.5px; font-weight:800; color:var(--accent); text-transform:uppercase; margin-bottom:8px;">➕ Добавить аккаунт (Admin)</div>
+                    <div class="calc-inputs" style="gap:8px; margin-bottom:8px;">
+                        <input type="text" id="new-u-login" placeholder="Логин" style="padding:7px 10px; border-radius:9px; border:1px solid var(--border); background:var(--bg-card); color:var(--text); font-size:12.5px;">
+                        <div class="pass-wrap"><input type="password" id="new-u-pass" placeholder="Пароль" style="padding:7px 10px; border-radius:9px; border:1px solid var(--border); background:var(--bg-card); color:var(--text); font-size:12.5px;"><button type="button" class="eye-btn" data-toggle-pass="new-u-pass" title="Показать/скрыть пароль">👁️</button></div>
+                        <input type="text" id="new-u-name" placeholder="Имя / Должность" style="padding:7px 10px; border-radius:9px; border:1px solid var(--border); background:var(--bg-card); color:var(--text); font-size:12.5px;">
+                        <select id="new-u-role" style="padding:7px 10px; border-radius:9px; border:1px solid var(--border); background:var(--bg-card); color:var(--text); font-size:12.5px;">
+                            <option value="operator">Оператор</option>
+                            <option value="reviewer">Эксперт</option>
+                            <option value="admin">Администратор</option>
+                        </select>
+                    </div>
+                    <button id="btn-adm-add-user" class="glass-btn primary" style="padding:6px 14px; font-size:12px;">Создать пользователя</button>
+                </div>
+
+                <div style="font-size:11.5px; font-weight:800; color:var(--accent); text-transform:uppercase; margin-bottom:8px;">
+                    Аккаунты и подключённые устройства:
+                </div>
+                <div id="adm-accounts-list"></div>
+
+                <div id="adm-audit-wrap" style="margin-top:14px;">
+                    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px; gap:8px;">
+                        <span style="font-size:11.5px; font-weight:800; color:var(--accent); text-transform:uppercase;">Журнал событий (Audit Log):</span>
+                        <div style="display:flex; gap:6px;">
+                            <button id="btn-adm-clear-log" class="glass-btn" style="padding:4px 10px; font-size:11.5px; color:var(--danger);">Очистить</button>
+                            <button id="btn-adm-export-log" class="glass-btn" style="padding:4px 10px; font-size:11.5px;">💾 Экспорт .txt</button>
+                        </div>
+                    </div>
+                    <div id="adm-audit-list" class="audit-box"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- МОДАЛЬНОЕ ОКНО НАСТРОЕК (УЛУЧШЕННОЕ v8.0) -->
+    <div id="settings-modal" class="modal-backdrop">
+        <div class="modal-card" style="max-width:560px;">
+            <button id="btn-close-settings" class="modal-close">&times;</button>
+            <div class="section-index mono" data-i18n="set_kicker">Центр управления интерфейсом</div>
+            <h2 style="font-size:22px; margin-bottom:4px;" data-i18n="set_title">⚙️ Настройки приложения</h2>
+            <p style="font-size:12.5px; color:var(--text-muted); margin-bottom:10px;">Все параметры применяются мгновенно и сохраняются локально.</p>
+
+            <div class="setting-row" style="padding-top:4px;">
+                <div><b data-i18n="set_lang">Язык интерфейса / Language</b><small>Мгновенный перевод приложения</small></div>
+                <div style="display:flex; gap:6px;">
+                    <button type="button" class="glass-btn active" data-set-lang="ru" style="padding:6px 10px;"><svg class="flag-svg" viewBox="0 0 24 16" aria-hidden="true"><rect width="24" height="5.33" fill="#ffffff"/><rect y="5.33" width="24" height="5.34" fill="#0039a6"/><rect y="10.67" width="24" height="5.33" fill="#d52b1e"/></svg><span>RU</span></button>
+                    <button type="button" class="glass-btn" data-set-lang="en" style="padding:6px 10px;"><svg class="flag-svg" viewBox="0 0 24 16" aria-hidden="true"><rect width="24" height="16" fill="#012169"/><path d="M0,0 L24,16 M24,0 L0,16" stroke="#ffffff" stroke-width="3.2"/><path d="M0,0 L24,16 M24,0 L0,16" stroke="#c8102e" stroke-width="1.6"/><path d="M12,0 V16 M0,8 H24" stroke="#ffffff" stroke-width="5"/><path d="M12,0 V16 M0,8 H24" stroke="#c8102e" stroke-width="3"/></svg><span>EN</span></button>
+                </div>
+            </div>
+            <div class="settings-section-title mono" data-i18n="set_sec1">1. Тема и цветовой акцент</div>
+            <div class="theme-cards-grid">
+                <button class="theme-preview-card active" data-set-theme="book">
+                    <div class="theme-swatches">
+                        <span class="swatch" style="background:#ece0c8;"></span>
+                        <span class="swatch" style="background:#1e3a5f;"></span>
+                        <span class="swatch" style="background:#9a6b2f;"></span>
+                    </div>
+                    <strong>📜 Старинная книжная</strong>
+                    <small>По умолчанию</small>
+                </button>
+                <button class="theme-preview-card" data-set-theme="light">
+                    <div class="theme-swatches">
+                        <span class="swatch" style="background:#f1f5fa;"></span>
+                        <span class="swatch" style="background:#0284c7;"></span>
+                        <span class="swatch" style="background:#0d9488;"></span>
+                    </div>
+                    <strong>☀️ Светлая</strong>
+                    <small>Студийная</small>
+                </button>
+                <button class="theme-preview-card" data-set-theme="dark">
+                    <div class="theme-swatches">
+                        <span class="swatch" style="background:#0a1019;"></span>
+                        <span class="swatch" style="background:#38bdf8;"></span>
+                        <span class="swatch" style="background:#10b981;"></span>
+                    </div>
+                    <strong>🌙 Тёмная</strong>
+                    <small>Инженерная</small>
+                </button>
+            </div>
+            <div class="accent-bar-row">
+                <span style="font-size:12px; font-weight:700; color:var(--text-muted);">Цветовой акцент:</span>
+                <div class="accent-dots">
+                    <button type="button" class="accent-dot active" data-set-accent="classic" style="background:#1e3a5f;" title="Классический синий"></button>
+                    <button type="button" class="accent-dot" data-set-accent="emerald" style="background:#0f766e;" title="Изумрудный"></button>
+                    <button type="button" class="accent-dot" data-set-accent="amber" style="background:#9a6b2f;" title="Античная латунь"></button>
+                    <button type="button" class="accent-dot" data-set-accent="indigo" style="background:#4338ca;" title="Королевский индиго"></button>
+                </div>
+            </div>
+
+            <div class="settings-section-title mono" data-i18n="set_sec2">2. Режим навигации и листания</div>
+            <div class="nav-mode-grid">
+                <button type="button" class="nav-mode-card active" data-set-navmode="scroll">
+                    <span class="nm-icon">↕️</span>
+                    <strong data-i18n="set_nav_scroll_h">Обычный скролл</strong>
+                    <small data-i18n="set_nav_scroll_s">Автоматический режим сайта</small>
+                </button>
+                <button type="button" class="nav-mode-card" data-set-navmode="paged">
+                    <span class="nm-icon">📖</span>
+                    <strong data-i18n="set_nav_paged_h">Листание вбок</strong>
+                    <small data-i18n="set_nav_paged_s">Постранично со стрелками</small>
+                </button>
+            </div>
+
+            <div class="settings-section-title mono" data-i18n="set_sec3">3. Стекло, графика и доступность</div>
+            <div class="setting-row">
+                <div><b>Эффект матового стекла</b><small>Полупрозрачные панели и размытие фона</small></div>
+                <label class="ios-switch"><input type="checkbox" id="set-glass"><span class="ios-slider"></span></label>
+            </div>
+            <div class="setting-row">
+                <div><b>Интенсивность размытия (Blur)</b><small>От 6px до 24px (настройка глубины стекла)</small></div>
+                <div style="display:flex; align-items:center; gap:8px; width:150px;">
+                    <input type="range" id="set-blur-range" min="6" max="24" value="16">
+                    <span id="set-blur-val" class="mono" style="font-size:12px; color:var(--accent); font-weight:800;">16px</span>
+                </div>
+            </div>
+            <div class="setting-row">
+                <div><b>Плавные анимации</b><small>Появление разделов, переливы и переходы</small></div>
+                <label class="ios-switch"><input type="checkbox" id="set-anim"><span class="ios-slider"></span></label>
+            </div>
+            <div class="setting-row">
+                <div><b>Масштаб шрифта</b><small>Оптимизация под проектор или смартфон</small></div>
+                <select id="set-font" style="padding:7px 11px; border-radius:10px; background:var(--bg-card); color:var(--text); border:1px solid var(--border); font-weight:700;">
+                    <option value="90">90% (Компактный)</option>
+                    <option value="100">100% (Стандарт)</option>
+                    <option value="112">112% (Крупный)</option>
+                </select>
+            </div>
+
+            <div class="settings-section-title mono" data-i18n="set_sec4">4. Производительность, звук и данные</div>
+            <div class="setting-row">
+                <div><b>Режим слабого устройства (Эко)</b><small>Отключает живой фон и blur для 60 FPS</small></div>
+                <label class="ios-switch"><input type="checkbox" id="set-eco"><span class="ios-slider"></span></label>
+            </div>
+            <div class="setting-row">
+                <div><b>Звуковое сопровождение UI</b><small>Мягкие тактильные звуки кнопок и ввода</small></div>
+                <label class="ios-switch"><input type="checkbox" id="set-sound"><span class="ios-slider"></span></label>
+            </div>
+            <div class="setting-row">
+                <div><b>Компактный интерфейс</b><small>Уменьшенные отступы для небольших экранов</small></div>
+                <label class="ios-switch"><input type="checkbox" id="set-compact"><span class="ios-slider"></span></label>
+            </div>
+            <div class="setting-row">
+                <div><b>Высокий контраст (Проектор)</b><small>Усиленная чёткость рамок и текста для аудитории</small></div>
+                <label class="ios-switch"><input type="checkbox" id="set-contrast"><span class="ios-slider"></span></label>
+            </div>
+            <div class="setting-row">
+                <div><b>Резервная копия настроек</b><small>Сохранить профиль и заметки в файл (.json)</small></div>
+                <button id="btn-export-config" class="glass-btn">💾 Экспорт</button>
+            </div>
+            <div class="setting-row">
+                <div><b>Сброс прогресса</b><small>Обнулить чеклисты и рекорд теста</small></div>
+                <button id="btn-reset-progress" class="glass-btn" style="color:var(--danger);">Сбросить</button>
+            </div>
+            <div id="set-sys-diag" class="sys-diag-strip mono">PWA v8.0 • Web Audio API: OK</div>
+        </div>
+    </div>
+
+    <!-- МОДАЛЬНОЕ ОКНО ТЕСТА (v8.0 GLASSMORPHISM + ХРОНОМЕТР + 30+ ВОПРОСОВ) -->
+    <div id="quiz-modal" class="modal-backdrop">
+        <div class="modal-card quiz-modal-card">
+            <button class="modal-close" onclick="BubenApp.Quiz.close()">&times;</button>
+
+            <div id="q-start-screen" style="text-align:center; padding:8px 0;">
+                <div class="section-index mono">Аттестация оператора «Бубен-Ультра» (БУ-24/8М)</div>
+                <h2 style="font-size:26px; margin-bottom:8px;">🎓 Итоговое тестирование</h2>
+                <p id="q-best-badge" class="mono" style="color:var(--accent); font-size:12.5px; font-weight:700; margin-bottom:16px;"></p>
+
+                <div class="mode-grid v59">
+                    <button class="mode-btn v59 mode-express" onclick="BubenApp.Quiz.start(5, 180)">
+                        <span class="mode-icon-badge">⚡</span>
+                        <strong>Экспресс</strong>
+                        <span style="font-size:12px; color:var(--text-muted);">Быстрая проверка базы</span>
+                        <span class="mode-pill-meta mono">5 вопр. • 3 мин</span>
+                    </button>
+                    <button class="mode-btn v59 mode-standard" onclick="BubenApp.Quiz.start(10, 300)">
+                        <span class="mode-icon-badge">🎯</span>
+                        <strong>Стандарт</strong>
+                        <span style="font-size:12px; color:var(--text-muted);">Сбалансированный зачёт</span>
+                        <span class="mode-pill-meta mono">10 вопр. • 5 мин</span>
+                    </button>
+                    <button class="mode-btn v59 mode-full" onclick="BubenApp.Quiz.start(16, 480)">
+                        <span class="mode-icon-badge">🏆</span>
+                        <strong>Полный</strong>
+                        <span style="font-size:12px; color:var(--text-muted);">Глубокий экзамен + задачи</span>
+                        <span class="mode-pill-meta mono">16 вопр. • 8 мин</span>
+                    </button>
+                </div>
+            </div>
+
+            <div id="q-body-screen" style="display:none;">
+                <div class="q-topbar">
+                    <div id="q-step-dots" class="q-step-dots" aria-label="Прогресс вопросов"></div>
+                    <div id="q-chrono-box" class="q-chrono-box" title="Таймер экзамена">
+                        <svg class="q-chrono-svg" viewBox="0 0 40 40">
+                            <circle class="q-chrono-bg" cx="20" cy="20" r="16"></circle>
+                            <circle id="q-chrono-fg" class="q-chrono-fg" cx="20" cy="20" r="16"></circle>
+                        </svg>
+                        <span id="q-timer-txt" class="q-chrono-text mono">5:00</span>
+                    </div>
+                </div>
+
+                <div id="q-content"></div>
+
+                <div style="display:flex; justify-content:space-between; margin-top:20px; gap:10px;">
+                    <button id="q-prev" class="btn-ghost" onclick="BubenApp.Quiz.prev()">← Назад</button>
+                    <button id="q-next" class="btn-primary" onclick="BubenApp.Quiz.next()">Далее →</button>
+                </div>
+            </div>
+
+            <div id="q-result-screen" style="display:none; text-align:center; position:relative;">
+                <div id="q-confetti-layer" class="q-confetti-layer" aria-hidden="true"></div>
+                <div id="q-trophy-hero" class="q-trophy-hero"></div>
+                <div class="ring-wrap v59">
+                    <svg viewBox="0 0 160 160">
+                        <defs>
+                            <linearGradient id="q-res-grad" x1="0%" y1="0%" x2="100%" y2="100%">
+                                <stop id="q-grad-1" offset="0%" stop-color="#059669"></stop>
+                                <stop id="q-grad-2" offset="100%" stop-color="#10b981"></stop>
+                            </linearGradient>
+                        </defs>
+                        <circle class="ring-bg" cx="80" cy="80" r="70"></circle>
+                        <circle id="q-ring-fg" class="ring-fg" cx="80" cy="80" r="70" stroke="url(#q-res-grad)"></circle>
+                    </svg>
+                    <div id="q-ring-val" class="ring-val mono">0%</div>
+                </div>
+                <div id="q-grade-pill" class="q-grade-pill"></div>
+                <div id="q-res-stats" class="q-res-stats"></div>
+                <h3 id="q-summary" style="margin-bottom:6px;"></h3>
+                <div id="q-comment-box" class="q-comment-box"></div>
+                <div id="q-review" class="review-list"></div>
+                <div style="display:flex; justify-content:center; gap:10px; margin-top:18px; flex-wrap:wrap;">
+                    <button class="btn-primary" onclick="BubenApp.Quiz.open()">🔄 Пройти ещё раз</button>
+                    <button class="btn-ghost" onclick="BubenApp.Quiz.close()">Закрыть</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+        <!-- ОТДЕЛЬНОЕ МОДАЛЬНОЕ ОКНО СПРАВОЧНИКА ОПЕРАТОРА (v8.0) -->
+    <div id="ref-modal" class="modal-backdrop">
+        <div class="modal-card ref-modal-card">
+            <button id="btn-close-ref" class="modal-close">&times;</button>
+            <div class="section-index mono">Справочник оператора • «Бубен-Ультра» (БУ-24/8М)</div>
+            <h2 style="font-size:23px; margin-bottom:6px;">📚 Инженерная шпаргалка и ГОСТ</h2>
+            <p style="font-size:13px; color:var(--text-muted); margin-bottom:14px;">Все ключевые формулы, паспортные данные, аварийные алгоритмы и горячие клавиши в одном окне.</p>
+
+            <div class="ref-modal-grid">
+                <div class="ref-modal-box">
+                    <h4>📐 Формулы ТЗИ и акустики</h4>
+                    <div><b>Затухание речи:</b> <code>L(r) = L₀ − 20·lg(r)</code></div>
+                    <div><b>Отношение С/Ш:</b> <code>С/Ш = L_речи − L_помехи</code></div>
+                    <div><b>Критерий защиты (ГОСТ Р 50840-95):</b> <code>W &lt; 15%</code> (при С/Ш ≤ −8 дБ)</div>
+                    <div><b>Сектор УЗ-луча:</b> <code>60° (±30° от оси)</code></div>
+                </div>
+                <div class="ref-modal-box">
+                    <h4>📋 Паспортная шпаргалка БУ-24/8М</h4>
+                    • <b>УЗ-канал:</b> 24–26 кГц, 8 пьезоизлучателей, до 120 дБ.<br>
+                    • <b>Акустика:</b> баббл-шум 0.3–4.5 кГц (360°, до 4 м).<br>
+                    • <b>Питание:</b> DC 12 В / 2 А или Li-Ion АКБ 2600 мА·ч (до 2 ч).<br>
+                    • <b>Безопасность:</b> не ближе <code>0,5 м</code> к органам слуха.
+                </div>
+                <div class="ref-modal-box">
+                    <h4>🚨 Аварийный алгоритм</h4>
+                    • <b>Горит LED «АВАР»:</b> проверьте предохранитель <code>2 А</code> на задней панели и адаптер 12 В.<br>
+                    • <b>Диктофон пишет чисто:</b> проверьте угол (±30°), уберите папку («УЗ-тень») и включите «АКУСТ. ШУМ».<br>
+                    • <b>Нет отклика ПДУ:</b> проверьте подключение ИК-датчика в порт <code>IR</code>.
+                </div>
+                <div class="ref-modal-box">
+                    <h4>⌨️ Горячие клавиши (Hotkeys)</h4>
+                    <div class="sb-hotkey-row"><span>Открыть / закрыть меню</span><span class="sb-kbd">Alt + M</span></div>
+                    <div class="sb-hotkey-row"><span>Питание БУ-24/8М</span><span class="sb-kbd">Alt + P</span></div>
+                    <div class="sb-hotkey-row"><span>Итоговое тестирование</span><span class="sb-kbd">Alt + T</span></div>
+                    <div class="sb-hotkey-row"><span>Настройки интерфейса</span><span class="sb-kbd">Alt + S</span></div>
+                    <div class="sb-hotkey-row"><span>Закрыть окно / меню</span><span class="sb-kbd">Esc</span></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="js/i18n.js"></script>
+    <script src="js/audio.js"></script>
+    <script src="js/device.js"></script>
+    <script src="js/canvas.js"></script>
+    <script src="js/calc.js"></script>
+    <script src="js/quiz.js"></script>
+    <script src="js/admin.js"></script>
+    <script src="js/app.js"></script>
+</body>
+</html>

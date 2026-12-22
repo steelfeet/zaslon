@@ -1,0 +1,12 @@
+{
+  "name": "Buben-Ultra (BU-24/8M) — Interactive Acoustic & Ultrasonic Suppressor App",
+  "short_name": "Buben-Ultra",
+  "description": "Interactive academic app, 2D simulator, physics lab, admin device monitor and operator test for Buben-Ultra (BU-24/8M).",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#f5f1e8",
+  "theme_color": "#1e5f74",
+  "icons": [
+    { "src": "assets/logo.svg", "sizes": "any", "type": "image/svg+xml" }
+  ]
+}

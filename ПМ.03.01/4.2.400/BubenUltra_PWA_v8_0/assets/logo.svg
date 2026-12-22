@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" fill="none">
+  <defs>
+    <linearGradient id="bgGrad" x1="0" y1="0" x2="128" y2="128" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#1e3a5f"/>
+      <stop offset="100%" stop-color="#0f766e"/>
+    </linearGradient>
+    <linearGradient id="waveGrad" x1="20" y1="20" x2="108" y2="108" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#fde68a"/>
+      <stop offset="100%" stop-color="#38bdf8"/>
+    </linearGradient>
+  </defs>
+  <rect width="128" height="128" rx="28" fill="url(#bgGrad)"/>
+  <rect x="6" y="6" width="116" height="116" rx="22" stroke="rgba(255,255,255,0.22)" stroke-width="2"/>
+  <!-- Shield contour -->
+  <path d="M64 20 L98 34 V64 C98 86 82 102 64 110 C46 102 30 86 30 64 V34 L64 20 Z" fill="rgba(255,255,255,0.08)" stroke="url(#waveGrad)" stroke-width="3.5" stroke-linejoin="round"/>
+  <!-- Ultrasonic emitter matrix (2x3 stylized) -->
+  <circle cx="50" cy="52" r="5" fill="#fde68a"/>
+  <circle cx="64" cy="52" r="5" fill="#fde68a"/>
+  <circle cx="78" cy="52" r="5" fill="#fde68a"/>
+  <circle cx="50" cy="68" r="5" fill="#38bdf8"/>
+  <circle cx="64" cy="68" r="5" fill="#38bdf8"/>
+  <circle cx="78" cy="68" r="5" fill="#38bdf8"/>
+  <!-- Acoustic wave arc -->
+  <path d="M46 84 Q64 94 82 84" stroke="#ffffff" stroke-width="3" stroke-linecap="round" opacity="0.85"/>
+</svg>

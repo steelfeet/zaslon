@@ -1,0 +1,294 @@
+/* ==========================================================================
+   ТЕМЫ ОФОРМЛЕНИЯ v6.6 — НАСТОЯЩАЯ СТАРИННАЯ НАУЧНО-КНИЖНАЯ ТЕМА (FOLIO):
+   • Старинная книжная (book): состаренный пергамент, гравюрные двойные рамки,
+     чернила прусского синего (#1e3a5f) и античная латунь (#9a6b2f), типографика
+     научного трактата (Georgia / Palatino).
+   • Светлая (light) и Тёмная (dark): современные студийная и инженерная темы.
+   • Администратор (body.admin-red-mode): автоматически КРАСНО-РОЗОВАЯ палитра.
+   ========================================================================== */
+:root, [data-theme="book"] {
+    --bg: #ece0c8;
+    --bg-elevated: rgba(249, 242, 226, 0.94);
+    --bg-card: rgba(244, 235, 214, 0.90);
+    --bg-soft: rgba(232, 220, 194, 0.84);
+    --glass-bg: rgba(248, 240, 222, 0.88);
+    --glass-border: rgba(154, 107, 47, 0.34);
+    --glass-highlight: rgba(255, 251, 240, 0.82);
+    --glass-blur: 10px;
+    --bg-chassis: linear-gradient(160deg, #242b35 0%, #161b23 60%, #0f1319 100%);
+    --bg-oled: #09121a;
+    --text: #241b12;
+    --text-muted: #5c4b39;
+    --border: rgba(116, 82, 38, 0.22);
+    --border-strong: rgba(30, 58, 95, 0.42);
+    --accent: #1e3a5f;
+    --accent-2: #2c5282;
+    --accent-3: #9a6b2f;
+    --accent-dim: rgba(30, 58, 95, 0.09);
+    --accent-glow: rgba(30, 58, 95, 0.22);
+    --orb-1: rgba(154, 107, 47, 0.14);
+    --orb-2: rgba(30, 58, 95, 0.10);
+    --orb-3: rgba(186, 142, 74, 0.12);
+    --title-grad: linear-gradient(120deg, #1b365d, #2c5282, #8c6228, #1b365d);
+    --success: #1f6f50;
+    --success-dim: rgba(31, 111, 80, 0.12);
+    --danger: #9f2a2a;
+    --danger-dim: rgba(159, 42, 42, 0.11);
+    --warning: #a16207;
+    --warning-dim: rgba(161, 98, 7, 0.13);
+    --canvas-bg: #11161f;
+    --shadow: 0 10px 26px rgba(54, 38, 18, 0.11), 0 2px 6px rgba(54, 38, 18, 0.07);
+    --shadow-hover: 0 16px 36px rgba(54, 38, 18, 0.16);
+    --font-heading: 'Georgia', 'Palatino Linotype', 'Book Antiqua', 'Times New Roman', serif;
+    --font-body: 'Georgia', 'Palatino Linotype', 'Times New Roman', serif;
+}
+
+/* ==========================================================================
+   АУТЕНТИЧНОЕ ОФОРМЛЕНИЕ СТАРИННОГО НАУЧНОГО ТРАКТАТА (ТОЛЬКО data-theme="book")
+   ========================================================================== */
+html[data-theme="book"] body:not(.admin-red-mode) {
+    background-color: #eadcc2;
+    background-image:
+        radial-gradient(ellipse at 50% 0%, rgba(255, 250, 236, 0.72) 0%, transparent 62%),
+        radial-gradient(ellipse at 50% 100%, rgba(120, 82, 34, 0.16) 0%, transparent 68%),
+        radial-gradient(circle at 0% 50%, rgba(110, 74, 30, 0.10) 0%, transparent 38%),
+        radial-gradient(circle at 100% 50%, rgba(110, 74, 30, 0.10) 0%, transparent 38%),
+        repeating-linear-gradient(0deg, rgba(92, 66, 32, 0.022) 0px, rgba(92, 66, 32, 0.022) 1px, transparent 1px, transparent 5px),
+        repeating-linear-gradient(90deg, rgba(92, 66, 32, 0.014) 0px, rgba(92, 66, 32, 0.014) 1px, transparent 1px, transparent 7px);
+    background-attachment: fixed;
+}
+
+/* Гравюрные двойные книжные рамки и классические фолиантные углы */
+html[data-theme="book"] .hero-card-main,
+html[data-theme="book"] .device-stage,
+html[data-theme="book"] .inspector-card,
+html[data-theme="book"] .panel-card,
+html[data-theme="book"] .diag-detail,
+html[data-theme="book"] .footer-card,
+html[data-theme="book"] .modal-card {
+    border-radius: 12px;
+    border: 1.5px solid rgba(138, 96, 44, 0.42);
+    box-shadow:
+        inset 0 0 0 4px rgba(248, 240, 222, 0.75),
+        inset 0 0 0 5px rgba(138, 96, 44, 0.24),
+        0 12px 28px rgba(54, 38, 18, 0.12);
+}
+
+html[data-theme="book"] .hero-card-main::before {
+    height: 3px;
+    background: linear-gradient(90deg, transparent, #9a6b2f 20%, #1e3a5f 50%, #9a6b2f 80%, transparent);
+}
+
+/* Верхняя панель в стиле переплётного корешка и архивной планки */
+html[data-theme="book"] .app-bar {
+    border-radius: 14px;
+    border: 1.5px solid rgba(138, 96, 44, 0.42);
+    box-shadow:
+        inset 0 0 0 2px rgba(255, 250, 238, 0.65),
+        0 10px 26px rgba(54, 38, 18, 0.14);
+}
+
+/* Книжная типографика разделов: параграф §, курсивные аннотации, разделители */
+html[data-theme="book"] .section-index {
+    font-family: var(--font-heading);
+    letter-spacing: 1.4px;
+    color: #8c5e24;
+}
+html[data-theme="book"] .section-index::before {
+    content: "§ ";
+    font-weight: 900;
+    color: var(--accent);
+}
+html[data-theme="book"] .section-head {
+    padding-bottom: 12px;
+    border-bottom: 1px solid rgba(138, 96, 44, 0.28);
+    position: relative;
+}
+html[data-theme="book"] .section-head::after {
+    content: "";
+    position: absolute; left: 0; bottom: -4px; width: 140px; height: 2px;
+    background: linear-gradient(90deg, var(--accent), #9a6b2f, transparent);
+}
+html[data-theme="book"] .section-sub {
+    font-style: italic;
+    color: #5c4b39;
+}
+
+/* Карточки и экслибрисы внутри страниц */
+html[data-theme="book"] .nav-tile,
+html[data-theme="book"] .advisor-card,
+html[data-theme="book"] .gloss-item,
+html[data-theme="book"] .info-card,
+html[data-theme="book"] .ref-modal-box {
+    border-radius: 10px;
+    border: 1px solid rgba(138, 96, 44, 0.34);
+    box-shadow: inset 0 0 0 2px rgba(255, 250, 238, 0.45), 0 4px 12px rgba(54, 38, 18, 0.06);
+}
+html[data-theme="book"] .bilingual-desc {
+    border-radius: 8px;
+    border-left: 3.5px solid #9a6b2f;
+    background: rgba(232, 218, 190, 0.55);
+    font-style: italic;
+}
+
+/* Таблицы ТТХ в стиле старинного научного справочника */
+html[data-theme="book"] .data-table {
+    border-radius: 10px;
+    border: 1.5px solid rgba(138, 96, 44, 0.42);
+}
+html[data-theme="book"] .data-table th {
+    background: rgba(224, 208, 176, 0.72);
+    color: var(--accent);
+    border-bottom: 2px solid rgba(138, 96, 44, 0.45);
+    font-family: var(--font-heading);
+    letter-spacing: 0.7px;
+}
+
+/* Кнопки в книжном стиле: благородный чернильный оттиск и латунный кант */
+html[data-theme="book"] .btn-primary {
+    border-radius: 10px;
+    border: 1px solid rgba(186, 142, 74, 0.65);
+    border-bottom: 2.5px solid rgba(16, 30, 52, 0.55);
+}
+html[data-theme="book"] .btn-ghost,
+html[data-theme="book"] .glass-btn,
+html[data-theme="book"] .scen-btn {
+    border-radius: 10px;
+    border-color: rgba(138, 96, 44, 0.38);
+}
+
+/* Боковое меню в стиле книжного оглавления */
+html[data-theme="book"] .app-sidebar {
+    border-radius: 16px;
+    border: 1.5px solid rgba(138, 96, 44, 0.48);
+    box-shadow:
+        inset 0 0 0 3px rgba(248, 240, 222, 0.65),
+        0 24px 60px rgba(42, 28, 12, 0.28);
+}
+
+[data-theme="light"] {
+    --bg: #eef4fb;
+    --bg-elevated: rgba(255, 255, 255, 0.84);
+    --bg-card: rgba(245, 249, 255, 0.80);
+    --bg-soft: rgba(230, 240, 252, 0.78);
+    --glass-bg: rgba(255, 255, 255, 0.72);
+    --glass-border: rgba(37, 99, 235, 0.20);
+    --glass-highlight: rgba(255, 255, 255, 0.85);
+    --glass-blur: 16px;
+    --bg-chassis: linear-gradient(160deg, #2b3445 0%, #1a212e 60%, #121722 100%);
+    --bg-oled: #07111a;
+    --text: #0f172a;
+    --text-muted: #475569;
+    --border: rgba(15, 23, 42, 0.09);
+    --border-strong: rgba(37, 99, 235, 0.30);
+    --accent: #2563eb;
+    --accent-2: #0284c7;
+    --accent-3: #38bdf8;
+    --accent-dim: rgba(37, 99, 235, 0.11);
+    --accent-glow: rgba(37, 99, 235, 0.24);
+    --orb-1: rgba(37, 99, 235, 0.18);
+    --orb-2: rgba(2, 132, 199, 0.15);
+    --orb-3: rgba(56, 189, 248, 0.14);
+    --title-grad: linear-gradient(120deg, #2563eb, #0284c7, #38bdf8, #2563eb);
+    --success: #059669;
+    --success-dim: rgba(5, 150, 105, 0.11);
+    --danger: #e11d48;
+    --danger-dim: rgba(225, 29, 72, 0.10);
+    --warning: #d97706;
+    --warning-dim: rgba(217, 119, 6, 0.12);
+    --canvas-bg: #0c1320;
+    --shadow: 0 10px 30px rgba(15, 23, 42, 0.07);
+    --shadow-hover: 0 16px 38px rgba(37, 99, 235, 0.14);
+    --font-heading: Arial, Helvetica, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    --font-body: Arial, Helvetica, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+}
+
+[data-theme="dark"] {
+    --bg: #09101d;
+    --bg-elevated: rgba(15, 24, 40, 0.78);
+    --bg-card: rgba(20, 32, 52, 0.76);
+    --bg-soft: rgba(26, 40, 64, 0.74);
+    --glass-bg: rgba(14, 22, 38, 0.68);
+    --glass-border: rgba(96, 165, 250, 0.22);
+    --glass-highlight: rgba(255, 255, 255, 0.10);
+    --glass-blur: 18px;
+    --bg-chassis: linear-gradient(160deg, #252f42 0%, #141a26 100%);
+    --bg-oled: #04080f;
+    --text: #f1f5f9;
+    --text-muted: #94a3b8;
+    --border: rgba(255, 255, 255, 0.09);
+    --border-strong: rgba(56, 189, 248, 0.34);
+    --accent: #38bdf8;
+    --accent-2: #60a5fa;
+    --accent-3: #818cf8;
+    --accent-dim: rgba(56, 189, 248, 0.14);
+    --accent-glow: rgba(56, 189, 248, 0.32);
+    --orb-1: rgba(56, 189, 248, 0.22);
+    --orb-2: rgba(59, 130, 246, 0.18);
+    --orb-3: rgba(129, 140, 248, 0.16);
+    --title-grad: linear-gradient(120deg, #38bdf8, #60a5fa, #818cf8, #38bdf8);
+    --success: #10b981;
+    --success-dim: rgba(16, 185, 129, 0.15);
+    --danger: #f43f5e;
+    --danger-dim: rgba(244, 63, 94, 0.15);
+    --warning: #f59e0b;
+    --warning-dim: rgba(245, 158, 11, 0.15);
+    --canvas-bg: #070b13;
+    --shadow: 0 16px 40px rgba(0, 0, 0, 0.45);
+    --shadow-hover: 0 20px 44px rgba(0, 0, 0, 0.55);
+    --font-heading: Arial, Helvetica, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    --font-body: Arial, Helvetica, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+}
+
+body.eco-mode { --glass-blur: 0px; }
+body.eco-mode .aurora-orb,
+body.eco-mode .splash-aurora-orb { display: none !important; }
+body.no-glass { --glass-blur: 0px; }
+body.no-anim * {
+    animation-duration: 0.001ms !important;
+    transition-duration: 0.001ms !important;
+}
+
+/* ==========================================================================
+   АВТОМАТИЧЕСКИЙ КРАСНО-РОЗОВЫЙ РЕЖИМ АДМИНИСТРАТОРА (v6.6 — body.admin-red-mode)
+   Включается ТОЛЬКО при входе под правами admin!
+   ========================================================================== */
+body.admin-red-mode {
+    --bg: #fdf0f3;
+    --bg-elevated: rgba(255, 246, 248, 0.88);
+    --bg-card: rgba(254, 236, 241, 0.84);
+    --bg-soft: rgba(251, 221, 230, 0.78);
+    --glass-bg: rgba(255, 244, 247, 0.76);
+    --glass-border: rgba(225, 29, 72, 0.26);
+    --border-strong: rgba(225, 29, 72, 0.44);
+    --accent: #e11d48;
+    --accent-2: #f43f5e;
+    --accent-3: #ec4899;
+    --accent-dim: rgba(225, 29, 72, 0.12);
+    --accent-glow: rgba(244, 63, 94, 0.30);
+    --orb-1: rgba(244, 63, 94, 0.22);
+    --orb-2: rgba(236, 72, 153, 0.18);
+    --orb-3: rgba(251, 113, 133, 0.16);
+    --title-grad: linear-gradient(120deg, #be123c, #e11d48, #ec4899, #be123c);
+    --shadow-hover: 0 18px 40px rgba(225, 29, 72, 0.20);
+}
+
+[data-theme="dark"] body.admin-red-mode,
+html[data-theme="dark"] body.admin-red-mode {
+    --bg: #16090e;
+    --bg-elevated: rgba(34, 13, 21, 0.82);
+    --bg-card: rgba(44, 17, 28, 0.78);
+    --bg-soft: rgba(58, 22, 36, 0.74);
+    --glass-bg: rgba(30, 11, 19, 0.70);
+    --glass-border: rgba(244, 63, 94, 0.30);
+    --border-strong: rgba(251, 113, 133, 0.46);
+    --accent: #fb7185;
+    --accent-2: #f43f5e;
+    --accent-3: #f472b6;
+    --accent-dim: rgba(244, 63, 94, 0.17);
+    --accent-glow: rgba(244, 63, 94, 0.38);
+    --orb-1: rgba(244, 63, 94, 0.24);
+    --orb-2: rgba(236, 72, 153, 0.20);
+    --orb-3: rgba(251, 113, 133, 0.16);
+    --title-grad: linear-gradient(120deg, #fda4af, #f43f5e, #f472b6, #fda4af);
+}
